@@ -29,6 +29,7 @@ function RegionalMap({ stations = [], dealers = [] }: { stations?: Station[]; de
 
 export function EcosystemPage() {
   const { runtime, vehicles } = useApp();
+  const [regionalDemo, setRegionalDemo] = useState(false);
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('Vehicles');
   const [coverage, setCoverage] = useState<RegionalCoverage | null>(null);
@@ -47,21 +48,23 @@ export function EcosystemPage() {
 
   const load = async () => {
     setLoading(true); setError('');
+    regionalService.resetDemoStatus();
     try {
       const [cov, catalog, dealerRows, stationRows, gov, makers] = await Promise.all([
         regionalService.coverage(), regionalService.catalog({}), regionalService.dealers({}), regionalService.stations({ limit: 500 }), regionalService.policies(), regionalService.manufacturers(),
       ]);
       setCoverage(cov); setModels(catalog.items); setDealers(dealerRows.items); setStations(stationRows.items); setPolicies(gov); setManufacturers(makers);
+      setRegionalDemo(regionalService.isDemo());
     } catch (e) { setError(e instanceof Error ? e.message : 'Regional data could not be loaded.'); }
     finally { setLoading(false); }
   };
   useEffect(() => { void load(); }, []);
 
   useEffect(() => {
-    if (tab === 'Dealers') regionalService.dealers({ q: dealerFilters.q, state: dealerFilters.state, city: dealerFilters.city, manufacturer: dealerFilters.manufacturer, category: dealerFilters.category, lat: dealerFilters.lat ? Number(dealerFilters.lat) : undefined, lon: dealerFilters.lon ? Number(dealerFilters.lon) : undefined, radius_km: dealerFilters.lat ? 50 : undefined }).then(r => setDealers(r.items)).catch(e => setError(e instanceof Error ? e.message : 'Dealers could not be loaded.'));
+    if (tab === 'Dealers') regionalService.dealers({ q: dealerFilters.q, state: dealerFilters.state, city: dealerFilters.city, manufacturer: dealerFilters.manufacturer, category: dealerFilters.category, lat: dealerFilters.lat ? Number(dealerFilters.lat) : undefined, lon: dealerFilters.lon ? Number(dealerFilters.lon) : undefined, radius_km: dealerFilters.lat ? 50 : undefined }).then(r => { setDealers(r.items); setRegionalDemo(regionalService.isDemo()); }).catch(e => setError(e instanceof Error ? e.message : 'Dealers could not be loaded.'));
   }, [dealerFilters, tab]);
   useEffect(() => {
-    if (tab === 'Charging') regionalService.stations({ state: stationFilters.state, city: stationFilters.city, operator: stationFilters.operator, connector: stationFilters.connector, charging_type: stationFilters.kind, min_power_kw: stationFilters.power || undefined, compatible_with_vehicle_id: stationFilters.vehicle || undefined, limit: 500 }).then(r => setStations(r.items)).catch(e => setError(e instanceof Error ? e.message : 'Stations could not be loaded.'));
+    if (tab === 'Charging') regionalService.stations({ state: stationFilters.state, city: stationFilters.city, operator: stationFilters.operator, connector: stationFilters.connector, charging_type: stationFilters.kind, min_power_kw: stationFilters.power || undefined, compatible_with_vehicle_id: stationFilters.vehicle || undefined, limit: 500 }).then(r => { setStations(r.items); setRegionalDemo(regionalService.isDemo()); }).catch(e => setError(e instanceof Error ? e.message : 'Stations could not be loaded.'));
   }, [stationFilters, tab]);
   useEffect(() => {
     const location = dealerFilters.location.trim();
@@ -78,7 +81,7 @@ export function EcosystemPage() {
   if (runtime.health.capabilities.regional_data === false) return <AppShell><div className="mx-auto max-w-3xl py-20"><EmptyState title="Regional discovery is unavailable" description="The backend has disabled regional data. Enable capabilities.regional_data to show the MP and Maharashtra ecosystem."/></div></AppShell>;
 
   return <AppShell><div className="space-y-5 py-7">
-    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-amber-200/80">MP & Maharashtra</p><h1 className="text-3xl font-semibold tracking-tight text-emerald-50">EV Ecosystem</h1><p className="mt-2 max-w-2xl text-sm text-emerald-100/55">Explore vehicles, local dealers, charging access and official policy sources.</p></div><DemoDataBadge source={runtime.useMocks ? 'demo' : 'live'} /></header>
+    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-amber-200/80">MP & Maharashtra</p><h1 className="text-3xl font-semibold tracking-tight text-emerald-50">EV Ecosystem</h1><p className="mt-2 max-w-2xl text-sm text-emerald-100/55">Explore vehicles, local dealers, charging access and official policy sources.</p></div><DemoDataBadge source={runtime.useMocks || regionalDemo ? 'demo' : 'live'} /></header>
     <section className={`${panel} overflow-hidden`}><div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/8 px-5 py-4"><div><h2 className="font-medium text-emerald-50">Regional coverage</h2><p className="mt-1 text-xs text-emerald-100/50">Verified and unverified records by state. Empty totals show where records are missing.</p></div><span className="text-xs text-emerald-100/45">Updated {coverage?.data_as_of ? new Date(coverage.data_as_of).toLocaleDateString() : 'Unknown'}</span></div><div className="grid gap-px bg-white/5 sm:grid-cols-2">{(coverage?.states ?? []).map(state => <div key={state.state} className="bg-[#10241f]/80 p-4"><div className="flex justify-between"><h3 className="text-sm font-medium text-white">{state.state}</h3><span className="text-xs text-amber-100">{coverageCount(state)} records</span></div><div className="mt-3 grid grid-cols-3 gap-2">{(['models','dealers','stations'] as const).map(key => <div key={key} className="rounded-lg border border-white/8 bg-black/10 p-2"><p className="capitalize text-[10px] text-white/45">{key}</p><p className="mt-1 text-sm text-white">{state[key].verified} <span className="text-[10px] text-white/40">verified / {state[key].unverified} unverified</span></p></div>)}</div><p className="mt-3 text-[11px] text-white/45">Top cities by verified records: {topCities(state).length ? topCities(state).map(c => `${c.city} (${c.stations.verified+c.dealers.verified+c.models.verified})`).join(', ') : 'None yet — city-level records have not been imported.'}</p></div>)}</div>{!coverage && !loading && <p className="p-4 text-xs text-white/50">Coverage data is missing.</p>}</section>
     <nav className="flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-black/15 p-1" aria-label="Ecosystem sections">{tabs.map(t => <button key={t} onClick={() => setTab(t)} className={`shrink-0 rounded-lg px-4 py-2 text-sm transition ${tab === t ? 'bg-emerald-300/15 text-emerald-100 shadow-inner' : 'text-white/55 hover:text-white'}`}>{t}</button>)}</nav>
     {error && <ErrorState message={error} onRetry={() => void load()}/>}{loading && <LoadingState label="Loading regional records…"/>}

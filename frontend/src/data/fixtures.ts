@@ -13,7 +13,26 @@ import type {
   Station,
   User,
   Vehicle,
+  RegionalCoverage,
+  Dealer,
+  GovernmentSource,
+  Manufacturer,
 } from '@/types/api';
+
+// Regional fallback fixtures mirror contract/fixtures until regional endpoints are live.
+export const FIXTURE_REGIONAL_COVERAGE: RegionalCoverage = {
+  states: ['Madhya Pradesh', 'Maharashtra'].map((state) => ({
+    state,
+    stations: { total: 0, verified: 0, unverified: 0 },
+    dealers: { total: 0, verified: 0, unverified: 0 },
+    models: { total: 0, verified: 0, unverified: 0 },
+    cities: [],
+  })),
+  data_as_of: null,
+};
+export const FIXTURE_REGIONAL_DEALERS: Dealer[] = [];
+export const FIXTURE_REGIONAL_MANUFACTURERS: Manufacturer[] = [];
+export const FIXTURE_REGIONAL_POLICIES: GovernmentSource[] = [];
 
 export const DEMO_DEPOT = {
   latitude: 23.1815,
