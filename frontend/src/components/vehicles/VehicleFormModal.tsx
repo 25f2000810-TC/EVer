@@ -85,6 +85,7 @@ export function VehicleFormModal({
   onSubmit,
   title,
   catalogVehicleId,
+  catalogPreset,
 }: {
   open: boolean;
   initial?: Vehicle | null;
@@ -92,6 +93,7 @@ export function VehicleFormModal({
   onSubmit: (payload: VehicleCreateRequest) => Promise<void>;
   title?: string;
   catalogVehicleId?: string | null;
+  catalogPreset?: CatalogVehicle | null;
 }) {
   const [catalog, setCatalog] = useState<CatalogVehicle[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -192,14 +194,14 @@ export function VehicleFormModal({
     }
     advisorService
       .catalog()
-      .then((res) => { setCatalog(res.items); if (catalogVehicleId) window.setTimeout(() => applyCatalogPreset(catalogVehicleId), 0); })
+      .then((res) => { const options = catalogPreset && !res.items.some(c => c.id === catalogPreset.id) ? [catalogPreset, ...res.items] : res.items; setCatalog(options); if (catalogVehicleId) applyCatalogPreset(catalogVehicleId, options); })
       .catch(() => setCatalog([]));
-  }, [open, initial, reset, catalogVehicleId]);
+  }, [open, initial, reset, catalogVehicleId, catalogPreset]);
 
   if (!open) return null;
 
-  const applyCatalogPreset = (catalogId: string) => {
-    const item = catalog.find((c) => c.id === catalogId);
+  const applyCatalogPreset = (catalogId: string, sourceCatalog = catalog) => {
+    const item = sourceCatalog.find((c) => c.id === catalogId);
     if (!item) return;
     setSelectedCatalogId(item.id);
     setValue('display_name', `${item.model}${item.variant ? ` ${item.variant}` : ''}`);
@@ -220,7 +222,7 @@ export function VehicleFormModal({
     );
     setValue('payload_capacity_kg', item.payload_capacity_kg == null ? '' : String(item.payload_capacity_kg));
     setValue('charging_method', item.charging_method ?? 'other');
-    setValue('connector_type', item.connector_type ?? '');
+    setValue('connector_type', item.connector_type ?? 'unknown');
     setValue(
       'charging_power_kw',
       item.charging_power_kw !== null ? String(item.charging_power_kw) : '',
@@ -401,7 +403,7 @@ export function VehicleFormModal({
               >
                 {VEHICLE_CATEGORY.map((c) => (
                   <option key={c} value={c}>
-                    {c === 'two_wheeler' ? 'Electric Two-Wheeler' : 'Electric Four-Wheeler'}
+                    {c === 'two_wheeler' ? 'Electric Two-Wheeler' : c === 'three_wheeler' ? 'Electric Three-Wheeler' : c === 'four_wheeler' ? 'Electric Four-Wheeler' : humanizeEnum(c)}
                   </option>
                 ))}
               </select>

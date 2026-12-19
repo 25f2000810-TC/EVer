@@ -10,7 +10,7 @@ async function liveOrFixture<T>(path: string, fallback: () => T): Promise<T> {
   if (mockMode()) return useFallback(fallback);
   try { return await apiRequest<T>(path, { auth: false }); }
   catch (error) {
-    if (error instanceof ApiError && (error.status === 0 || error.status === 404)) return useFallback(fallback);
+    if (error instanceof ApiError && (error.status === 0 || error.status === 404 || (error.status === 500 && error.code === 'INTERNAL'))) return useFallback(fallback);
     throw error;
   }
 }

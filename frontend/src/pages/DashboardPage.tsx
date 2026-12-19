@@ -16,6 +16,7 @@ import type {
   RouteRecommendRequest,
   Scenario,
   DepotPreset,
+  CatalogVehicle,
 } from '@/types/api';
 import {
   OBJECTIVE,
@@ -67,7 +68,9 @@ import { WhatIfDrawer } from '@/components/route/WhatIfDrawer';
 export function DashboardPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const catalogVehicleId = (location.state as { catalogVehicleId?: string } | null)?.catalogVehicleId ?? null;
+  const routeState = location.state as { catalogVehicleId?: string; catalogVehicle?: CatalogVehicle } | null;
+  const catalogVehicleId = routeState?.catalogVehicleId ?? null;
+  const catalogVehicle = routeState?.catalogVehicle ?? null;
   const {
     user,
     profile,
@@ -1152,6 +1155,7 @@ export function DashboardPage() {
         open={formModalOpen}
         initial={editingVehicle}
         catalogVehicleId={catalogVehicleId}
+        catalogPreset={catalogVehicle}
         onClose={() => {
           setFormModalOpen(false);
           setEditingVehicle(null);
