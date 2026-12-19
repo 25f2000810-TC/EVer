@@ -1,4 +1,4 @@
-# EVision 2.0 — Frontend ⇄ Backend Integration Rules
+# EVer — Frontend ⇄ Backend Integration Rules
 
 > **TECHNEX-26 · PS ID: R2** · Applies to everyone. The backend and frontend run locally on the **same PC**; the frontend lives in `frontend/` and is built against `contract/` fixtures and `openapi.json`. If a rule here conflicts with any other doc, **this file and the contract win**.
 
@@ -27,7 +27,7 @@ If #1 and #4 disagree, fix whichever is stale in the same PR. Implementation doc
 ## 2. Ownership and folders
 
 ```
-evision/                 ← one monorepo, both desktops clone it
+ever/                 ← one monorepo, both desktops clone it
 ├── backend/             owner: M1 (core, optimizer) + M2 (API, DB) + M4 (data)
 ├── frontend/            owner: M3
 ├── contract/            shared: changes only via contract PR (both approve)
@@ -142,7 +142,7 @@ Env templates (commit as `.env.example`, never the real `.env`):
 # backend/.env.example
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173
 JWT_SECRET=change-me
-INGEST_USER_AGENT=EVision-Hackathon/0.1 (contact: team@example.com)
+INGEST_USER_AGENT=EVer-Hackathon/0.1 (contact: team@example.com)
 OSRM_URL=https://router.project-osrm.org
 OVERPASS_URL=https://overpass-api.de/api/interpreter
 NOMINATIM_URL=https://nominatim.openstreetmap.org/search

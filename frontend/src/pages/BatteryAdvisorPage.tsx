@@ -1,0 +1,481 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { BatteryCharging } from 'lucide-react';
+import type { BreakevenResponse } from '@/types/api';
+import { useApp } from '@/app/providers';
+import { advisorService } from '@/services/advisorService';
+import { shouldMockFeature } from '@/services/apiClient';
+import {
+  fmtCo2,
+  fmtInr,
+  fmtNumber,
+  fmtPercent,
+} from '@/utils/format';
+import { AppShell } from '@/components/layout/AppShell';
+import {
+  DemoDataBadge,
+  HeuristicWearNote,
+  LedgerAssumptionsTooltip,
+} from '@/components/common/Badges';
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from '@/components/common/StateViews';
+import { DecisionCard } from '@/components/route/DecisionCard';
+
+export function BatteryAdvisorPage() {
+  const [searchParams] = useSearchParams();
+  const requestedVehicleId = Number(searchParams.get('vehicle_id'));
+  const { vehicles, lastRouteResult, lastOptimizeResult, setLastRouteResult, showToast } = useApp();
+  const [runningScenario, setRunningScenario] = useState(false);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<number>(
+    requestedVehicleId || lastRouteResult?.recommended_vehicle_id || lastOptimizeResult?.results.ever?.routes[0]?.vehicle_id || vehicles[0]?.id || 1,
+  );
+  const [dailyKm, setDailyKm] = useState<number>(96);
+  const [data, setData] = useState<BreakevenResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (vehicles.length > 0 && !vehicles.some((v) => v.id === selectedVehicleId)) {
+      setSelectedVehicleId(vehicles[0].id);
+    }
+  }, [vehicles, selectedVehicleId]);
+
+  useEffect(() => {
+    if (requestedVehicleId && vehicles.some((v) => v.id === requestedVehicleId)) setSelectedVehicleId(requestedVehicleId);
+    else if (lastRouteResult?.recommended_vehicle_id != null) setSelectedVehicleId(lastRouteResult.recommended_vehicle_id);
+    else if (lastOptimizeResult?.results.ever?.routes[0]) setSelectedVehicleId(lastOptimizeResult.results.ever.routes[0].vehicle_id);
+  }, [requestedVehicleId, vehicles, lastRouteResult?.recommended_vehicle_id, lastOptimizeResult]);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await advisorService.breakeven(selectedVehicleId, 40, 200);
+        if (!active) return;
+        setData(res);
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : 'Unable to load break-even curve.',
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [selectedVehicleId]);
+
+  const chartData = useMemo(() => {
+    if (!data) return [];
+    return data.km.map((kmVal, idx) => ({
+      km: kmVal,
+      charge: data.charge_inr_per_km[idx] ?? null,
+      swap: data.swap_inr_per_km[idx] ?? null,
+    }));
+  }, [data]);
+
+  const nearestPoint = useMemo(() => {
+    if (!chartData.length) return null;
+    return chartData.reduce((best, curr) =>
+      Math.abs(curr.km - dailyKm) < Math.abs(best.km - dailyKm) ? curr : best,
+    );
+  }, [chartData, dailyKm]);
+
+  const activeVehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? null;
+
+  const activeRouteSource = useMemo(() => {
+    const everRoutes = lastOptimizeResult?.results.ever?.routes ?? [];
+    const selectedRoute = lastRouteResult?.vehicle_rankings.find((r) => r.vehicle_id === selectedVehicleId);
+    const selectedFleetRoute = everRoutes.find((r) => r.vehicle_id === selectedVehicleId);
+    if (lastRouteResult?.recommended_vehicle_id === selectedVehicleId) {
+      const rv = vehicles.find((v) => v.id === selectedVehicleId);
+      return {
+        advisor: selectedRoute?.energy_advisor ?? lastRouteResult.energy_advisor,
+        ledger: lastRouteResult.ledger,
+        wear: lastRouteResult.battery_life,
+        label: rv ? `${rv.display_name} · Single route` : 'Latest single route',
+      };
+    }
+    if (selectedRoute) {
+      const rv = vehicles.find((v) => v.id === selectedVehicleId);
+      return {
+        advisor: selectedRoute.energy_advisor ?? null,
+        ledger: [selectedRoute.energy_inr, selectedRoute.wear_cost_inr, selectedRoute.time_inr, selectedRoute.late_penalty_inr, selectedRoute.total_inr, selectedRoute.co2_g].some((value) => value != null) ? {
+          energy_inr: selectedRoute.energy_inr ?? null, wear_inr: selectedRoute.wear_cost_inr ?? null,
+          time_inr: selectedRoute.time_inr ?? null, late_penalty_inr: selectedRoute.late_penalty_inr ?? null,
+          total_inr: selectedRoute.total_inr, co2_g: selectedRoute.co2_g ?? null,
+          assumptions_version: selectedRoute.energy_advisor?.assumptions_version ?? '',
+        } : null,
+        wear: null,
+        label: rv ? `${rv.display_name} · Single route` : 'Latest single route',
+      };
+    }
+    if (selectedFleetRoute) {
+      const rv = vehicles.find((v) => v.id === selectedVehicleId);
+      return {
+        advisor: selectedFleetRoute.energy_advisor,
+        ledger: selectedFleetRoute.ledger,
+        wear: selectedFleetRoute.battery_life,
+        label: rv ? `${rv.display_name} · Fleet route` : 'Latest fleet route',
+      };
+    }
+    return {
+      advisor: null, ledger: null, wear: null, label: activeVehicle?.display_name ?? `Vehicle #${selectedVehicleId}`,
+    };
+  }, [lastRouteResult, lastOptimizeResult, selectedVehicleId, vehicles, activeVehicle]);
+
+  const runScenarioC = async () => {
+    setRunningScenario(true);
+    try {
+      const scenarios = await advisorService.scenarios();
+      const scenario = scenarios.items.find((item) => item.id === 'C');
+      if (!scenario?.route_request) throw new Error('Scenario C route request is unavailable.');
+      const result = await (await import('@/services/optimizationService')).optimizationService.recommendRoute(scenario.route_request);
+      setLastRouteResult(result);
+      if (result.recommended_vehicle_id != null) setSelectedVehicleId(result.recommended_vehicle_id);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Scenario C could not run.', 'error');
+    } finally { setRunningScenario(false); }
+  };
+
+  const isMocked = shouldMockFeature('breakeven');
+
+  return (
+    <AppShell>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <BatteryCharging className="h-5 w-5 text-cyan-400" aria-hidden="true" />
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              Battery Advisor
+            </h1>
+            <DemoDataBadge source={isMocked ? 'demo' : 'live'} compact />
+          </div>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Plug-in charge vs battery swap break-even analysis and route cost ledger
+          </p>
+        </div>
+        <HeuristicWearNote />
+      </div>
+
+      {/* Controls */}
+      <div className="mb-5 grid grid-cols-1 gap-4 rounded-xl border border-slate-800 bg-[#0f172a] p-4 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <label
+            htmlFor="advisor-vehicle"
+            className="mb-1.5 block text-xs font-medium text-slate-300"
+          >
+            Select vehicle (hardware capability shown)
+          </label>
+          <select
+            id="advisor-vehicle"
+            value={selectedVehicleId}
+            onChange={(e) => setSelectedVehicleId(Number(e.target.value))}
+            className="w-full rounded-lg border border-slate-700 bg-[#0b1322] px-3 py-2 text-xs text-white"
+          >
+            {vehicles.length === 0 ? (
+              <option value={1}>EV-01 City Scooter (demo fallback)</option>
+            ) : (
+              vehicles.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.display_name} · SoH {fmtPercent(v.soh_percent, 0)} ·{' '}
+                  {v.swap_compatible ? 'Plug-in & swap capable' : 'Plug-in only'}
+                </option>
+              ))
+            )}
+          </select>
+        </div>
+
+        <div className="md:col-span-7">
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <label htmlFor="daily-km-slider" className="font-medium text-slate-300">
+              Daily utilization marker
+            </label>
+            <span className="font-mono font-semibold tabular-nums text-cyan-300">
+              {dailyKm} km / day
+            </span>
+          </div>
+          <input
+            id="daily-km-slider"
+            type="range"
+            min={40}
+            max={200}
+            step={8}
+            value={dailyKm}
+            onChange={(e) => setDailyKm(Number(e.target.value))}
+            className="w-full accent-cyan-500"
+          />
+          <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
+            <span>40 km</span>
+            <span>120 km</span>
+            <span>200 km</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Break-even Chart */}
+      <div className="mb-6 rounded-xl border border-slate-800 bg-[#0f172a] p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-white">
+              Charge vs Swap Cost per km (₹/km)
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {data?.crossover_km !== null && data?.crossover_km !== undefined
+                ? `Crossover point at ${data.crossover_km} km/day for ${activeVehicle?.display_name ?? `Vehicle #${data.vehicle_id}`}.`
+                : data?.crossover_reason ?? 'No crossover reason was returned.'}
+            </p>
+          </div>
+          {data && <LedgerAssumptionsTooltip version={data.assumptions_version} />}
+        </div>
+
+        {loading ? (
+          <LoadingState label="Loading break-even curve..." />
+        ) : error ? (
+          <ErrorState message={error} />
+        ) : (
+          <>
+            <div className="h-[320px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={chartData}
+                  margin={{ top: 26, right: 20, left: 4, bottom: 12 }}
+                >
+                  <CartesianGrid stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="km"
+                    stroke="#94a3b8"
+                    fontSize={11}
+                    tickFormatter={(v) => `${v} km`}
+                  />
+                  <YAxis
+                    stroke="#94a3b8"
+                    fontSize={11}
+                    domain={['dataMin', 'dataMax']}
+                    tickFormatter={(v) => `₹${v}`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#0b1322',
+                      border: '1px solid rgba(148,163,184,0.28)',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                      color: '#f1f5f9',
+                    }}
+                    formatter={(val, name) => [
+                      val !== undefined && val !== null
+                        ? `₹${Number(val).toFixed(3)}/km`
+                        : 'Unknown',
+                      name === 'charge' ? 'Plug-in charge' : 'Battery swap',
+                    ]}
+                    labelFormatter={(label) => `Daily distance: ${label} km`}
+                  />
+                  <Legend
+                    wrapperStyle={{ fontSize: '12px', color: '#cbd5e1' }}
+                    formatter={(val) =>
+                      val === 'charge' ? 'Plug-in charge (₹/km)' : 'Battery swap (₹/km)'
+                    }
+                  />
+                  {data?.crossover_km !== null && data?.crossover_km !== undefined && (
+                    <ReferenceLine
+                      x={data.crossover_km}
+                      stroke="#f59e0b"
+                      strokeDasharray="5 5"
+                      label={{
+                        value: `Crossover ${data.crossover_km} km`,
+                        position: 'top',
+                        fill: '#fcd34d',
+                        fontSize: 11,
+                      }}
+                    />
+                  )}
+                  <ReferenceLine
+                    x={dailyKm}
+                    stroke="#d6b56d"
+                    strokeOpacity={0.75}
+                    label={{
+                      value: `Selected ${dailyKm} km`,
+                      position: 'insideTopLeft',
+                      offset: 8,
+                      fill: '#7dd3fc',
+                      fontSize: 11,
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="charge"
+                    stroke="#38c987"
+                    strokeWidth={2.5}
+                    dot={false}
+                    activeDot={{ r: 5 }}
+                    connectNulls
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="swap"
+                    stroke="#d6b56d"
+                    strokeWidth={2.5}
+                    dot={false}
+                    activeDot={{ r: 5 }}
+                    connectNulls
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            <p className="mt-2 text-xs text-slate-300">
+              {data?.crossover_km !== null && data?.crossover_km !== undefined
+                ? `Below ${data.crossover_km} km/day charging is cheaper; above it swapping wins.`
+                : data?.crossover_reason ?? 'No break-even crossover was returned for this range.'}
+            </p>
+
+            {nearestPoint && (
+              <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-800 pt-4 text-xs sm:grid-cols-3">
+                <div className="rounded-lg bg-[#0b1322] p-3">
+                  <p className="text-[11px] text-slate-400">
+                    Charge @ {nearestPoint.km} km
+                  </p>
+                  <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-cyan-300">
+                    {nearestPoint.charge !== null
+                      ? `₹${nearestPoint.charge.toFixed(3)} / km`
+                      : 'Unknown'}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-[#0b1322] p-3">
+                  <p className="text-[11px] text-slate-400">
+                    Swap @ {nearestPoint.km} km
+                  </p>
+                  <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-violet-300">
+                    {nearestPoint.swap !== null
+                      ? `₹${nearestPoint.swap.toFixed(3)} / km`
+                      : 'Unknown'}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-[#0b1322] p-3">
+                  <p className="text-[11px] text-slate-400">Crossover threshold</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-amber-300">
+                    {data?.crossover_km !== null && data?.crossover_km !== undefined
+                      ? `${data.crossover_km} km`
+                      : 'None in range'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Selected route decision table & ledger */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          {activeRouteSource.advisor ? (
+            <DecisionCard
+              advisor={activeRouteSource.advisor}
+              title={`Energy Advisor decision table (${activeRouteSource.label})`}
+            />
+          ) : (
+            lastRouteResult || lastOptimizeResult ? <EmptyState
+              title="No energy options returned for this vehicle"
+              description={`The latest result has no advisor options for ${activeRouteSource.label}. Select a vehicle with a returned route or run Scenario C.`}
+            /> : <div className="rounded-xl border border-slate-800 bg-[#0f172a] p-5 text-center">
+              <h3 className="text-sm font-semibold text-white">No route result yet</h3>
+              <p className="mt-1 text-xs text-slate-400">Run the long haul scenario to populate the selected vehicle’s decision and ledger.</p>
+              <button type="button" disabled={runningScenario} onClick={() => void runScenarioC()} className="mt-3 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-50">{runningScenario ? 'Running Scenario C…' : 'Run Scenario C'}</button>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-4 lg:col-span-4">
+          <div className="rounded-xl border border-slate-800 bg-[#0f172a] p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-white">INR &amp; CO₂ Ledger</h3>
+              {activeRouteSource.ledger?.assumptions_version && (
+                <LedgerAssumptionsTooltip
+                  version={activeRouteSource.ledger.assumptions_version}
+                />
+              )}
+            </div>
+            {activeRouteSource.ledger ? (
+              <dl className="divide-y divide-slate-800/80 font-mono text-xs tabular-nums">
+                <div className="flex justify-between py-2">
+                  <dt className="font-sans text-slate-400">Energy cost</dt>
+                  <dd className="text-slate-100">
+                    {fmtInr(activeRouteSource.ledger.energy_inr, 2)}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-2">
+                  <dt className="font-sans text-slate-400">Estimated wear cost</dt>
+                  <dd className="text-amber-200">
+                    {fmtInr(activeRouteSource.ledger.wear_inr, 2)}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-2">
+                  <dt className="font-sans text-slate-400">Time cost</dt>
+                  <dd className="text-slate-100">
+                    {fmtInr(activeRouteSource.ledger.time_inr, 2)}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-2">
+                  <dt className="font-sans text-slate-400">Late penalty</dt>
+                  <dd className="text-slate-100">
+                    {fmtInr(activeRouteSource.ledger.late_penalty_inr, 2)}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-2 text-sm font-semibold">
+                  <dt className="font-sans text-white">Total cost</dt>
+                  <dd className="text-cyan-300">
+                    {fmtInr(activeRouteSource.ledger.total_inr, 2)}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-2">
+                  <dt className="font-sans text-slate-400">Estimated CO₂</dt>
+                  <dd className="text-emerald-300">
+                    {fmtCo2(activeRouteSource.ledger.co2_g)}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="text-xs text-slate-400">
+                No ledger was returned for this vehicle and route.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-amber-500/25 bg-amber-950/15 p-4 text-xs">
+            <h3 className="font-semibold text-amber-200">
+              How BatteryLife wear is explained
+            </h3>
+            <p className="mt-1.5 leading-relaxed text-slate-300">
+              {activeRouteSource.wear?.explanation ??
+                'EVer incorporates a relative wear score as a heuristic proxy when ranking vehicles and comparing routes. It is not a measured battery degradation percentage or a replacement for BMS telemetry.'}
+            </p>
+            {activeRouteSource.wear && (
+              <p className="mt-2 font-mono text-[11px] text-amber-200">
+                Latest score: {fmtNumber(activeRouteSource.wear.relative_wear_score, 2)} (heuristic)
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </AppShell>
+  );
+}

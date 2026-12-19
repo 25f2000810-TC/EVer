@@ -15,7 +15,7 @@
     "charging_power_kw": 1.5,
     "payload_capacity_kg": 120,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -35,7 +35,7 @@
     "charging_power_kw": 1.5,
     "payload_capacity_kg": 100,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -55,7 +55,7 @@
     "charging_power_kw": 3.3,
     "payload_capacity_kg": 180,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -75,7 +75,7 @@
     "charging_power_kw": 30,
     "payload_capacity_kg": 700,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -95,7 +95,7 @@
     "charging_power_kw": 25,
     "payload_capacity_kg": 600,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -115,7 +115,7 @@
     "charging_power_kw": 2.5,
     "payload_capacity_kg": 140,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -135,7 +135,7 @@
     "charging_power_kw": 1.8,
     "payload_capacity_kg": 125,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -155,7 +155,7 @@
     "charging_power_kw": 4.0,
     "payload_capacity_kg": 250,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -175,7 +175,7 @@
     "charging_power_kw": 30,
     "payload_capacity_kg": 400,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   },
@@ -195,7 +195,7 @@
     "charging_power_kw": 25,
     "payload_capacity_kg": 650,
     "verified": false,
-    "source_url": "https://example.invalid/evision-demo",
+    "source_url": "https://example.invalid/ever-demo",
     "retrieved_at": "2026-12-19T00:00:00Z",
     "conflicts": []
   }

@@ -1,4 +1,4 @@
-# EVision 2.0 — Project Status
+# EVer — Project Status
 
 > **TECHNEX-26 · PS ID: R2** · 16-hour build · Update this file after **every milestone**.
 
@@ -34,7 +34,7 @@
 | # | Feature | Done when | Owner | Status |
 |---|---|---|---|---|
 | F1 | **End-to-end optimizer** | After reset, one click on Optimize returns routes for ≥2 vehicles; map shows routes; KPIs (distance, energy, time) visible; overweight delivery is rejected | M1 + M2 + M3 | ⬜ |
-| F2 | **BatteryLife comparison** | Compare mode shows Standard vs EVision side by side; wear score and "why this vehicle" text present; Scenario A assignments visibly differ | M1 + M3 | ⬜ |
+| F2 | **BatteryLife comparison** | Compare mode shows Standard vs EVer side by side; wear score and "why this vehicle" text present; Scenario A assignments visibly differ | M1 + M3 | ⬜ |
 | F3 | **Advisor v1** | For a route needing energy, response lists continue / charge / swap options with ₹, minutes and risk; chosen option highlighted in a decision card; connector-incompatible stations filtered out | M1 + M4 + M3 | ⬜ |
 
 If any F1–F3 is at risk at H5, cut everything outside them (what-if, carbon, analytics polish) until they pass.
@@ -61,9 +61,9 @@ If any F1–F3 is at risk at H5, cut everything outside them (what-if, carbon, a
 
 ### P2 ⭐ — Priority features (H4–6:30)  ⬜
 - [ ] F1 end-to-end optimizer (solver ↔ API ↔ UI ↔ map)
-- [ ] F2 EVision wear cost in arc costs + compare mode + explanations
+- [ ] F2 EVer wear cost in arc costs + compare mode + explanations
 - [ ] F3 `advisor.py` v1 + station data wired + decision card in UI
-- [ ] Scenario A seed tuned so Standard and EVision differ
+- [ ] Scenario A seed tuned so Standard and EVer differ
 - [ ] Milestone M2 demo to the team (record a short screen capture as backup)
 
 ### P3 — Stabilise and gate (H6:30–8)  ⬜
@@ -112,7 +112,7 @@ If any F1–F3 is at risk at H5, cut everything outside them (what-if, carbon, a
 **Optimization**
 - [ ] Multi-vehicle assignments; road distances (OSRM/cache) with visible source badge
 - [ ] Trip energy estimated; reserve respected
-- [ ] Standard vs EVision comparison with explanations
+- [ ] Standard vs EVer comparison with explanations
 
 **BatteryLife and Advisor**
 - [ ] SoC and SoH used; relative wear shown (never labelled as % degradation)
@@ -132,7 +132,7 @@ If any F1–F3 is at risk at H5, cut everything outside them (what-if, carbon, a
 
 | Risk | Impact | Mitigation | Owner |
 |---|---|---|---|
-| Scenario A shows no difference between Standard and EVision | Weak demo | Tune seed data and wear coefficients by H6; keep a pre-tuned scenario file | M1 + M4 |
+| Scenario A shows no difference between Standard and EVer | Weak demo | Tune seed data and wear coefficients by H6; keep a pre-tuned scenario file | M1 + M4 |
 | OSRM slow/unreachable | Broken demo | Cache + haversine fallback, badge in UI | M4 |
 | OR-Tools model too slow or infeasible | No results | Optional deliveries with penalties, small instance size, 8 s cap | M1 |
 | Beginner teammates blocked | Delays | Mock JSON, small tickets, M1 reviews PRs, pair on the first integration | all |

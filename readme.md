@@ -1,9 +1,9 @@
-# EVision 2.0 — BatteryLife-Aware EV Fleet Optimization
+# EVer — BatteryLife-Aware EV Fleet Optimization
 
 > **TECHNEX-26 · Problem Statement ID: R2**
 > *Sustainable EV Fleet Scheduling and Energy Utilization Management*
 
-EVision is a fleet decision-support platform that jointly decides **which EV does which delivery, on which route, and how/where it gets its energy** (charge, swap, or keep going) while accounting for battery health, battery wear, tariff, time and carbon.
+EVer is a fleet decision-support platform that jointly decides **which EV does which delivery, on which route, and how/where it gets its energy** (charge, swap, or keep going) while accounting for battery health, battery wear, tariff, time and carbon.
 
 | Doc | What it covers |
 |---|---|
@@ -42,7 +42,7 @@ with a **centralized dashboard** for fleet-wise energy consumption, battery util
 
 ## 2. Our solution
 
-EVision runs one optimization that treats **assignment + routing + energy decisions + battery wear** together, and prices everything in one currency: **₹ per delivery** (plus CO₂).
+EVer runs one optimization that treats **assignment + routing + energy decisions + battery wear** together, and prices everything in one currency: **₹ per delivery** (plus CO₂).
 
 ### Three differentiators
 
@@ -73,16 +73,16 @@ Fleet + Deliveries + Stations
         │
         ▼
 1. Road matrix (OSRM → cache → haversine fallback)
-2. Per-vehicle arc costs in ₹  (energy + time + distance [+ wear in EVision mode])
+2. Per-vehicle arc costs in ₹  (energy + time + distance [+ wear in EVer mode])
 3. OR-Tools multi-vehicle solve
    (capacity, time/deadline, battery-energy dimension, optional deliveries)
 4. Advisor post-pass on each route
    (simulate SoC → continue / charge / swap → stranding risk → ₹ & CO₂)
 5. Re-solve if a route becomes infeasible (max 2 loops)
-6. Compare Standard vs EVision, explain differences
+6. Compare Standard vs EVer, explain differences
 ```
 
-**Standard mode** optimises distance + time + energy. **EVision mode** adds battery wear. Both run on the same input so the dashboard can show what BatteryLife changes.
+**Standard mode** optimises distance + time + energy. **EVer mode** adds battery wear. Both run on the same input so the dashboard can show what BatteryLife changes.
 
 ### Key formulas (details in `backend.md`)
 
@@ -103,7 +103,7 @@ Option cost       total_₹ = energy_₹ + wear_₹ + time_₹ + late_penalty_�
 ### Must have (MVP)
 - Fleet and delivery management (CRUD), mixed 2W/4W fleet
 - Energy-aware multi-vehicle optimization with payload, battery, time constraints
-- BatteryLife wear in the objective, **Standard vs EVision comparison**
+- BatteryLife wear in the objective, **Standard vs EVer comparison**
 - Swap-or-Charge-or-Continue Advisor with seeded stations (chargers + swap points)
 - Map with routes, stops and stations; results dashboard
 - One-click demo reset
@@ -172,7 +172,7 @@ Live tracking is in [`status.md`](status.md).
 
 ### The 3 features that must be ready by 6:30
 1. **End-to-end optimizer** — seeded fleet and deliveries → OR-Tools → routes on the map with distance/energy/time KPIs.
-2. **BatteryLife comparison** — wear-aware assignment, Standard vs EVision side by side with "why this vehicle".
+2. **BatteryLife comparison** — wear-aware assignment, Standard vs EVer side by side with "why this vehicle".
 3. **Advisor v1** — continue/charge/swap options with ₹, minutes and risk for routes that need energy, shown as a decision card.
 
 ---
@@ -240,7 +240,7 @@ Reset demo data: `POST /api/admin/reset` (or the **Reset demo** button in the UI
 
 ### Repository layout
 ```
-evision/
+ever/
 ├── readme.md  architecture.md  backend.md  status.md
 ├── backend/   (see backend.md)
 └── frontend/  (see architecture.md §8)

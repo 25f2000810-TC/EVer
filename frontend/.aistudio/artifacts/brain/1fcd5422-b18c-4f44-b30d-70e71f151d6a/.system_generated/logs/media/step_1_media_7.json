@@ -1,0 +1,281 @@
+{
+  "optimization_id": 2,
+  "status": "success",
+  "data_source": "live",
+  "matrix_source": "haversine",
+  "results": {
+    "standard": {
+      "summary": {
+        "vehicles_used": 1,
+        "deliveries_assigned": 3,
+        "distance_km": 9.9,
+        "energy_kwh": 1.93,
+        "duration_minutes": 45.22,
+        "relative_wear_score": 2.81,
+        "total_inr": 128.38,
+        "co2_g": 1349.08
+      },
+      "routes": [
+        {
+          "vehicle_id": 5,
+          "delivery_ids": [
+            3,
+            2,
+            1
+          ],
+          "route": {
+            "distance_km": 9.905,
+            "duration_minutes": 45.22,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  79.9864,
+                  23.1815
+                ],
+                [
+                  79.9684,
+                  23.2115
+                ],
+                [
+                  79.9744,
+                  23.2015
+                ],
+                [
+                  79.9804,
+                  23.1915
+                ],
+                [
+                  79.9864,
+                  23.1815
+                ]
+              ]
+            },
+            "geometry_source": "straight_line",
+            "distance_source": "estimated"
+          },
+          "energy": {
+            "estimated_kwh": 1.927,
+            "start_soc_percent": 68.0,
+            "arrival_soc_percent": 59.76,
+            "reserve_soc_percent": 15.0,
+            "reserve_satisfied": true
+          },
+          "battery_life": {
+            "relative_wear_score": 2.814,
+            "wear_cost_inr": 22.52,
+            "explanation": "Relative wear is a heuristic proxy.",
+            "is_heuristic": true
+          },
+          "energy_advisor": null,
+          "ledger": {
+            "energy_inr": 15.42,
+            "wear_inr": 22.52,
+            "time_inr": 90.45,
+            "late_penalty_inr": 0.0,
+            "total_inr": 128.38,
+            "co2_g": 1349.08,
+            "assumptions_version": "demo-0.1"
+          },
+          "charging_stops": [],
+          "stops": [
+            {
+              "type": "depot",
+              "ref_id": null,
+              "latitude": 23.1815,
+              "longitude": 79.9864,
+              "eta_minutes": 0.0,
+              "soc_arrival_percent": 68.0,
+              "soc_departure_percent": 68.0
+            },
+            {
+              "type": "delivery",
+              "ref_id": "3",
+              "latitude": 23.2115,
+              "longitude": 79.9684,
+              "eta_minutes": 18.6,
+              "soc_arrival_percent": 63.92,
+              "soc_departure_percent": 63.92
+            },
+            {
+              "type": "delivery",
+              "ref_id": "2",
+              "latitude": 23.2015,
+              "longitude": 79.9744,
+              "eta_minutes": 30.1,
+              "soc_arrival_percent": 62.54,
+              "soc_departure_percent": 62.54
+            },
+            {
+              "type": "delivery",
+              "ref_id": "1",
+              "latitude": 23.1915,
+              "longitude": 79.9804,
+              "eta_minutes": 41.7,
+              "soc_arrival_percent": 61.15,
+              "soc_departure_percent": 61.15
+            },
+            {
+              "type": "depot",
+              "ref_id": null,
+              "latitude": 23.1815,
+              "longitude": 79.9864,
+              "eta_minutes": 45.2,
+              "soc_arrival_percent": 59.76,
+              "soc_departure_percent": null
+            }
+          ],
+          "suitability_score": null,
+          "explanation": [
+            "Route starts and ends at depot; energy includes return leg."
+          ]
+        }
+      ],
+      "unassigned": []
+    },
+    "evision": {
+      "summary": {
+        "vehicles_used": 1,
+        "deliveries_assigned": 3,
+        "distance_km": 9.9,
+        "energy_kwh": 0.7,
+        "duration_minutes": 51.01,
+        "relative_wear_score": 0.86,
+        "total_inr": 114.45,
+        "co2_g": 487.76
+      },
+      "routes": [
+        {
+          "vehicle_id": 3,
+          "delivery_ids": [
+            3,
+            2,
+            1
+          ],
+          "route": {
+            "distance_km": 9.905,
+            "duration_minutes": 51.01,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  79.9864,
+                  23.1815
+                ],
+                [
+                  79.9684,
+                  23.2115
+                ],
+                [
+                  79.9744,
+                  23.2015
+                ],
+                [
+                  79.9804,
+                  23.1915
+                ],
+                [
+                  79.9864,
+                  23.1815
+                ]
+              ]
+            },
+            "geometry_source": "straight_line",
+            "distance_source": "estimated"
+          },
+          "energy": {
+            "estimated_kwh": 0.697,
+            "start_soc_percent": 91.0,
+            "arrival_soc_percent": 78.24,
+            "reserve_soc_percent": 15.0,
+            "reserve_satisfied": true
+          },
+          "battery_life": {
+            "relative_wear_score": 0.856,
+            "wear_cost_inr": 6.85,
+            "explanation": "Relative wear is a heuristic proxy.",
+            "is_heuristic": true
+          },
+          "energy_advisor": null,
+          "ledger": {
+            "energy_inr": 5.57,
+            "wear_inr": 6.85,
+            "time_inr": 102.03,
+            "late_penalty_inr": 0.0,
+            "total_inr": 114.45,
+            "co2_g": 487.76,
+            "assumptions_version": "demo-0.1"
+          },
+          "charging_stops": [],
+          "stops": [
+            {
+              "type": "depot",
+              "ref_id": null,
+              "latitude": 23.1815,
+              "longitude": 79.9864,
+              "eta_minutes": 0.0,
+              "soc_arrival_percent": 91.0,
+              "soc_departure_percent": 91.0
+            },
+            {
+              "type": "delivery",
+              "ref_id": "3",
+              "latitude": 23.2115,
+              "longitude": 79.9684,
+              "eta_minutes": 21.5,
+              "soc_arrival_percent": 84.78,
+              "soc_departure_percent": 84.78
+            },
+            {
+              "type": "delivery",
+              "ref_id": "2",
+              "latitude": 23.2015,
+              "longitude": 79.9744,
+              "eta_minutes": 34.0,
+              "soc_arrival_percent": 82.62,
+              "soc_departure_percent": 82.62
+            },
+            {
+              "type": "delivery",
+              "ref_id": "1",
+              "latitude": 23.1915,
+              "longitude": 79.9804,
+              "eta_minutes": 46.5,
+              "soc_arrival_percent": 80.43,
+              "soc_departure_percent": 80.43
+            },
+            {
+              "type": "depot",
+              "ref_id": null,
+              "latitude": 23.1815,
+              "longitude": 79.9864,
+              "eta_minutes": 51.0,
+              "soc_arrival_percent": 78.24,
+              "soc_departure_percent": null
+            }
+          ],
+          "suitability_score": null,
+          "explanation": [
+            "Route starts and ends at depot; energy includes return leg."
+          ]
+        }
+      ],
+      "unassigned": []
+    }
+  },
+  "comparison": {
+    "delta_total_inr": -13.93,
+    "delta_relative_wear": -1.95,
+    "delta_minutes": 5.79,
+    "changed_vehicle_ids": [
+      3,
+      5
+    ],
+    "explanations": [
+      "Standard and EVision use identical feasible route assignment costs, with EVision adding battery wear."
+    ]
+  },
+  "warnings": [
+    "Distance uses haversine \u00d7 1.3; travel time uses category speed. Routes are straight-line estimates."
+  ]
+}

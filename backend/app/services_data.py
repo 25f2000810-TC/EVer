@@ -2,7 +2,7 @@ import json
 import os
 import time
 from threading import Lock
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -13,7 +13,7 @@ from .security import hash_password
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
-DEMO_EMAIL = "demo@evision.app"
+DEMO_EMAIL = "demo@ever.app"
 DEMO_PASSWORD = "demo1234"
 DEMO_NAME = "Demo Fleet Manager"
 
@@ -127,10 +127,16 @@ def seed_demo_vehicles_and_deliveries(db: Session, user: User, reset: bool = Fal
         data.pop("soh_decimal", None)
         db.add(Vehicle(user_id=user.id, **data))
     delivery_rows = json.loads((DATA_DIR / "deliveries_seed.json").read_text(encoding="utf-8"))
+    seed_deadlines = [parse_iso(row["deadline_at"]) for row in delivery_rows if row.get("deadline_at")]
+    deadline_anchor = min(seed_deadlines) if seed_deadlines else None
+    reset_at = datetime.now(timezone.utc)
     for row in delivery_rows:
         data = dict(row)
         if isinstance(data.get("deadline_at"), str):
-            data["deadline_at"] = parse_iso(data["deadline_at"])
+            seeded_deadline = parse_iso(data["deadline_at"])
+            # Keep the seed's deadline spacing, but rebase it on each demo reset
+            # so demo jobs never become permanently overdue as the calendar moves.
+            data["deadline_at"] = reset_at + timedelta(hours=12) + (seeded_deadline - deadline_anchor)
         data.setdefault("status", "pending")
         db.add(Delivery(user_id=user.id, **data))
     db.commit()
@@ -224,7 +230,7 @@ def geocode_search(db: Session, query: str) -> list[dict]:
             time.sleep(delay)
         _LAST_NOMINATIM_CALL = time.monotonic()
     url = os.getenv("NOMINATIM_URL", "https://nominatim.openstreetmap.org/search")
-    user_agent = os.getenv("INGEST_USER_AGENT", "EVision-Hackathon/0.1 (contact: team@example.com)")
+    user_agent = os.getenv("INGEST_USER_AGENT", "EVer-Hackathon/0.1 (contact: team@example.com)")
     try:
         response = httpx.get(
             url,

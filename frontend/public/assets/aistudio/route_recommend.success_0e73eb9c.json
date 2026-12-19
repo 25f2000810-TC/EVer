@@ -1,0 +1,90 @@
+{
+  "optimization_id": 201,
+  "status": "success",
+  "data_source": "demo",
+  "recommended_vehicle_id": 3,
+  "suitability_score": 88.0,
+  "route": {
+    "distance_km": 14.2,
+    "duration_minutes": 41,
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [[79.9864, 23.1815], [79.9921, 23.1902], [80.0012, 23.2011]]
+    },
+    "geometry_source": "cache",
+    "distance_source": "cache"
+  },
+  "energy": {
+    "estimated_kwh": 1.3,
+    "start_soc_percent": 91,
+    "arrival_soc_percent": 60,
+    "reserve_soc_percent": 15,
+    "reserve_satisfied": true
+  },
+  "battery_life": {
+    "relative_wear_score": 1.6,
+    "wear_cost_inr": 13,
+    "explanation": "Illustrative sample. Relative wear is a heuristic score, not measured degradation.",
+    "is_heuristic": true
+  },
+  "energy_advisor": {
+    "required": false,
+    "chosen": "continue",
+    "options": [
+      {
+        "type": "continue",
+        "station_id": null,
+        "feasible": true,
+        "reject_reason_code": null,
+        "reject_reason": null,
+        "detour_km": 0,
+        "added_time_minutes": 0,
+        "energy_kwh": 1.3,
+        "energy_inr": 10,
+        "wear_inr": 13,
+        "time_inr": 82,
+        "late_penalty_inr": 0,
+        "total_inr": 105,
+        "co2_g": 910,
+        "stranding_risk": 0.0
+      }
+    ],
+    "assumptions_version": "demo-0.1"
+  },
+  "ledger": {
+    "energy_inr": 10,
+    "wear_inr": 13,
+    "time_inr": 82,
+    "late_penalty_inr": 0,
+    "total_inr": 105,
+    "co2_g": 910,
+    "assumptions_version": "demo-0.1"
+  },
+  "charging_stops": [],
+  "nearby_stations": [],
+  "vehicle_rankings": [
+    {
+      "vehicle_id": 3,
+      "rank": 1,
+      "score": 88.0,
+      "feasible": true,
+      "reason_codes": [],
+      "reasons": ["Payload fits", "Reserve respected on arrival"],
+      "total_inr": 105,
+      "relative_wear_score": 1.6
+    },
+    {
+      "vehicle_id": 2,
+      "rank": null,
+      "score": null,
+      "feasible": false,
+      "reason_codes": ["PAYLOAD_TOO_HEAVY"],
+      "reasons": ["Payload exceeds this vehicle's capacity"],
+      "total_inr": null,
+      "relative_wear_score": null
+    }
+  ],
+  "explanation": ["Sample response for UI development. All values are illustrative."],
+  "comparison": null,
+  "warnings": ["Demo data: not produced by the optimizer"]
+}

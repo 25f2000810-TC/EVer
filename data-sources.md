@@ -1,4 +1,4 @@
-# EVision 2.0 — Data Sources and Ingestion Plan (India)
+# EVer — Data Sources and Ingestion Plan (India)
 
 > **TECHNEX-26 · PS ID: R2** · Owner: **M4** (data) with **M2** (DB/API). How the backend retrieves EV vehicle and charging-point data for India from multiple websites and APIs.
 
@@ -51,7 +51,7 @@
 ## 3. Compliance rules (non-negotiable)
 
 1. Every source has an entry in `SOURCES.yaml`: `name`, `url`, `access_method`, `licence`, `terms_url`, `robots_checked_on`, `rate_limit`, `attribution_text`.
-2. Use an identifying User-Agent: `EVision-Hackathon/0.1 (contact: <team email>)` (set in `.env` as `INGEST_USER_AGENT`).
+2. Use an identifying User-Agent: `EVer-Hackathon/0.1 (contact: <team email>)` (set in `.env` as `INGEST_USER_AGENT`).
 3. Throttle (≥ 1 s between requests to the same host unless the API allows more), retry with back-off, never loop on failures.
 4. Cache raw responses to `backend/app/data/raw/<source>/<date>/…` (git-ignored) and never re-fetch what you already have.
 5. No logging in to sites, no bypassing paywalls/blocks, no scraping mobile apps.

@@ -1,4 +1,4 @@
-# EVision 2.0 — Backend
+# EVer — Backend
 
 > **TECHNEX-26 · PS ID: R2** · Owners: **M1** (core, optimizer, advisor), **M2** (API, DB), **M4** (data, OSRM, scenarios)
 
@@ -71,7 +71,7 @@ backend/
 │   │   ├── matrix.py      distance/time matrices
 │   │   ├── solver.py      OR-Tools model
 │   │   ├── postprocess.py SoC simulation, advisor insertion, re-solve loop
-│   │   └── compare.py     Standard vs EVision diff
+│   │   └── compare.py     Standard vs EVer diff
 │   ├── services/
 │   │   ├── osrm.py  stations_sync.py  seed.py
 │   └── data/
@@ -177,7 +177,7 @@ Distance in metres, time in whole minutes, energy in Wh, cost in paise (₹ × 1
 1. Build `dist_km[i][j]` and `time_min[i][j]` (see §8). Index 0 = depot.
 2. Per-vehicle arc cost callback (`SetArcCostEvaluatorOfVehicle`):
    - Standard: `c_dist·km + c_time·min + energy_₹`
-   - EVision: add `wear_inr_arc = E_arc × [1 + a(1−SoH) + b·δ²] × pack/rated_cycles`, with per-vehicle `δ = clamp(estimated_route_energy / C_usable, 0.1, 0.9)` from a quick route-energy pre-estimate.
+   - EVer: add `wear_inr_arc = E_arc × [1 + a(1−SoH) + b·δ²] × pack/rated_cycles`, with per-vehicle `δ = clamp(estimated_route_energy / C_usable, 0.1, 0.9)` from a quick route-energy pre-estimate.
 3. Dimensions:
    - `Capacity`: delivery payload_kg, per-vehicle cap = `payload_kg`.
    - `Time`: travel + `service_min`; upper bound per node = `deadline_min`; vehicle speed from `speed_kmph` by category.
@@ -197,7 +197,7 @@ Distance in metres, time in whole minutes, energy in Wh, cost in paise (₹ × 1
 `PAYLOAD_TOO_HEAVY`, `NO_BATTERY_RANGE`, `DEADLINE_MISSED`, `NO_COMPATIBLE_STATION`, `VEHICLE_UNAVAILABLE`, `CONNECTOR_INCOMPATIBLE`, `BELOW_RESERVE`, `STRANDING_RISK_TOO_HIGH` only (from `enums.json`). Determine by checking each vehicle against the delivery in isolation.
 
 ### Compare (`compare.py`)
-Run Standard then EVision on identical inputs. Return per-vehicle assignment diffs, total deltas (₹, kWh, minutes, wear), and text explanations such as "EV-05 (SoH 78%) received a shorter route because its wear cost per kWh is higher."
+Run Standard then EVer on identical inputs. Return per-vehicle assignment diffs, total deltas (₹, kWh, minutes, wear), and text explanations such as "EV-05 (SoH 78%) received a shorter route because its wear cost per kWh is higher."
 
 ---
 
@@ -270,7 +270,7 @@ All responses are JSON; errors use `{"error": {"code": "...", "message": "..."}}
   "max_solve_seconds": 8
 }
 ```
-`mode`: `standard` | `evision` | `compare`. `objective_profile`: `balanced` | `min_energy` | `min_wear` | `fastest`. Depot coordinates are illustrative.
+`mode`: `standard` | `ever` | `compare`. `objective_profile`: `balanced` | `min_energy` | `min_wear` | `fastest`. Depot coordinates are illustrative.
 
 Response (numbers are illustrative):
 ```json
@@ -279,7 +279,7 @@ Response (numbers are illustrative):
   "status": "success",
   "matrix_source": "osrm",
   "results": {
-    "evision": {
+    "ever": {
       "summary": {"vehicles_used": 3, "deliveries_assigned": 5, "distance_km": 126.4,
                   "energy_kwh": 24.8, "time_min": 410, "wear_rel": 31.2,
                   "cost_inr": 1840, "co2_g": 17360},
@@ -347,7 +347,7 @@ Re-runs the solver on a mutated copy of the base snapshot (does not change the l
 - Demo fleet (fictional): EV-01 scooter 4 kWh SoH 96%, EV-02 scooter 3.5 kWh SoH 82%, EV-03 cargo 2W 6 kWh SoH 91%, EV-04 van 35 kWh SoH 96%, EV-05 van 30 kWh SoH 78%. Mark EV-01/EV-02 swap-compatible and give one vehicle a different connector for Scenario C.
 - `stations_seed.json`: 20–30 points around the demo city including 4–6 swap points and a few chargers with mixed connectors and tariffs.
 - `demo_scenarios.json`: Scenario A–D initial states so `POST /api/admin/reset` restores them.
-- **Tune the seed so Scenario A visibly changes assignments between Standard and EVision.** Do this early (by H6).
+- **Tune the seed so Scenario A visibly changes assignments between Standard and EVer.** Do this early (by H6).
 
 ---
 
@@ -359,7 +359,7 @@ Re-runs the solver on a mutated copy of the base snapshot (does not change the l
 | advisor chooses expected option in 4 canned situations | unit |
 | stranding risk monotonic in margin | unit |
 | payload-too-heavy and connector-incompatible deliveries rejected | unit/API |
-| Scenario A: assignments differ Standard vs EVision | golden |
+| Scenario A: assignments differ Standard vs EVer | golden |
 | Scenario B: station unavailable → alternative or unassigned with reason | integration |
 | `POST /api/admin/reset` then full optimize without manual DB edits | integration |
 | OSRM down → fallback still returns a result | integration |
@@ -372,7 +372,7 @@ Re-runs the solver on a mutated copy of the base snapshot (does not change the l
 |---|---|---|---|
 | H0–1 | agree formulas, units | schemas + OpenAPI skeleton | list demo data needs |
 | H1–4 | `energy.py`, `battery.py`, solver v0 on haversine | models, CRUD, seed, `/optimize` stub with mock JSON | `stations_seed.json`, `ev_catalog.json`, `osrm.py` + cache |
-| H4–6:30 ⭐ | EVision arc cost, compare, `advisor.py` v1 | wire solver to API, persist runs | matrix integration, tune Scenario A seed |
+| H4–6:30 ⭐ | EVer arc cost, compare, `advisor.py` v1 | wire solver to API, persist runs | matrix integration, tune Scenario A seed |
 | H6:30–8 | postprocess SoC simulation, reason codes | analytics endpoint, reset endpoint | integration tests |
 | H8–11 | break-even, ToD tariff, carbon, `risk.py`, re-solve loop | `/api/whatif`, station PATCH | Scenario B/C data, disruption test |
 | H11–13 | tune weights, unit tests | error handling, config API | scenario scripts, golden tests |

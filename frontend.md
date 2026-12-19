@@ -1,8 +1,8 @@
-# EVision 2.0 --- Frontend Implementation Plan (5-Hour Sprint)
+# EVer --- Frontend Implementation Plan (5-Hour Sprint)
 
 ## 1. Objective and scope
 
-Build a polished, responsive frontend for **EVision 2.0**, a
+Build a polished, responsive frontend for **EVer**, a
 battery-life-aware EV fleet and route optimization prototype. The
 frontend should make the product understandable in seconds, guide a new
 user through onboarding, let a user register multiple EVs, and present
@@ -104,8 +104,8 @@ Suggested install if starting from a clean Vite React TypeScript
 project:
 
 ``` bash
-npm create vite@latest evision-frontend -- --template react-ts
-cd evision-frontend
+npm create vite@latest ever-frontend -- --template react-ts
+cd ever-frontend
 npm install
 npm install react-router-dom lucide-react react-hook-form zod @hookform/resolvers
 npm install leaflet react-leaflet
@@ -138,7 +138,7 @@ new styling setup: a small CSS design system is an acceptable fallback.
 /login            Sign in
 /signup           Create account
 /onboarding       Profile details → Vehicle registration
-/dashboard        EVision fleet and route workspace
+/dashboard        EVer fleet and route workspace
 /vehicles         Optional full vehicle management view
 ```
 
@@ -237,7 +237,7 @@ gaming interface.
 4.  **2.0--2.7 s:** car battery indicator fills; cable disconnects.
 5.  **2.7--3.3 s:** car moves forward and exits or moves across the
     frame.
-6.  **3.3--3.8 s:** `EVision 2.0` wordmark and short tagline appear.
+6.  **3.3--3.8 s:** `EVer` wordmark and short tagline appear.
 7.  Transition to landing page.
 
 ### Implementation
@@ -260,13 +260,13 @@ coherent at desktop and mobile sizes, and can always be skipped.
 
 ### Purpose
 
-Explain why EVision exists and persuade a fleet operator, evaluator or
+Explain why EVer exists and persuade a fleet operator, evaluator or
 potential partner to explore the product.
 
 ### Layout
 
 1.  **Navigation bar**
-    -   EVision 2.0 logo.
+    -   EVer logo.
     -   Links: Overview, Features, How It Works, Industry Impact.
     -   Login and Get Started buttons.
 2.  **Hero section**
@@ -283,7 +283,7 @@ potential partner to explore the product.
         range, payload, charging access and battery condition.
     -   Explain that optimizing only distance or time can overlook
         energy and battery-health considerations.
-4.  **Why EVision?**
+4.  **Why EVer?**
     -   Battery-aware vehicle assignment.
     -   Mixed two-wheeler and four-wheeler fleet support.
     -   Route and charging awareness.
@@ -292,7 +292,7 @@ potential partner to explore the product.
 5.  **How it works**
     -   Register vehicles and their battery/vehicle details.
     -   Enter delivery route and operational constraints.
-    -   EVision evaluates feasible vehicles and routes.
+    -   EVer evaluates feasible vehicles and routes.
     -   Review recommendations, charging stops and trade-offs.
 6.  **Features**
     -   Fleet garage and vehicle profiles.
@@ -302,7 +302,7 @@ potential partner to explore the product.
     -   Vehicle ranking and recommendation explanation.
     -   Baseline comparison and what-if analysis.
 7.  **USP --- BatteryLife Intelligence**
-    -   Explain that EVision includes an estimated relative battery-wear
+    -   Explain that EVer includes an estimated relative battery-wear
         proxy in its decision-making.
     -   State clearly that the prototype's wear score is an optimization
         heuristic, not a measured battery degradation percentage or a
@@ -332,7 +332,7 @@ potential partner to explore the product.
 
 -   Use "designed to help", "estimated", "prototype" and "potential"
     where appropriate.
--   Do not claim that EVision is already deployed commercially.
+-   Do not claim that EVer is already deployed commercially.
 -   Do not claim that it guarantees longer battery life, lower costs or
     a specific percentage of savings unless the team has measured and
     validated those results.
@@ -486,7 +486,7 @@ Use a clear two-column dashboard:
 
 ``` text
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Top bar: EVision | Dashboard | Fleet | Activity | Profile            │
+│ Top bar: EVer | Dashboard | Fleet | Activity | Profile            │
 ├───────────────────────────────┬─────────────────────────────────────┤
 │ LEFT: MY FLEET                │ RIGHT: ROUTE PLANNER                 │
 │                               │                                     │
@@ -583,7 +583,7 @@ view while retaining access to all vehicles.
     calibrated probabilities.
 
 **Important:** the user's original idea is to recommend the best EV for
-a particular route. EVision's wider project scope is fleet-level
+a particular route. EVer's wider project scope is fleet-level
 optimization. The frontend should support both: 1. **Single-route
 recommendation:** choose the best vehicle for one origin/destination
 request. 2. **Fleet optimization:** when multiple deliveries are
@@ -812,7 +812,7 @@ data.
 
 **Tasks** - Build the SVG/CSS charging-point, cable, battery and car
 animation. - Add skip and reduced-motion behaviour. - Build landing-page
-navigation and hero. - Add anchor sections for Features, Why EVision,
+navigation and hero. - Add anchor sections for Features, Why EVer,
 Industry Impact and Scalability. - Wire Get Started and Login buttons to
 routes.
 
@@ -998,7 +998,7 @@ data without labelling the source.
 -   [ ] Intro finishes in 3--4 seconds.
 -   [ ] Skip intro works.
 -   [ ] Reduced-motion preference is respected.
--   [ ] Landing page explains problem, features, Why EVision, USP,
+-   [ ] Landing page explains problem, features, Why EVer, USP,
     industry relevance, business opportunity and scalability.
 -   [ ] Login and Get Started navigate correctly.
 
@@ -1049,7 +1049,7 @@ The best five-hour outcome is **not** the largest number of screens or
 the most elaborate animation. It is a coherent product experience where
 a judge can:
 
-1.  Understand EVision from the landing page.
+1.  Understand EVer from the landing page.
 2.  Sign in or enter demo mode.
 3.  Register multiple electric two-wheelers and four-wheelers.
 4.  Enter a delivery route.

@@ -1,4 +1,4 @@
-# EVision 2.0 — Architecture
+# EVer — Architecture
 
 > **TECHNEX-26 · PS ID: R2** — Sustainable EV Fleet Scheduling and Energy Utilization Management
 
@@ -67,7 +67,7 @@ React UI ──REST──> FastAPI ──> optimizer/ ──> core/ (formulas, a
 | `optimizer/matrix.py` | Distance/time matrix with cache and fallback | M4 + M1 |
 | `optimizer/solver.py` | OR-Tools model, dimensions, per-vehicle arc cost, disjunctions | M1 |
 | `optimizer/postprocess.py` | SoC simulation, advisor insertion, re-solve loop, reason codes | M1 |
-| `optimizer/compare.py` | Standard vs EVision diff and explanations | M1 |
+| `optimizer/compare.py` | Standard vs EVer diff and explanations | M1 |
 | `services/osrm.py` | Table + route geometry calls, timeouts, caching | M4 |
 | `services/seed.py` | Reset and load demo scenario | M2 + M4 |
 
@@ -88,7 +88,7 @@ sequenceDiagram
     A->>D: load vehicles, deliveries, stations, config
     A->>M: build matrices (OSRM, cache, haversine)
     A->>S: solve STANDARD
-    A->>S: solve EVISION (wear in arc cost)
+    A->>S: solve EVER (wear in arc cost)
     S-->>A: routes per mode
     A->>P: SoC simulation + advisor + re-solve if infeasible
     P-->>A: stops, decisions, ₹, CO2, risk, reasons
@@ -107,7 +107,7 @@ sequenceDiagram
 - **Vehicles:** only `availability = true`; fixed cost per used vehicle to prefer fewer vehicles.
 - **Arc cost per vehicle (₹, scaled to integers):**
   - Standard: `c_dist·km + c_time·min + tariff·kWh`
-  - EVision: Standard `+ wear_₹`, where wear uses an arc-level linearization `E_arc × [1 + a(1−SoH) + b·δ²]`. For each vehicle, estimate route energy before solving and set `δ = clamp(estimated_route_energy / C_usable, 0.1, 0.9)`; do not use a fixed DoD. Exact route-level `W` is reported in post-processing.
+  - EVer: Standard `+ wear_₹`, where wear uses an arc-level linearization `E_arc × [1 + a(1−SoH) + b·δ²]`. For each vehicle, estimate route energy before solving and set `δ = clamp(estimated_route_energy / C_usable, 0.1, 0.9)`; do not use a fixed DoD. Exact route-level `W` is reported in post-processing.
 - **Dimensions:**
   - *Capacity* (kg) — payload.
   - *Time* (min) — travel + service time, delivery deadlines as upper bounds.
@@ -164,7 +164,7 @@ frontend/src/
 ├── pages/
 │   ├── Dashboard.tsx          fleet KPIs, SoC/SoH distribution, energy, charging efficiency
 │   ├── FleetDeliveries.tsx    vehicle and delivery CRUD
-│   ├── OptimizeMap.tsx        run, Leaflet map, results, Standard vs EVision
+│   ├── OptimizeMap.tsx        run, Leaflet map, results, Standard vs EVer
 │   └── BatteryAdvisor.tsx     ⭐ signature screen: wear, options table, break-even, ₹/CO2 ledger
 ├── components/     VehicleCard, RouteLayer, StationMarker, KpiTile, DecisionCard,
 │                   CompareTable, WhatIfDrawer, BreakEvenChart

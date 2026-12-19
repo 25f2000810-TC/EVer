@@ -1,0 +1,6 @@
+{
+  "name": "EVer",
+  "description": "BatteryLife-aware EV fleet and route optimization platform (TECHNEX-26, PS ID: R2).",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

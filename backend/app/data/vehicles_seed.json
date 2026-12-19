@@ -19,7 +19,7 @@
     "availability": "available",
     "data_quality": "estimated",
     "catalog_id": "seed-cat-01",
-    "source_url": "https://example.invalid/evision-demo"
+    "source_url": "https://example.invalid/ever-demo"
   },
   {
     "display_name": "EV-02 Urban Scooter",
@@ -41,7 +41,7 @@
     "availability": "available",
     "data_quality": "estimated",
     "catalog_id": "seed-cat-02",
-    "source_url": "https://example.invalid/evision-demo"
+    "source_url": "https://example.invalid/ever-demo"
   },
   {
     "display_name": "EV-03 Cargo EV",
@@ -63,7 +63,7 @@
     "availability": "available",
     "data_quality": "estimated",
     "catalog_id": "seed-cat-03",
-    "source_url": "https://example.invalid/evision-demo"
+    "source_url": "https://example.invalid/ever-demo"
   },
   {
     "display_name": "EV-04 Electric Van",
@@ -85,7 +85,7 @@
     "availability": "available",
     "data_quality": "estimated",
     "catalog_id": "seed-cat-04",
-    "source_url": "https://example.invalid/evision-demo"
+    "source_url": "https://example.invalid/ever-demo"
   },
   {
     "display_name": "EV-05 Delivery Van",
@@ -107,6 +107,6 @@
     "availability": "available",
     "data_quality": "estimated",
     "catalog_id": "seed-cat-05",
-    "source_url": "https://example.invalid/evision-demo"
+    "source_url": "https://example.invalid/ever-demo"
   }
 ]

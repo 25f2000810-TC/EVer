@@ -137,8 +137,8 @@
   {
     "id": "seed-006",
     "name": "Demo Swap 6",
-    "latitude": 23.3,
-    "longitude": 79.995,
+    "latitude": 23.36,
+    "longitude": 80.005,
     "type": "swap",
     "operator": "Demo Network",
     "connector_types": [],
@@ -148,7 +148,7 @@
     "swap_networks": [
       "Demo Network"
     ],
-    "availability": "unknown",
+    "availability": "available",
     "availability_as_of": "2026-12-19T00:00:00Z",
     "overridden": false,
     "source": "seed",
@@ -157,7 +157,7 @@
     ],
     "data_confidence": "low",
     "last_verified_at": "2026-12-19T00:00:00Z",
-    "attribution": "Demo seed data; availability unverified.",
+    "attribution": "Demo seed planning assumption: availability marked available for the long-haul swap demonstration.",
     "city": "Jabalpur",
     "state": "Madhya Pradesh"
   },

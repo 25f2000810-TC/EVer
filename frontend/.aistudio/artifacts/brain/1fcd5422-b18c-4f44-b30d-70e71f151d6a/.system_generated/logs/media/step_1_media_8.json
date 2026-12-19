@@ -1,0 +1,630 @@
+{
+  "items": [
+    {
+      "id": "seed-001",
+      "name": "Demo Swap 1",
+      "latitude": 23.1815,
+      "longitude": 79.9864,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "power_kw": null,
+      "tariff_inr_per_kwh": null,
+      "swap_price_inr_per_kwh": 34.0,
+      "swap_networks": [
+        "Demo Network"
+      ],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-002",
+      "name": "Demo Charger 2",
+      "latitude": 23.1915,
+      "longitude": 79.9914,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "type2"
+      ],
+      "power_kw": 22.0,
+      "tariff_inr_per_kwh": 8.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-003",
+      "name": "Demo Charger 3",
+      "latitude": 23.1715,
+      "longitude": 79.9814,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "ccs2"
+      ],
+      "power_kw": 3.3,
+      "tariff_inr_per_kwh": 9.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-004",
+      "name": "Demo Charger 4",
+      "latitude": 23.2015,
+      "longitude": 79.9764,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_ac001"
+      ],
+      "power_kw": 11.0,
+      "tariff_inr_per_kwh": 10.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-005",
+      "name": "Demo Charger 5",
+      "latitude": 23.1615,
+      "longitude": 79.9964,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_dc001"
+      ],
+      "power_kw": 7.2,
+      "tariff_inr_per_kwh": 7.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-006",
+      "name": "Demo Swap 6",
+      "latitude": 23.1855,
+      "longitude": 79.9834,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "power_kw": null,
+      "tariff_inr_per_kwh": null,
+      "swap_price_inr_per_kwh": 34.0,
+      "swap_networks": [
+        "Demo Network"
+      ],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-007",
+      "name": "Demo Charger 7",
+      "latitude": 23.1955,
+      "longitude": 79.9884,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "ccs2"
+      ],
+      "power_kw": 3.3,
+      "tariff_inr_per_kwh": 9.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-008",
+      "name": "Demo Charger 8",
+      "latitude": 23.1755,
+      "longitude": 79.9784,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_ac001"
+      ],
+      "power_kw": 11.0,
+      "tariff_inr_per_kwh": 10.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-009",
+      "name": "Demo Charger 9",
+      "latitude": 23.2055,
+      "longitude": 79.9734,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_dc001"
+      ],
+      "power_kw": 7.2,
+      "tariff_inr_per_kwh": 7.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-010",
+      "name": "Demo Charger 10",
+      "latitude": 23.1655,
+      "longitude": 79.9934,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "type2"
+      ],
+      "power_kw": 22.0,
+      "tariff_inr_per_kwh": 8.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-011",
+      "name": "Demo Swap 11",
+      "latitude": 23.1895,
+      "longitude": 79.9804,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "power_kw": null,
+      "tariff_inr_per_kwh": null,
+      "swap_price_inr_per_kwh": 34.0,
+      "swap_networks": [
+        "Demo Network"
+      ],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-012",
+      "name": "Demo Charger 12",
+      "latitude": 23.1995,
+      "longitude": 79.9854,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_ac001"
+      ],
+      "power_kw": 11.0,
+      "tariff_inr_per_kwh": 10.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-013",
+      "name": "Demo Charger 13",
+      "latitude": 23.1795,
+      "longitude": 79.9754,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_dc001"
+      ],
+      "power_kw": 7.2,
+      "tariff_inr_per_kwh": 7.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-014",
+      "name": "Demo Charger 14",
+      "latitude": 23.2095,
+      "longitude": 79.9704,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "type2"
+      ],
+      "power_kw": 22.0,
+      "tariff_inr_per_kwh": 8.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-015",
+      "name": "Demo Charger 15",
+      "latitude": 23.1695,
+      "longitude": 79.9904,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "ccs2"
+      ],
+      "power_kw": 3.3,
+      "tariff_inr_per_kwh": 9.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-016",
+      "name": "Demo Swap 16",
+      "latitude": 23.1935,
+      "longitude": 79.9774,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "power_kw": null,
+      "tariff_inr_per_kwh": null,
+      "swap_price_inr_per_kwh": 34.0,
+      "swap_networks": [
+        "Demo Network"
+      ],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-017",
+      "name": "Demo Charger 17",
+      "latitude": 23.2035,
+      "longitude": 79.9824,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_dc001"
+      ],
+      "power_kw": 7.2,
+      "tariff_inr_per_kwh": 7.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-018",
+      "name": "Demo Charger 18",
+      "latitude": 23.1835,
+      "longitude": 79.9724,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "type2"
+      ],
+      "power_kw": 22.0,
+      "tariff_inr_per_kwh": 8.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-019",
+      "name": "Demo Charger 19",
+      "latitude": 23.2135,
+      "longitude": 79.9674,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "ccs2"
+      ],
+      "power_kw": 3.3,
+      "tariff_inr_per_kwh": 9.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-020",
+      "name": "Demo Charger 20",
+      "latitude": 23.1735,
+      "longitude": 79.9874,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_ac001"
+      ],
+      "power_kw": 11.0,
+      "tariff_inr_per_kwh": 10.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-021",
+      "name": "Demo Swap 21",
+      "latitude": 23.1975,
+      "longitude": 79.9744,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "power_kw": null,
+      "tariff_inr_per_kwh": null,
+      "swap_price_inr_per_kwh": 34.0,
+      "swap_networks": [
+        "Demo Network"
+      ],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-022",
+      "name": "Demo Charger 22",
+      "latitude": 23.2075,
+      "longitude": 79.9794,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "type2"
+      ],
+      "power_kw": 22.0,
+      "tariff_inr_per_kwh": 8.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-023",
+      "name": "Demo Charger 23",
+      "latitude": 23.1875,
+      "longitude": 79.9694,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "ccs2"
+      ],
+      "power_kw": 3.3,
+      "tariff_inr_per_kwh": 9.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    },
+    {
+      "id": "seed-024",
+      "name": "Demo Charger 24",
+      "latitude": 23.2175,
+      "longitude": 79.9644,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_ac001"
+      ],
+      "power_kw": 11.0,
+      "tariff_inr_per_kwh": 10.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh"
+    }
+  ],
+  "count": 24,
+  "data_as_of": "2026-12-19T00:00:00Z"
+}
