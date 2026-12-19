@@ -47,7 +47,7 @@ def test_vehicle_validation_and_assigned_delete_conflict():
 
 def test_user_scoping_station_patch_and_reset_preserve_other_user():
     from app.db import SessionLocal
-    from app.models import Station, VehicleCatalog
+    from app.models import EvDealer, Station, StationReport, VehicleCatalog
     with TestClient(app) as c:
         _,h1=register(c); _,h2=register(c)
         vehicle=c.post("/api/vehicles",headers=h1,json={"display_name":"Private","category":"four_wheeler","subtype":"van","battery_capacity_kwh":20,"current_soc_percent":50,"payload_capacity_kg":100}).json()
@@ -61,12 +61,20 @@ def test_user_scoping_station_patch_and_reset_preserve_other_user():
         other=c.post("/api/vehicles",headers=h2,json={"display_name":"Other user","category":"four_wheeler","subtype":"van","battery_capacity_kwh":20,"current_soc_percent":50,"payload_capacity_kg":100}).json()
         with SessionLocal() as db:
             db.add(Station(id="manual-keep",name="Non-seed",latitude=23.1,longitude=79.9,type="charger",availability="unknown",source="manual",sources=["manual"],data_confidence="low"))
+            db.add(Station(id="osm-keep",name="OSM imported",latitude=23.2,longitude=79.8,type="charger",availability="unknown",source="osm",sources=["osm"],data_confidence="medium"))
+            db.add(Station(id="ocm-keep",name="OCM imported",latitude=23.3,longitude=79.7,type="charger",availability="unknown",source="ocm",sources=["ocm"],data_confidence="medium"))
             db.add(VehicleCatalog(id="custom-keep",manufacturer="Test",model="Custom",category="two_wheeler",battery_capacity_kwh=1,verified=False,source_url="https://example.invalid",retrieved_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc),conflicts=[]))
+            db.add(EvDealer(id="dealer-keep",name="Imported dealer",city="Jabalpur",state="Madhya Pradesh",source_url="https://example.invalid",source_name="Test",last_updated=__import__("datetime").datetime.now(__import__("datetime").timezone.utc)))
+            db.add(StationReport(station_id="manual-keep",reporter_id=demo["user"]["id"],report_category="not_working",reported_status="out_of_service",review_status="pending"))
             db.commit()
         assert c.post("/api/admin/reset",headers=hd).status_code==200
         assert c.get(f"/api/vehicles/{other['id']}",headers=h2).status_code==200
         with SessionLocal() as db:
             assert db.get(Station,"manual-keep") is not None
+            assert db.get(Station,"osm-keep") is not None
+            assert db.get(Station,"ocm-keep") is not None
+            assert db.query(StationReport).filter_by(station_id="manual-keep").count()==1
+            assert db.get(EvDealer,"dealer-keep") is not None
             assert db.get(VehicleCatalog,"custom-keep") is not None
 
 def test_geocode_offline_returns_empty(monkeypatch):
@@ -252,7 +260,7 @@ def test_depot_charging_schedule_limits_energy_and_persistence():
         headers={"Authorization":"Bearer "+login["access_token"]}
         assert c.post("/api/admin/reset",headers=headers).status_code==200
         baseline=c.get("/api/analytics/fleet",headers=headers).json()
-        assert baseline["basis"]=={"optimization_id":None,"schedule_id":None}
+        assert baseline["basis"] is None
         assert baseline["energy"]["total_kwh"] is None
         assert baseline["battery_utilization"]["by_vehicle"]==[]
         response=c.post("/api/charging/schedule",headers=headers,json={

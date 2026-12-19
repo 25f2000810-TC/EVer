@@ -43,7 +43,7 @@ export function ChargingPlannerPage() {
       if (target !== null && (!Number.isFinite(target) || target < 0 || target > 100)) throw new Error('Target SoC must be between 0 and 100%.');
       if (!Number.isInteger(slot) || slot < 5 || slot > 60) throw new Error('Slot length must be a whole number from 5 to 60 minutes.');
       const body: ChargingScheduleRequest = { optimization_id:lastOptimizeResult?.optimization_id ?? null, window_start_at:start.toISOString(), window_end_at:end.toISOString(), charger_count:chargers, charger_kw:power, site_power_limit_kw:limit, target_soc_percent:target, slot_minutes:slot, mode:'compare' };
-      setResult(await advisorService.schedule(body)); setStale(false);
+      setResult(await advisorService.schedule(body)); setStale(false); window.dispatchEvent(new Event('evision:analytics-updated'));
     } catch (e) { setError(e instanceof Error ? e.message : 'Charging schedule failed.'); }
     finally { setLoading(false); }
   };

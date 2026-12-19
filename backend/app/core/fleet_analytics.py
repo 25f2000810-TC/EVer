@@ -84,8 +84,9 @@ def build_analytics(user:User,db):
     for route in routes:
         for stop in route.get("charging_stops",[]):counts[stop.get("type")]=counts.get(stop.get("type"),0)+1
     stops=sum(counts.values())
+    basis={"optimization_id":run.id if run else None,"schedule_id":schedule.id if schedule else None}
     return {"as_of":datetime.now(timezone.utc),"data_source":"live" if run else "demo",
-      "basis":{"optimization_id":run.id if run else None,"schedule_id":schedule.id if schedule else None},
+      "basis":basis if run or schedule else None,
       "fleet":fleet,"energy":energy,"battery_utilization":{"is_heuristic":True,"by_vehicle":utilization if run else []},
       "charging_efficiency":charging,"infrastructure":infrastructure,"warnings":warnings,
       "vehicles_count":len(vehicles),"deliveries_count":len(deliveries),"available_vehicles":fleet["vehicles_available"],

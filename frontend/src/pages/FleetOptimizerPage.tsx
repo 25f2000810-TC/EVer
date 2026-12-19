@@ -205,6 +205,7 @@ export function FleetOptimizerPage() {
       });
       if (seq !== reqSeqRef.current) return;
       setLastOptimizeResult(res);
+      window.dispatchEvent(new Event('evision:analytics-updated'));
       setIsStale(false);
       setNeedsReoptimize(false);
       setActiveMapSet(res.results.ever ? 'ever' : 'standard');
