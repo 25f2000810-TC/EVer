@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-19T11:48:35.876489Z",
+  "as_of": "2026-12-19T12:05:57.013031Z",
   "data_source": "live",
   "basis": {
     "optimization_id": 2,
@@ -8,7 +8,7 @@
   "fleet": {
     "vehicles_total": 5,
     "vehicles_available": 5,
-    "avg_soc_percent": 69.4,
+    "avg_soc_percent": 63.4,
     "avg_soh_percent": 88.6,
     "vehicles_below_reserve": 0,
     "soc_buckets": [
@@ -18,11 +18,11 @@
       },
       {
         "label": "20-40",
-        "count": 0
+        "count": 1
       },
       {
         "label": "40-60",
-        "count": 2
+        "count": 1
       },
       {
         "label": "60-80",
@@ -57,29 +57,38 @@
     ]
   },
   "energy": {
-    "total_kwh": 17.609,
-    "total_km": 82.09,
-    "kwh_per_km": 0.2145,
-    "kwh_per_delivery": 3.5218,
-    "co2_g": 12326.57,
+    "total_kwh": 10.231,
+    "total_km": 98.289,
+    "kwh_per_km": 0.1041,
+    "kwh_per_delivery": 2.5577,
+    "co2_g": 7162.2,
     "by_vehicle": [
+      {
+        "vehicle_id": 2,
+        "display_name": "EV-02 Urban Scooter",
+        "km": 61.972,
+        "kwh": 2.961,
+        "kwh_per_km": 0.0478,
+        "deliveries": 1,
+        "share_percent": 28.94
+      },
       {
         "vehicle_id": 4,
         "display_name": "EV-04 Electric Van",
-        "km": 62.281,
-        "kwh": 13.583,
-        "kwh_per_km": 0.2181,
-        "deliveries": 3,
-        "share_percent": 77.14
+        "km": 16.508,
+        "kwh": 3.294,
+        "kwh_per_km": 0.1995,
+        "deliveries": 1,
+        "share_percent": 32.2
       },
       {
         "vehicle_id": 5,
         "display_name": "EV-05 Delivery Van",
         "km": 19.809,
-        "kwh": 4.026,
-        "kwh_per_km": 0.2032,
+        "kwh": 3.976,
+        "kwh_per_km": 0.2007,
         "deliveries": 2,
-        "share_percent": 22.86
+        "share_percent": 38.86
       }
     ]
   },
@@ -87,49 +96,63 @@
     "is_heuristic": true,
     "by_vehicle": [
       {
+        "vehicle_id": 2,
+        "display_name": "EV-02 Urban Scooter",
+        "usable_kwh": 3.69,
+        "kwh_used": 2.961,
+        "usable_capacity_used_percent": 80.24,
+        "route_dod_percent": 72.0,
+        "soc_start_percent": 72.0,
+        "soc_end_percent": 0.0,
+        "soh_percent": 82.0,
+        "relative_wear_score": 9.749,
+        "wear_cost_inr": 48.74,
+        "equivalent_cycles": 0.8024
+      },
+      {
         "vehicle_id": 4,
         "display_name": "EV-04 Electric Van",
         "usable_kwh": 33.6,
-        "kwh_used": 13.583,
-        "usable_capacity_used_percent": 40.43,
-        "route_dod_percent": 40.43,
-        "soc_start_percent": 50.0,
-        "soc_end_percent": 9.57,
+        "kwh_used": 3.294,
+        "usable_capacity_used_percent": 9.8,
+        "route_dod_percent": 9.8,
+        "soc_start_percent": 20.0,
+        "soc_end_percent": 10.2,
         "soh_percent": 96.0,
-        "relative_wear_score": 21.33,
-        "wear_cost_inr": 170.64,
-        "equivalent_cycles": 0.4043
+        "relative_wear_score": 3.652,
+        "wear_cost_inr": 18.26,
+        "equivalent_cycles": 0.098
       },
       {
         "vehicle_id": 5,
         "display_name": "EV-05 Delivery Van",
         "usable_kwh": 23.4,
-        "kwh_used": 4.026,
-        "usable_capacity_used_percent": 17.21,
-        "route_dod_percent": 17.21,
+        "kwh_used": 3.976,
+        "usable_capacity_used_percent": 16.99,
+        "route_dod_percent": 16.99,
         "soc_start_percent": 84.0,
-        "soc_end_percent": 66.79,
+        "soc_end_percent": 67.01,
         "soh_percent": 78.0,
-        "relative_wear_score": 6.155,
-        "wear_cost_inr": 49.24,
-        "equivalent_cycles": 0.1721
+        "relative_wear_score": 6.071,
+        "wear_cost_inr": 30.35,
+        "equivalent_cycles": 0.1699
       }
     ]
   },
   "charging_efficiency": {
     "energy_by_method": {
-      "depot_kwh": 11.994,
+      "depot_kwh": 22.074,
       "en_route_charge_kwh": 0.0,
       "swap_kwh": 0.0
     },
     "effective_inr_per_kwh": 6.0,
     "offpeak_share_percent": 100.0,
-    "charger_utilization_percent": 6.25,
+    "charger_utilization_percent": 11.11,
     "peak_kw": 5.92,
     "uncoordinated_peak_kw": 11.84,
-    "cost_saved_inr": 47.98,
-    "queue_minutes": 1185.0,
-    "charging_idle_minutes": 135.0,
+    "cost_saved_inr": 88.3,
+    "queue_minutes": 975.0,
+    "charging_idle_minutes": 240.0,
     "definition": "Effective INR/kWh is schedule cost divided by depot energy; off-peak share is off-peak delivered energy divided by total; charger utilization is busy minutes divided by charger-minutes available; charging idle minutes sum scheduled session durations; peak is maximum slot load compared with the site limit."
   },
   "infrastructure": {
@@ -144,7 +167,7 @@
   "vehicles_count": 5,
   "deliveries_count": 8,
   "available_vehicles": 5,
-  "average_soc_percent": 69.4,
+  "average_soc_percent": 63.4,
   "average_soh_percent": 88.6,
   "energy_by_vehicle": [
     {
@@ -155,7 +178,7 @@
     {
       "vehicle_id": 2,
       "display_name": "EV-02 Urban Scooter",
-      "estimated_kwh": null
+      "estimated_kwh": 2.961
     },
     {
       "vehicle_id": 3,
@@ -165,19 +188,19 @@
     {
       "vehicle_id": 4,
       "display_name": "EV-04 Electric Van",
-      "estimated_kwh": 13.583
+      "estimated_kwh": 3.294
     },
     {
       "vehicle_id": 5,
       "display_name": "EV-05 Delivery Van",
-      "estimated_kwh": 4.026
+      "estimated_kwh": 3.976
     }
   ],
   "charging_vs_swap_share": {
     "charge": 0.0,
     "swap": 0.0
   },
-  "inr_per_delivery": 158.51,
-  "co2_g": 12326.57,
-  "assumptions_version": "demo-0.1"
+  "inr_per_delivery": 96.51,
+  "co2_g": 7162.2,
+  "assumptions_version": "demo-0.2"
 }

@@ -71,5 +71,5 @@
   ],
   "crossover_km": 128.0,
   "crossover_reason": null,
-  "assumptions_version": "demo-0.1"
+  "assumptions_version": "demo-0.2"
 }

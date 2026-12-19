@@ -81,7 +81,7 @@
       "category": "four_wheeler",
       "subtype": "van",
       "battery_capacity_kwh": 35.0,
-      "current_soc_percent": 50.0,
+      "current_soc_percent": 20.0,
       "soh_percent": 96.0,
       "range_km": 180.0,
       "consumption_kwh_per_km": 0.194,

@@ -342,6 +342,7 @@ type OptimizeResponse = {
   warnings: string[];
 };
 ```
+Every `comparison` delta is **EVISION minus STANDARD**: `delta_total_inr = evision.total_inr - standard.total_inr`, `delta_relative_wear = evision.relative_wear_score - standard.relative_wear_score`, and `delta_minutes = evision.duration_minutes - standard.duration_minutes`. A negative value means EVision has a lower value for that measure (cheaper, less relative wear, or shorter); a positive value means EVision has a higher value. The human-readable explanations use the same direction.
 Fleet routes start and end at the depot; route distance, duration, and energy include the return leg.
 Also `GET /api/optimize/{id}` returns the stored `OptimizeResponse`.
 

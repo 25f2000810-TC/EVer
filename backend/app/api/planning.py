@@ -318,7 +318,27 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
         a,b=results["standard"],results["evision"]
         amap={r["vehicle_id"]:r["delivery_ids"] for r in a["routes"]}; bmap={r["vehicle_id"]:r["delivery_ids"] for r in b["routes"]}
         changed=sorted(k for k in set(amap)|set(bmap) if amap.get(k)!=bmap.get(k))
-        vehicle_by_id={v.id:v for v in vehicles}; explanations=["Both modes report the same energy, wear, time, and late-penalty ledger; EVision weights battery wear more heavily during assignment."]
+        vehicle_by_id={v.id:v for v in vehicles}
+        delta_total=round(b["summary"]["total_inr"]-a["summary"]["total_inr"],2)
+        delta_wear=round(b["summary"]["relative_wear_score"]-a["summary"]["relative_wear_score"],2)
+        delta_minutes=round(b["summary"]["duration_minutes"]-a["summary"]["duration_minutes"],2)
+        explanations=["Each mode reports the same energy, wear, time, and late-penalty ledger components; EVision weights battery wear more heavily during assignment."]
+        if delta_total < 0:
+            explanations.append(f"EVision saves ₹{abs(delta_total):.2f} in total route cost.")
+        elif delta_total > 0:
+            explanations.append(f"EVision costs ₹{delta_total:.2f} more in total route cost.")
+        else:
+            explanations.append("EVision and Standard have the same total route cost.")
+        if delta_wear < 0:
+            explanations.append(f"EVision reduces relative wear by {abs(delta_wear):.2f} points.")
+        elif delta_wear > 0:
+            explanations.append(f"EVision increases relative wear by {delta_wear:.2f} points.")
+        else:
+            explanations.append("EVision and Standard have the same relative wear score.")
+        if delta_minutes > 0:
+            explanations.append(f"EVision takes {delta_minutes:.2f} minutes longer.")
+        elif delta_minutes < 0:
+            explanations.append(f"EVision saves {abs(delta_minutes):.2f} minutes.")
         for vehicle_id in changed:
             vehicle=vehicle_by_id.get(vehicle_id)
             if vehicle is None or vehicle.soh is None: continue
@@ -331,7 +351,7 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
                 best_rate=min((relative_wear_score(1,_vehicle_dict(other),cfg) for other in vehicles),default=current_rate)
                 increase=round((current_rate/max(best_rate,.001)-1)*100)
                 explanations.append(f"{vehicle.display_name} (SoH {vehicle.soh*100:.0f}%) received less load under EVision ({new_load:g} kg vs {old_load:g} kg); its wear cost/kWh is {increase}% higher than the lowest-wear vehicle.")
-        comparison={"delta_total_inr":round(b["summary"]["total_inr"]-a["summary"]["total_inr"],2),"delta_relative_wear":round(b["summary"]["relative_wear_score"]-a["summary"]["relative_wear_score"],2),"delta_minutes":round(b["summary"]["duration_minutes"]-a["summary"]["duration_minutes"],2),"changed_vehicle_ids":changed,"explanations":explanations}
+        comparison={"delta_total_inr":delta_total,"delta_relative_wear":delta_wear,"delta_minutes":delta_minutes,"changed_vehicle_ids":changed,"explanations":explanations}
     status="success" if all(not r["unassigned"] for r in results.values()) else "partial"
     warnings=["OSRM routing unavailable; estimated distances and straight-line geometry are used."]
     if solver_fallback: warnings.append("OR-Tools returned an error or no assignment; greedy fallback was used.")

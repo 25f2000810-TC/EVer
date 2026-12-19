@@ -1,5 +1,5 @@
 {
-  "config_version": "demo-0.1",
+  "config_version": "demo-0.2",
   "reserve_soc": 0.15,
   "hard_floor_soc": 0.05,
   "charge_target_soc": 0.8,
@@ -22,10 +22,10 @@
     ]
   },
   "swap_price_inr_per_kwh": 11.0,
-  "pack_cost_inr_per_kwh": 12000,
+  "pack_cost_inr_per_kwh": 7500,
   "rated_equivalent_cycles": 1500,
   "c_dist_inr_per_km": 1.0,
-  "c_time_inr_per_min": 2.0,
+  "c_time_inr_per_min": 0.8,
   "idle_cost_inr_per_min": 2.0,
   "late_penalty_inr_per_min": 10.0,
   "wear": {
@@ -50,6 +50,7 @@
   "placeholder_assumptions": {
     "pack_cost_inr_per_kwh": true,
     "tariffs": true,
+    "c_time_inr_per_min": true,
     "swap_price_inr_per_kwh": true,
     "idle_cost_inr_per_min": true,
     "depot_charger_count": true,

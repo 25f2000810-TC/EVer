@@ -133,6 +133,12 @@ def test_seeded_compare_inserts_energy_stop_and_advisor_options():
         assert response.status_code==200,response.text
         body=response.json(); standard=body["results"]["standard"]; evision=body["results"]["evision"]
         assert {r["vehicle_id"]:r["delivery_ids"] for r in standard["routes"]} != {r["vehicle_id"]:r["delivery_ids"] for r in evision["routes"]}
+        comparison=body["comparison"]
+        assert evision["summary"]["total_inr"] <= standard["summary"]["total_inr"]
+        assert comparison["delta_total_inr"] <= 0
+        assert comparison["delta_relative_wear"] < 0
+        assert any("saves ₹" in message for message in comparison["explanations"])
+        assert any("reduces relative wear" in message for message in comparison["explanations"])
         assert any(r["charging_stops"] and r["energy_advisor"] for r in evision["routes"])
         assert any("PAYLOAD_TOO_HEAVY" in x["reason_codes"] for x in evision["unassigned"])
         c.post("/api/admin/reset",headers=headers)

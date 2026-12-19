@@ -63,7 +63,7 @@
     "connector_types": [
       "ccs2"
     ],
-    "power_kw": 3.3,
+    "power_kw": 30,
     "tariff_inr_per_kwh": 9,
     "swap_price_inr_per_kwh": null,
     "swap_networks": [],

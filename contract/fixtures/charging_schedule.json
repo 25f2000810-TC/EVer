@@ -2,7 +2,7 @@
   "schedule_id": 1,
   "status": "partial",
   "data_source": "demo",
-  "assumptions_version": "demo-0.1",
+  "assumptions_version": "demo-0.2",
   "results": {
     "uncoordinated": {
       "sessions": [
@@ -10,12 +10,12 @@
           "vehicle_id": 4,
           "charger_index": 1,
           "start_at": "2026-12-19T18:00:00+05:30",
-          "end_at": "2026-12-19T20:00:00+05:30",
-          "energy_kwh": 11.76,
-          "start_soc_percent": 50.0,
+          "end_at": "2026-12-19T21:45:00+05:30",
+          "energy_kwh": 21.84,
+          "start_soc_percent": 20.0,
           "end_soc_percent": 85.0,
-          "cost_inr": 117.6,
-          "co2_g": 8232.0,
+          "cost_inr": 218.4,
+          "co2_g": 15288.0,
           "ready_by_at": "2026-12-20T06:00:00+05:30",
           "met_deadline": true,
           "queued_minutes": 0.0
@@ -86,43 +86,43 @@
         },
         {
           "slot_start_at": "2026-12-19T20:00:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "peak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-19T20:15:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "peak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-19T20:30:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "peak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-19T20:45:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "peak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-19T21:00:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "peak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-19T21:15:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "peak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-19T21:30:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "peak",
           "limit_kw": 9.0
         },
@@ -336,16 +336,16 @@
         }
       ],
       "summary": {
-        "total_kwh": 11.994,
-        "total_cost_inr": 119.94,
+        "total_kwh": 22.074,
+        "total_cost_inr": 220.74,
         "effective_inr_per_kwh": 10.0,
         "peak_kw": 11.84,
         "peak_limit_kw": 9.0,
         "offpeak_share_percent": 0.0,
-        "charger_utilization_percent": 6.25,
+        "charger_utilization_percent": 11.11,
         "vehicles_ready_percent": 100.0,
         "total_queue_minutes": 0.0,
-        "co2_g": 8395.8
+        "co2_g": 15451.8
       }
     },
     "coordinated": {
@@ -353,8 +353,8 @@
         {
           "vehicle_id": 5,
           "charger_index": 1,
-          "start_at": "2026-12-20T03:45:00+05:30",
-          "end_at": "2026-12-20T04:00:00+05:30",
+          "start_at": "2026-12-20T02:00:00+05:30",
+          "end_at": "2026-12-20T02:15:00+05:30",
           "energy_kwh": 0.234,
           "start_soc_percent": 84.0,
           "end_soc_percent": 85.0,
@@ -362,21 +362,21 @@
           "co2_g": 163.8,
           "ready_by_at": "2026-12-20T06:00:00+05:30",
           "met_deadline": true,
-          "queued_minutes": 585.0
+          "queued_minutes": 480.0
         },
         {
           "vehicle_id": 4,
           "charger_index": 1,
-          "start_at": "2026-12-20T04:00:00+05:30",
+          "start_at": "2026-12-20T02:15:00+05:30",
           "end_at": "2026-12-20T06:00:00+05:30",
-          "energy_kwh": 11.76,
-          "start_soc_percent": 50.0,
+          "energy_kwh": 21.84,
+          "start_soc_percent": 20.0,
           "end_soc_percent": 85.0,
-          "cost_inr": 70.56,
-          "co2_g": 8232.0,
+          "cost_inr": 131.04,
+          "co2_g": 15288.0,
           "ready_by_at": "2026-12-20T06:00:00+05:30",
           "met_deadline": true,
-          "queued_minutes": 600.0
+          "queued_minutes": 495.0
         }
       ],
       "load_profile": [
@@ -574,43 +574,43 @@
         },
         {
           "slot_start_at": "2026-12-20T02:00:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "offpeak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-20T02:15:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "offpeak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-20T02:30:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "offpeak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-20T02:45:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "offpeak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-20T03:00:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "offpeak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-20T03:15:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "offpeak",
           "limit_kw": 9.0
         },
         {
           "slot_start_at": "2026-12-20T03:30:00+05:30",
-          "total_kw": 0.0,
+          "total_kw": 5.92,
           "band": "offpeak",
           "limit_kw": 9.0
         },
@@ -680,21 +680,21 @@
         }
       ],
       "summary": {
-        "total_kwh": 11.994,
-        "total_cost_inr": 71.96,
+        "total_kwh": 22.074,
+        "total_cost_inr": 132.44,
         "effective_inr_per_kwh": 6.0,
         "peak_kw": 5.92,
         "peak_limit_kw": 9.0,
         "offpeak_share_percent": 100.0,
-        "charger_utilization_percent": 6.25,
+        "charger_utilization_percent": 11.11,
         "vehicles_ready_percent": 100.0,
-        "total_queue_minutes": 1185.0,
-        "co2_g": 8395.8
+        "total_queue_minutes": 975.0,
+        "co2_g": 15451.8
       }
     }
   },
   "comparison": {
-    "delta_cost_inr": -47.98,
+    "delta_cost_inr": -88.3,
     "delta_peak_kw": -5.92,
     "delta_offpeak_share_percent": 100.0,
     "peak_limit_exceeded_uncoordinated": true,
