@@ -129,10 +129,18 @@ def main():
 
             save_fixture("admin_reset.success", client.post("/api/admin/reset", headers=headers), 200)
 
-            ingest = client.post("/api/admin/ingest", headers=headers, json={"sources": ["ocm"], "region": {"city": "Jabalpur"}})
-            save_fixture("admin_ingest.error", ingest, 501)
+            ingest = client.post(
+                "/api/admin/ingest",
+                headers=headers,
+                json={"sources": ["regional_json"], "region": {"city": "Jabalpur"}},
+            )
+            save_fixture("admin_ingest.queued", ingest, 202)
 
-            save_fixture("admin_ingest_status.error", client.get("/api/admin/ingest/status", headers=headers), 501)
+            save_fixture(
+                "admin_ingest_status.success",
+                client.get("/api/admin/ingest/status", headers=headers),
+                200,
+            )
 
             save_fixture("config_get.success", client.get("/api/config", headers=headers), 200)
             save_fixture("config_put.success", client.put("/api/config", headers=headers, json=load_config()), 200)

@@ -1903,11 +1903,13 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "202": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/IngestJobOut"
+                }
               }
             }
           },
@@ -1921,8 +1923,8 @@
               }
             }
           },
-          "501": {
-            "description": "Live ingestion is not implemented in this phase.",
+          "429": {
+            "description": "Too Many Requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -1958,22 +1960,14 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/IngestStatusResponse"
+                }
               }
             }
           },
           "403": {
             "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Ingestion status is not implemented in this phase.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5078,8 +5072,22 @@
         ],
         "title": "InfrastructureStationMetric"
       },
-      "IngestRequest": {
+      "IngestJobOut": {
         "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status"
+          },
           "sources": {
             "items": {
               "type": "string"
@@ -5087,17 +5095,130 @@
             "type": "array",
             "title": "Sources"
           },
-          "region": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Region"
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report"
           }
         },
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "sources",
+          "submitted_at",
+          "completed_at",
+          "error",
+          "report"
+        ],
+        "title": "IngestJobOut"
+      },
+      "IngestRegion": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "mp",
+              "mh",
+              "both"
+            ],
+            "title": "State",
+            "default": "both"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IngestRegion"
+      },
+      "IngestRequest": {
+        "properties": {
+          "sources": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "ocm",
+                "osm",
+                "regional_json"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sources"
+          },
+          "region": {
+            "$ref": "#/components/schemas/IngestRegion"
+          }
+        },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "sources"
         ],
         "title": "IngestRequest"
+      },
+      "IngestStatusResponse": {
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/IngestJobOut"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobs"
+        ],
+        "title": "IngestStatusResponse"
       },
       "LatLng": {
         "properties": {
@@ -5643,6 +5764,17 @@
               }
             ],
             "title": "Source Name"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
           },
           "retrieved_at": {
             "anyOf": [
@@ -7143,6 +7275,17 @@
             ],
             "title": "Source Name"
           },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
           "retrieved_at": {
             "anyOf": [
               {
@@ -7479,6 +7622,17 @@
               }
             ],
             "title": "Source Name"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
           },
           "retrieved_at": {
             "anyOf": [

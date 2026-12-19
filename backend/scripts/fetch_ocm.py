@@ -24,15 +24,18 @@ def normalise(data, state, city):
             if p: powers.append(p)
         row_id = item.get("ID")
         if row_id is None: continue
+        provider = item.get("DataProvider") or {}
+        provider_name = provider.get("Title")
+        source_name = f"Open Charge Map / {provider_name}" if provider_name else "Open Charge Map"
         address = ", ".join(str(v) for v in (info.get("AddressLine1"), info.get("Town"), info.get("Postcode")) if v)
         rows.append({"id": f"ocm-{row_id}", "name": info.get("Title"), "latitude": lat, "longitude": lon,
             "type": "swap" if any("swap" in str((c.get("ConnectionType") or {}).get("Title", "")).lower() for c in item.get("Connections") or []) else "charger",
             "charging_type": None, "operator": normalise_operator((item.get("OperatorInfo") or {}).get("Title")), "address": address or None,
             "city": city, "state": state, "connector_types": sorted(set(connectors)), "connector_count": len(connectors) or None,
             "power_kw": max(powers, default=None), "operating_hours": None, "access": "unknown", "availability": "unknown",
-            "availability_as_of": None, "source": "ocm", "source_name": "Open Charge Map", "sources": ["ocm"],
+            "availability_as_of": None, "source": "ocm", "source_name": source_name, "sources": ["ocm"],
             "verification_status": "unverified", "data_confidence": "low", "source_url": item.get("URL") or f"https://api.openchargemap.io/v3/poi/{row_id}",
-            "attribution": "Open Charge Map data provider", "licence": "provider licence; verify source register", "last_updated": now, "retrieved_at": now})
+            "attribution": f"{provider_name} via Open Charge Map" if provider_name else "Open Charge Map", "licence": provider.get("License"), "last_updated": now, "retrieved_at": now})
     return rows
 
 def main():

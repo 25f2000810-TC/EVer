@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("lint", "test", "migrate", "format"))
+    parser.add_argument("command", choices=("lint", "test", "migrate", "seed", "format"))
     args = parser.parse_args()
     commands = {
         "lint": [
@@ -25,6 +25,7 @@ def main() -> int:
         ],
         "test": [sys.executable, "-m", "pytest", "-q", "backend/tests"],
         "migrate": [sys.executable, "-m", "alembic", "upgrade", "head"],
+        "seed": [sys.executable, "backend/scripts/seed.py"],
         "format": [
             sys.executable,
             "-m",

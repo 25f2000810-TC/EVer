@@ -40,12 +40,15 @@ def test_schema_validation_and_fixture_exclusion():
     assert validate_record("charging_stations", row)[0] is False
 
 def test_dedupes_ocm_osm_with_sources_and_keeps_unknowns():
-    rows = dedupe_stations([_station("ocm-1", "ocm"), _station("osm-2", "osm")])
+    ocm = {**_station("ocm-1", "ocm"), "licence": "CC BY 4.0"}
+    osm = {**_station("osm-2", "osm"), "licence": "ODbL-1.0"}
+    rows = dedupe_stations([ocm, osm])
     assert len(rows) == 1
     assert set(rows[0]["sources"]) == {"ocm", "osm"}
     assert rows[0]["data_confidence"] == "high"
     assert rows[0]["availability"] == "unknown"
     assert rows[0]["connector_types"] == [] and rows[0]["power_kw"] is None
+    assert rows[0]["licence"] == "CC BY 4.0; ODbL-1.0"
 
 def test_connector_and_power_normalisation():
     assert normalise_connector("Type 2") == "type2"
@@ -53,6 +56,29 @@ def test_connector_and_power_normalisation():
     assert normalise_connector(None) is None
     assert normalise_power("22; 50 kW") == 50
     assert normalise_power("900 kW") is None
+
+
+def test_ocm_normaliser_keeps_provider_attribution_and_license():
+    from scripts.fetch_ocm import normalise
+
+    rows = normalise(
+        [
+            {
+                "ID": 1,
+                "AddressInfo": {"Latitude": 23.1, "Longitude": 80.1, "Title": "Fixture charger"},
+                "Connections": [
+                    {"ConnectionType": {"Title": "Type 2"}, "PowerKW": 7.4}
+                ],
+                "DataProvider": {"Title": "Fixture Provider", "License": "CC BY 4.0"},
+            }
+        ],
+        "Madhya Pradesh",
+        "Fixture City",
+    )
+    assert rows[0]["source_name"] == "Open Charge Map / Fixture Provider"
+    assert rows[0]["attribution"] == "Fixture Provider via Open Charge Map"
+    assert rows[0]["licence"] == "CC BY 4.0"
+    assert rows[0]["availability"] == "unknown"
 
 def test_verified_catalog_wins_on_reimport_and_station_availability_stays_unknown():
     db, engine = _db()
@@ -66,12 +92,13 @@ def test_verified_catalog_wins_on_reimport_and_station_availability_stays_unknow
         spec = {"id":"spec-1","manufacturer":"Changed","model":"Changed","battery_capacity_kwh":2,"category":"three_wheeler",
             "state":"Madhya Pradesh","source_url":"https://example.invalid/model","source_name":"manual","verification_status":"estimated",
             "last_updated":NOW,"retrieved_at":NOW,"verified_by":None,"verified_on":None,"state_available":["Madhya Pradesh"]}
-        station = _station("station-1", "manual")
+        station = {**_station("station-1", "manual"), "licence": "ODbL-1.0"}
         result = import_records(db, {"ev_specs":[spec], "charging_stations":[station]}, bounds=BOUNDS)
         import_records(db, {"ev_specs":[spec], "charging_stations":[station]}, bounds=BOUNDS)
         db.expire_all()
         assert db.get(VehicleCatalog,"spec-1").manufacturer == "Fixture maker"
         assert db.get(Station,"station-1").availability == "unknown"
+        assert db.get(Station,"station-1").licence == "ODbL-1.0"
         assert result["imported"]["ev_specs"] == 0
         assert db.query(Station).filter(Station.id=="station-1").count() == 1
     finally:
@@ -88,6 +115,34 @@ def test_fetch_requires_reviewed_city_bbox_before_network():
     from scripts.regional_fetch import bbox_for
     with pytest.raises(SystemExit, match="No reviewed bounding box"):
         bbox_for("mp", "Jabalpur")
+
+
+def test_regional_import_endpoint_queues_and_completes_local_data_job():
+    import time
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    with TestClient(app) as client:
+        login = client.post(
+            "/api/auth/login", json={"email": "demo@ever.app", "password": "demo1234"}
+        ).json()
+        headers = {"Authorization": f"Bearer {login['access_token']}"}
+        queued = client.post(
+            "/api/admin/ingest",
+            headers=headers,
+            json={"sources": ["regional_json"], "region": {"state": "both"}},
+        )
+        assert queued.status_code == 202, queued.text
+        job_id = queued.json()["job_id"]
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            jobs = client.get("/api/admin/ingest/status", headers=headers).json()["jobs"]
+            job = next(row for row in jobs if row["job_id"] == job_id)
+            if job["status"] in {"succeeded", "failed"}:
+                break
+            time.sleep(0.01)
+        assert job["status"] == "succeeded", job
+        assert "charging_stations" in job["report"]["imported"]
 
 def test_regional_endpoints_and_station_catalog_filters():
     from fastapi.testclient import TestClient

@@ -24,7 +24,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-002",
@@ -50,7 +61,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data; availability unverified.",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-003",
@@ -76,7 +98,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed planning assumption: availability marked available for route demonstration.",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-004",
@@ -102,7 +135,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-005",
@@ -128,7 +172,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-006",
@@ -154,7 +209,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed planning assumption: availability marked available for the long-haul swap demonstration.",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-007",
@@ -180,7 +246,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed planning assumption: availability marked available for route demonstration.",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-008",
@@ -206,7 +283,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-009",
@@ -232,7 +320,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-010",
@@ -258,7 +357,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-011",
@@ -284,7 +394,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed planning assumption: availability marked available for route demonstration.",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-012",
@@ -310,7 +431,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-013",
@@ -336,7 +468,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-014",
@@ -362,7 +505,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-015",
@@ -388,7 +542,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-016",
@@ -414,7 +579,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data; availability unverified.",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-017",
@@ -440,7 +616,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-018",
@@ -466,7 +653,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-019",
@@ -492,7 +690,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-020",
@@ -518,7 +727,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-021",
@@ -544,7 +764,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-022",
@@ -570,7 +801,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-023",
@@ -596,7 +838,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     },
     {
       "id": "seed-024",
@@ -622,7 +875,18 @@
       "last_verified_at": "2026-12-19T00:00:00Z",
       "attribution": "Demo seed data",
       "city": "Jabalpur",
-      "state": "Madhya Pradesh"
+      "state": "Madhya Pradesh",
+      "address": null,
+      "charging_type": null,
+      "connector_count": null,
+      "operating_hours": null,
+      "access": null,
+      "source_url": null,
+      "connector_compatible": null,
+      "verification_status": null,
+      "source_name": null,
+      "licence": null,
+      "retrieved_at": null
     }
   ],
   "count": 24,

@@ -299,6 +299,7 @@ class StationOut(BaseModel):
     connector_compatible: bool | None = None
     verification_status: str | None = None
     source_name: str | None = None
+    licence: str | None = None
     retrieved_at: datetime | None = None
 
 
@@ -857,19 +858,36 @@ class AdminResetResponse(BaseModel):
     seeded_at: datetime
 
 
+class IngestRegion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    state: Literal["mp", "mh", "both"] = "both"
+    city: str | None = Field(default=None, min_length=1, max_length=100)
+
+
 class IngestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sources: list[Literal["ocm", "osm", "regional_json"]] = Field(min_length=1)
+    region: IngestRegion = Field(default_factory=IngestRegion)
+
+
+class IngestJobOut(BaseModel):
+    job_id: str
+    status: Literal["queued", "running", "succeeded", "failed"]
     sources: list[str]
-    region: dict[str, Any] = Field(default_factory=dict)
+    submitted_at: datetime
+    completed_at: datetime | None
+    error: str | None
+    report: dict[str, Any] | None
 
 
 class IngestSourceStatus(BaseModel):
     source: str
-    status: Literal["never_run", "not_implemented"]
+    status: Literal["queued", "running", "succeeded", "failed"]
     last_run_at: datetime | None
 
 
 class IngestStatusResponse(BaseModel):
-    sources: list[IngestSourceStatus]
+    jobs: list[IngestJobOut]
 
 
 class Capabilities(BaseModel):

@@ -148,12 +148,14 @@ def dedupe_stations(records):
         connector_agrees = not old_connectors or not new_connectors or bool(old_connectors & new_connectors)
         power_agrees = old_power is None or new_power is None or abs(old_power - new_power) <= max(.2, .1 * max(old_power, new_power))
         attribution = list(dict.fromkeys(filter(None, (existing.get("attribution"), row.get("attribution")))))
+        licences = list(dict.fromkeys(filter(None, (existing.get("licence"), row.get("licence")))))
         for key, value in row.items():
             if existing.get(key) in (None, "", []) and value not in (None, "", []): existing[key] = value
         existing["connector_types"] = sorted(old_connectors | new_connectors)
         if old_power is not None and new_power is not None: existing["power_kw"] = max(old_power, new_power)
         existing["sources"] = sources
         existing["attribution"] = "; ".join(attribution) or None
+        existing["licence"] = "; ".join(licences) or None
         existing["data_confidence"] = "high" if len(sources) >= 2 and connector_agrees and power_agrees else "medium"
         old_stamp, new_stamp = existing.get("availability_as_of"), row.get("availability_as_of")
         if new_stamp and (not old_stamp or str(new_stamp) > str(old_stamp)):

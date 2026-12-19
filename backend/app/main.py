@@ -35,8 +35,13 @@ STATUS_ERROR_CODES = {
 async def lifespan(app: FastAPI):
     from .migrations import upgrade_schema
     upgrade_schema()
+    if settings.app_env != "production":
+        with SessionLocal() as db:
+            seed_all(db, reset=False)
+    from .ingestion_jobs import resume_pending_ingestions
+
     with SessionLocal() as db:
-        seed_all(db, reset=False)
+        resume_pending_ingestions(db)
     yield
 
 app = FastAPI(title="EVer API", version="1.0.0", lifespan=lifespan)

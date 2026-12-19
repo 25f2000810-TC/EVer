@@ -2,7 +2,7 @@
 
 These decisions override conflicting legacy planning text.
 
-- Keep Phase 1 data seed-JSON-only. Do not build OCM, Overpass, or manufacturer ingestion. Ingestion may return HTTP 501 in the standard error envelope; health capabilities describe only implemented features.
+- Superseded by the later EVer master prompt: implement bounded OCM/Overpass fetch jobs and validated regional-file imports. Keep them source-terms-gated, asynchronous and attributable; do not scrape manufacturer/operator sites. Manufacturer, dealer and government records remain human-entered CSV/JSON only. `regional_data` reflects the implemented regional endpoints and pipeline.
 - Persist `users(id, full_name, email, password_hash, is_demo, onboarding_completed)`, `profiles`, and `user_id` on vehicles, deliveries, and optimization runs. Include contract vehicle fields `display_name`, `subtype`, `data_quality`, `catalog_id`, `source_url`; station fields `data_confidence`, `attribution`, `city`, `state`, `availability_as_of`, and JSON `sources`; add `vehicle_catalog` and `geocode_cache`.
 - Public routes are health, register, login, vehicle catalog GET, all station GET routes, and geocode GET. All other routes require bearer auth.
 - Admin reset changes only the demo user's records plus seeded stations/catalog. Never delete another user's records.

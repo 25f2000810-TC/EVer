@@ -1,0 +1,11 @@
+{
+  "job_id": "85999f5e18164d1ab4f7770082121a10",
+  "status": "queued",
+  "sources": [
+    "regional_json"
+  ],
+  "submitted_at": "2026-12-19T20:22:50.211728Z",
+  "completed_at": null,
+  "error": null,
+  "report": null
+}

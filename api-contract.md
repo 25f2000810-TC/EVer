@@ -206,6 +206,7 @@ Suitability `S` is explanation/ranking only, never a solver objective: `S = 0.25
 }
 ```
 The frontend uses `capabilities` to decide, per feature, between live data and a labelled mock.
+`GET /api/health` is a lightweight liveness response. `GET /api/ready` checks the configured database and returns `{ status: "ready", database: "ok" }`; database failures use the standard error envelope.
 
 ### 3.2 Auth and profile
 | Method | Path | Request | Response |
@@ -217,11 +218,11 @@ The frontend uses `capabilities` to decide, per feature, between live data and a
 | GET / PUT | `/api/profile` | `{ organization_name?, phone?, city?, fleet_role?, depot?: LatLng, onboarding_completed? }` | profile |
 
 ```ts
-type User = { id: number; full_name: string; email: string; onboarding_completed: boolean; is_demo: boolean };
+type User = { id: number; full_name: string; email: string; onboarding_completed: boolean; is_demo: boolean; role: "user" | "admin" };
 ```
-Auth is **demo-grade** (hashed passwords, JWT, seeded demo user). The UI must say so. Vehicles, deliveries and optimizations are scoped to the signed-in user.
+Passwords require at least eight characters, contain a letter and a number at registration, and are limited to bcrypt's 72-byte input bound. JWTs expire according to `TOKEN_MINUTES`; clients can sign in again after expiry. Repeated failed logins are rate limited. Production requires a strong JWT secret and PostgreSQL. Vehicles, deliveries and optimizations are scoped to the signed-in user.
 
-Public routes: `GET /api/health`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/catalog/vehicles`, `GET /api/stations` and station detail reads, and `GET /api/geocode`. Every other route requires a bearer token.
+Public routes: `GET /api/health`, `GET /api/ready`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/catalog/vehicles`, `GET /api/stations` and station detail reads, and `GET /api/geocode`. Every other route requires a bearer token.
 
 ### 3.3 Vehicles
 | Method | Path | Notes |
@@ -378,8 +379,8 @@ Response = `OptimizeResponse` (or `RouteRecommendResponse` for a single-route ba
 |---|---|---|
 | GET | `/api/analytics/fleet` | fleet, energy, battery utilization, charging efficiency and infrastructure metrics from the latest stored EVer run and schedule |
 | POST | `/api/admin/reset` | restore only the demo user's data and seeded stations/catalog; never delete or modify other users' data |
-| POST | `/api/admin/ingest` | `{ sources: string[], region: { city?: string; state?: string; bbox?: number[] } }` — see `data-sources.md` |
-| GET | `/api/admin/ingest/status` | latest run per source |
+| POST | `/api/admin/ingest` | `{ sources: ("ocm" | "osm" | "regional_json")[], region: { state?: "mp" | "mh" | "both"; city?: string } }`; responds `202` with a persistent `job_id` and status |
+| GET | `/api/admin/ingest/status` | latest 100 persisted ingestion jobs, including status, source list, completion time, error and import report |
 | GET / PUT | `/api/config` | cost assumptions (`config_version` changes on update) |
 
 The fleet analytics response adds `as_of`, `data_source`, `basis: { optimization_id, schedule_id }`, `fleet`, `energy`, `battery_utilization`, `charging_efficiency`, `infrastructure`, and `warnings`, retaining the original dashboard fields for compatibility. Route-derived metric fields are null when no optimization is stored; `basis` IDs are null when their corresponding source records do not exist. Buckets are `[0,20)`, `[20,40)`, `[40,60)`, `[60,80)`, and `[80,100]` percent. `equivalent_cycles` is route kWh divided by usable battery kWh. `charging_efficiency.definition` names the schedule cost-per-kWh, off-peak energy share, charger-minutes utilization, session-duration charging idle proxy, and peak-load-to-site-limit calculations.
@@ -397,7 +398,7 @@ Response: `{ schedule_id, status: "success" | "partial", data_source, assumption
 
 Scenario E in protected `GET /api/scenarios` includes a `charging_schedule_request` for the overnight compare flow. Depot charger count, charger power, site power limit, cost and tariff parameters are placeholders in `backend/app/data/cost_config.json`.
 
-Regional collection is offline-first: city-bounded OCM/Overpass fetchers cache raw responses and human-entered CSV inboxes carry official specs, dealer, manufacturer and government sources. `POST /api/admin/ingest` remains 501; use `python -m app.ingest_regional` for validated file imports. Health reports `regional_data` capability. Dataset files remain empty until sourced records are provided.
+Regional collection is offline-first: city-bounded OCM/Overpass fetchers cache raw responses and human-entered CSV inboxes carry official specs, dealer, manufacturer and government sources. The ingest endpoint persists queued/running/completed jobs and runs provider fetches plus validated file imports in a single background worker. Fetches remain blocked until source terms and city bounds are reviewed. Use `python -m app.ingest_regional --dry-run` to validate local files. Health reports `regional_data` capability. Dataset files remain empty until sourced records are provided.
 
 ### 3.13 Regional discovery (public GET)
 | Path | Response |
@@ -432,7 +433,7 @@ Codes and UI behaviour are in `rules.md` §11.
 | `battery_life.is_heuristic` | wear is a relative proxy | text "Relative wear score (heuristic, not measured degradation)" |
 | `ledger.assumptions_version` | cost placeholders in use | tooltip "Based on prototype assumptions" |
 | `Station.availability = "unknown"` | no real-time info | show **Unknown**, never Available |
-| `Station.source`, `last_verified_at`, `attribution` | provenance | shown in the station popup |
+| `Station.source`, `last_verified_at`, `attribution`, `licence` | provenance and provider terms | shown in the station popup |
 | `route.geometry_source` | `straight_line`/`none` means no road geometry | show "Road route unavailable", don't pretend |
 | `route.distance_source = "estimated"` | haversine fallback | "Estimated distance" badge |
 

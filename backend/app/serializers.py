@@ -126,6 +126,7 @@ def to_station(s) -> dict:
         "connector_compatible": None,
         "verification_status": getattr(s, "verification_status", None),
         "source_name": getattr(s, "source_name", None),
+        "licence": getattr(s, "licence", None),
         "retrieved_at": dt(getattr(s, "retrieved_at", None)),
     }
 
