@@ -923,6 +923,167 @@
               ],
               "title": "Compatible With Vehicle Id"
             }
+          },
+          {
+            "name": "trust_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(VERIFIED_OPERATIONAL|UNVERIFIED|REPORTED_OUT_OF_SERVICE|REPORTED_NON_EXISTENT|TEMPORARILY_CLOSED)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trust Status"
+            }
+          },
+          {
+            "name": "min_trust_score",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 100,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Trust Score"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations/nearby": {
+      "get": {
+        "summary": "Nearby Stations",
+        "operationId": "nearby_stations_api_stations_nearby_get",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "title": "Lon"
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 300,
+              "exclusiveMinimum": 0,
+              "default": 25,
+              "title": "Radius Km"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations/reliable": {
+      "get": {
+        "summary": "Reliable Stations",
+        "operationId": "reliable_stations_api_stations_reliable_get",
+        "parameters": [
+          {
+            "name": "min_trust_score",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 100,
+              "minimum": 0,
+              "default": 60,
+              "title": "Min Trust Score"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
           }
         ],
         "responses": {
@@ -1024,6 +1185,190 @@
                 "schema": {
                   "$ref": "#/components/schemas/StationOverrideOut"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations/{station_id}/trust-score": {
+      "get": {
+        "summary": "Station Trust Score",
+        "operationId": "station_trust_score_api_stations__station_id__trust_score_get",
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Station Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations/{station_id}/reports": {
+      "get": {
+        "summary": "Station Reports",
+        "operationId": "station_reports_api_stations__station_id__reports_get",
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Station Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StationReportOut"
+                  },
+                  "title": "Response Station Reports Api Stations  Station Id  Reports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Station Report",
+        "operationId": "create_station_report_api_stations__station_id__reports_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Station Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StationReportCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations/{station_id}/verify": {
+      "post": {
+        "summary": "Verify Station",
+        "operationId": "verify_station_api_stations__station_id__verify_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Station Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StationVerificationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -2196,6 +2541,33 @@
               }
             ],
             "title": "Warning"
+          },
+          "trust_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trust Score"
+          },
+          "trust_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trust Status"
+          },
+          "trust_penalty_inr": {
+            "type": "number",
+            "title": "Trust Penalty Inr",
+            "default": 0
           }
         },
         "type": "object",
@@ -5787,6 +6159,54 @@
               }
             ],
             "title": "Retrieved At"
+          },
+          "trust_score": {
+            "type": "number",
+            "title": "Trust Score",
+            "default": 0
+          },
+          "trust_band": {
+            "type": "string",
+            "enum": [
+              "high",
+              "moderate",
+              "low",
+              "very_low"
+            ],
+            "title": "Trust Band",
+            "default": "very_low"
+          },
+          "verification_freshness": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "very_recent",
+              "recent",
+              "aging",
+              "stale"
+            ],
+            "title": "Verification Freshness",
+            "default": "unknown"
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count",
+            "default": 0
+          },
+          "recent_report_count": {
+            "type": "integer",
+            "title": "Recent Report Count",
+            "default": 0
+          },
+          "negative_reports": {
+            "type": "integer",
+            "title": "Negative Reports",
+            "default": 0
+          },
+          "is_operational_guarantee": {
+            "type": "boolean",
+            "title": "Is Operational Guarantee",
+            "default": false
           }
         },
         "type": "object",
@@ -7297,6 +7717,54 @@
               }
             ],
             "title": "Retrieved At"
+          },
+          "trust_score": {
+            "type": "number",
+            "title": "Trust Score",
+            "default": 0
+          },
+          "trust_band": {
+            "type": "string",
+            "enum": [
+              "high",
+              "moderate",
+              "low",
+              "very_low"
+            ],
+            "title": "Trust Band",
+            "default": "very_low"
+          },
+          "verification_freshness": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "very_recent",
+              "recent",
+              "aging",
+              "stale"
+            ],
+            "title": "Verification Freshness",
+            "default": "unknown"
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count",
+            "default": 0
+          },
+          "recent_report_count": {
+            "type": "integer",
+            "title": "Recent Report Count",
+            "default": 0
+          },
+          "negative_reports": {
+            "type": "integer",
+            "title": "Negative Reports",
+            "default": 0
+          },
+          "is_operational_guarantee": {
+            "type": "boolean",
+            "title": "Is Operational Guarantee",
+            "default": false
           }
         },
         "type": "object",
@@ -7646,6 +8114,54 @@
             ],
             "title": "Retrieved At"
           },
+          "trust_score": {
+            "type": "number",
+            "title": "Trust Score",
+            "default": 0
+          },
+          "trust_band": {
+            "type": "string",
+            "enum": [
+              "high",
+              "moderate",
+              "low",
+              "very_low"
+            ],
+            "title": "Trust Band",
+            "default": "very_low"
+          },
+          "verification_freshness": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "very_recent",
+              "recent",
+              "aging",
+              "stale"
+            ],
+            "title": "Verification Freshness",
+            "default": "unknown"
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count",
+            "default": 0
+          },
+          "recent_report_count": {
+            "type": "integer",
+            "title": "Recent Report Count",
+            "default": 0
+          },
+          "negative_reports": {
+            "type": "integer",
+            "title": "Negative Reports",
+            "default": 0
+          },
+          "is_operational_guarantee": {
+            "type": "boolean",
+            "title": "Is Operational Guarantee",
+            "default": false
+          },
           "overridden": {
             "type": "boolean",
             "title": "Overridden"
@@ -7695,6 +8211,193 @@
           "availability"
         ],
         "title": "StationPatch"
+      },
+      "StationReportCreate": {
+        "properties": {
+          "report_category": {
+            "type": "string",
+            "enum": [
+              "working",
+              "not_working",
+              "non_existent",
+              "permanently_closed",
+              "temporarily_inaccessible",
+              "connector_unavailable",
+              "incorrect_location"
+            ],
+            "title": "Report Category"
+          },
+          "reported_status": {
+            "type": "string",
+            "enum": [
+              "working",
+              "out_of_service",
+              "non_existent",
+              "temporarily_closed",
+              "permanently_closed",
+              "connector_unavailable",
+              "incorrect_location"
+            ],
+            "title": "Reported Status"
+          },
+          "connector_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Connector Types"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "evidence_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_category",
+          "reported_status"
+        ],
+        "title": "StationReportCreate"
+      },
+      "StationReportOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "report_category": {
+            "type": "string",
+            "title": "Report Category"
+          },
+          "reported_status": {
+            "type": "string",
+            "title": "Reported Status"
+          },
+          "connector_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Connector Types"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "evidence_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Url"
+          },
+          "review_status": {
+            "type": "string",
+            "title": "Review Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "station_id",
+          "report_category",
+          "reported_status",
+          "connector_types",
+          "description",
+          "evidence_url",
+          "review_status",
+          "created_at"
+        ],
+        "title": "StationReportOut"
+      },
+      "StationVerificationCreate": {
+        "properties": {
+          "verification_source": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Verification Source"
+          },
+          "verification_result": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "out_of_service",
+              "non_existent",
+              "temporarily_closed",
+              "permanently_closed"
+            ],
+            "title": "Verification Result"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "expiry_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verification_source",
+          "verification_result",
+          "confidence"
+        ],
+        "title": "StationVerificationCreate"
       },
       "StopOut": {
         "properties": {
