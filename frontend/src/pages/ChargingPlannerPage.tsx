@@ -32,10 +32,17 @@ export function ChargingPlannerPage() {
   }, []);
 
   const run = async () => {
-    if (!lastOptimizeResult) { setError('Run a fleet optimization before planning charging.'); return; }
     setLoading(true); setError(null); setStale(true);
     try {
-      const body: ChargingScheduleRequest = { optimization_id:lastOptimizeResult.optimization_id, window_start_at:new Date(form.start).toISOString(), window_end_at:new Date(form.end).toISOString(), charger_count:Number(form.chargerCount), charger_kw:Number(form.chargerKw), site_power_limit_kw:Number(form.limitKw), target_soc_percent:form.targetSoc === '' ? null : Number(form.targetSoc), slot_minutes:Number(form.slotMinutes), mode:'compare' };
+      const start = new Date(form.start); const end = new Date(form.end);
+      if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) throw new Error('Window end must be later than window start.');
+      const chargers = Number(form.chargerCount); const power = Number(form.chargerKw); const limit = Number(form.limitKw); const target = form.targetSoc === '' ? null : Number(form.targetSoc); const slot = Number(form.slotMinutes);
+      if (!Number.isInteger(chargers) || chargers < 1 || chargers > 100) throw new Error('Chargers must be a whole number from 1 to 100.');
+      if (!Number.isFinite(power) || power <= 0 || power > 500) throw new Error('Charger power must be between 0 and 500 kW per charger.');
+      if (!Number.isFinite(limit) || limit <= 0 || limit > 50000) throw new Error('Site power limit must be between 0 and 50,000 kW.');
+      if (target !== null && (!Number.isFinite(target) || target < 0 || target > 100)) throw new Error('Target SoC must be between 0 and 100%.');
+      if (!Number.isInteger(slot) || slot < 5 || slot > 60) throw new Error('Slot length must be a whole number from 5 to 60 minutes.');
+      const body: ChargingScheduleRequest = { optimization_id:lastOptimizeResult?.optimization_id ?? null, window_start_at:start.toISOString(), window_end_at:end.toISOString(), charger_count:chargers, charger_kw:power, site_power_limit_kw:limit, target_soc_percent:target, slot_minutes:slot, mode:'compare' };
       setResult(await advisorService.schedule(body)); setStale(false);
     } catch (e) { setError(e instanceof Error ? e.message : 'Charging schedule failed.'); }
     finally { setLoading(false); }
@@ -93,11 +100,11 @@ export function ChargingPlannerPage() {
   return <AppShell>
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-bold text-white">Charging Planner</h1><p className="mt-1 text-xs text-slate-400">Compare uncoordinated and coordinated overnight depot charging.</p></div><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={()=>void runScenarioE()} disabled={scenarioLoading||loading} className="rounded-lg border border-cyan-400/40 px-3 py-2 text-xs text-cyan-100 disabled:opacity-50">{scenarioLoading?'Running…':'E · Night charging'}</button>{result && <><DemoDataBadge source={result.data_source} compact/><span className="text-xs text-slate-300">Schedule #{result.schedule_id} · {result.status}</span><span className="text-xs text-amber-200">Heuristic schedule, placeholder tariffs</span><LedgerAssumptionsTooltip version={result.assumptions_version}/></>}</div></div>
     <form className="mb-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-[#0f172a] p-4 sm:grid-cols-4 xl:grid-cols-8" onSubmit={e=>{e.preventDefault();void run();}}>
-      {[['Window start','start','datetime-local'],['Window end','end','datetime-local'],['Chargers','chargerCount','number'],['Charger kW','chargerKw','number'],['Site limit kW','limitKw','number'],['Target SoC %','targetSoc','number'],['Slot minutes','slotMinutes','number']].map(([label,key,type])=><label key={key} className="text-[11px] text-slate-400">{label}<input disabled={loading||scenarioLoading} type={type} value={form[key as keyof typeof form]} onChange={e=>{setForm({...form,[key]:e.target.value});setStale(true);}} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-2 text-xs text-white disabled:opacity-60"/></label>)}
-      <div className="col-span-2 flex flex-wrap items-end gap-2 sm:col-span-4 xl:col-span-1"><button type="submit" disabled={loading||!lastOptimizeResult} className="rounded-lg bg-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-50">{loading?'Planning…':"Plan tonight’s charging"}</button></div>
+      {[['Window start','start','datetime-local'],['Window end','end','datetime-local'],['Chargers','chargerCount','number'],['Charger kW','chargerKw','number'],['Site limit kW','limitKw','number'],['Target SoC %','targetSoc','number'],['Slot minutes (5–60)','slotMinutes','number']].map(([label,key,type])=><label key={key} className="text-[11px] text-slate-400">{label}<input min={key==='slotMinutes'?5:undefined} max={key==='slotMinutes'?60:undefined} step={key==='slotMinutes'?5:undefined} disabled={loading||scenarioLoading} type={type} value={form[key as keyof typeof form]} onChange={e=>{setForm({...form,[key]:e.target.value});setStale(true);}} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-2 text-xs text-white disabled:opacity-60"/></label>)}
+      <div className="col-span-2 flex flex-wrap items-end gap-2 sm:col-span-4 xl:col-span-1"><button type="submit" disabled={loading||scenarioLoading} className="rounded-lg bg-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-50">{loading?'Planning…':"Plan tonight’s charging"}</button></div>
     </form>
     {result && stale && <div className="mb-4"><StaleBanner onRerun={() => void run()}/></div>}
-    {!lastOptimizeResult && <div className="mb-5 rounded-lg border border-amber-400/20 bg-amber-950/15 p-3 text-xs text-amber-100">A fleet optimization is required first. <button type="button" onClick={()=>void runScenarioA()} disabled={scenarioLoading} className="ml-2 underline">{scenarioLoading?'Running Scenario A…':'Run Scenario A'}</button></div>}
+    {!lastOptimizeResult && <div className="mb-5 rounded-lg border border-amber-400/20 bg-amber-950/15 p-3 text-xs text-amber-100">No fleet route is available, so this schedule will use the planner’s estimated next-day energy demand. Run fleet optimization first for route-based energy estimates. <button type="button" onClick={()=>void runScenarioA()} disabled={scenarioLoading} className="ml-2 underline">{scenarioLoading?'Running Scenario A…':'Run Scenario A'}</button></div>}
     {error && <div className="mb-4"><ErrorState message={error}/></div>}
     {loading && <LoadingState label="Building charging schedule…"/>}
     {result && coordinated && uncoordinated && <>

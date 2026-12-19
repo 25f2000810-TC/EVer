@@ -379,6 +379,49 @@ export function BatteryAdvisorPage() {
         )}
       </div>
 
+      {!activeRouteSource.advisor && !loading && data && nearestPoint && (
+        <section className="mb-6 rounded-xl border border-cyan-300/25 bg-cyan-950/20 p-4">
+          <h2 className="text-sm font-semibold text-cyan-100">Recommendation at {nearestPoint.km} km/day</h2>
+          {nearestPoint.charge != null && nearestPoint.swap != null ? <>
+            <p className="mt-2 text-sm text-white">{nearestPoint.charge <= nearestPoint.swap ? 'Plug-in charging is lower cost' : 'Battery swapping is lower cost'} under the current cost assumptions.</p>
+            <p className="mt-1 text-xs text-slate-300">Charging: {fmtInr(nearestPoint.charge,3)}/km · Swap: {fmtInr(nearestPoint.swap,3)}/km · Difference: {fmtInr(Math.abs(nearestPoint.charge-nearestPoint.swap),3)}/km. {data.crossover_km != null ? `The modeled break-even is ${data.crossover_km} km/day; ${nearestPoint.km < data.crossover_km ? 'this utilization is below it' : 'this utilization is above it'}.` : data.crossover_reason}</p>
+            <p className="mt-1 text-xs text-amber-200">This is a cost-model conclusion, not a vehicle route feasibility check. Run Scenario C to compare route energy, reserve, charging time, and swap eligibility.</p>
+          </> : <p className="mt-2 text-xs text-amber-100">A reliable cost comparison is unavailable because one or both cost estimates are missing.</p>}
+        </section>
+      )}
+
+      {activeRouteSource.advisor && (
+        <section className="mb-6 rounded-xl border border-amber-300/20 bg-amber-950/15 p-4">
+          <h2 className="text-sm font-semibold text-amber-100">Why this action is recommended</h2>
+          {(() => {
+            const advisor = activeRouteSource.advisor;
+            const chosen = advisor.options.find((option) => option.type === advisor.chosen && option.feasible);
+            const continuation = advisor.options.find((option) => option.type === 'continue');
+            const charging = advisor.options.filter((option) => option.type === 'charge');
+            const reasons: string[] = [];
+            if (advisor.required && continuation && !continuation.feasible) {
+              reasons.push(`Continuing without a stop is not feasible: ${continuation.reject_reason || 'the estimated route would breach the battery reserve.'}`);
+            }
+            if (advisor.chosen === 'swap' && chosen) {
+              const feasibleCharge = charging.filter((option) => option.feasible);
+              if (!feasibleCharge.length) {
+                reasons.push(charging.length
+                  ? `Plug-in charging is not a feasible alternative: ${charging.map((option) => option.reject_reason || 'a required charging condition is not met').join('; ')}.`
+                  : 'No plug-in charging stations were returned for this route.');
+              } else {
+                const cheapestCharge = feasibleCharge.reduce((best, option) => option.total_inr < best.total_inr ? option : best);
+                reasons.push(`Swap is selected because its estimated total is ${fmtInr(chosen.total_inr, 2)} versus ${fmtInr(cheapestCharge.total_inr, 2)} for the lowest-cost feasible charge option${chosen.total_inr <= cheapestCharge.total_inr ? '' : `; swap costs ${fmtInr(chosen.total_inr - cheapestCharge.total_inr, 2)} more but wins under the selected objective`}.`);
+              }
+            } else if (advisor.chosen === 'charge' && chosen) {
+              reasons.push(`A compatible charging stop is feasible and has an estimated total of ${fmtInr(chosen.total_inr, 2)}. ${advisor.required ? 'A stop is required to preserve the reserve.' : 'It is the lowest-cost feasible action under the selected objective.'}`);
+            } else if (advisor.chosen === 'continue') {
+              reasons.push('The route can continue while meeting the configured battery reserve and estimated stranding-risk threshold.');
+            }
+            return <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-amber-50/85">{(reasons.length ? reasons : ['No feasible action was returned. Review the rejected options and their reasons below.']).map((reason, index) => <li key={index}>{reason}</li>)}</ul>;
+          })()}
+        </section>
+      )}
+
       {/* Selected route decision table & ledger */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="lg:col-span-8">

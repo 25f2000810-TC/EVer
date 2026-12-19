@@ -105,7 +105,9 @@ export function DecisionCard({
                   </td>
                   <td className="py-2.5 text-[11px] text-slate-400">
                     {opt.reject_reason_code && <span className="mr-1 font-mono text-amber-200">{opt.reject_reason_code}</span>}
-                    {opt.reject_reason ?? `Energy ${fmtInr(opt.energy_inr)} · Wear ${fmtInr(opt.wear_inr)} · Time ${fmtInr(opt.time_inr)}`}
+                    {opt.reject_reason ?? `Energy ${fmtInr(opt.energy_inr)} · Wear ${fmtInr(opt.wear_inr)} · Time ${fmtInr(opt.time_inr)} · Trust risk ${fmtInr(opt.trust_penalty_inr ?? 0)}`}
+                    {opt.warning && <span className="mt-1 block text-amber-200">{opt.warning}</span>}
+                    {opt.trust_score != null && <span className="mt-1 block text-slate-500">Trust score {opt.trust_score.toFixed(0)}/100 · {opt.trust_status?.replaceAll('_', ' ').toLowerCase()}</span>}
                   </td>
                 </tr>
               );

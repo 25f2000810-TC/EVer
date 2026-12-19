@@ -1086,7 +1086,7 @@ export function DashboardPage() {
                 <span className="text-xs text-slate-400">
                   {lastRouteResult.comparison.changed
                     ? 'Vehicle assignment changed'
-                    : 'Same vehicle selected'}
+                    : 'Same vehicle and route selected; matching deltas are zero'}
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">

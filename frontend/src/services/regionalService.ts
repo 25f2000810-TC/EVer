@@ -1,4 +1,4 @@
-import type { Dealer, GovernmentSource, ListResponse, Manufacturer, RegionalCoverage, StationListResponse } from '@/types/api';
+import type { Dealer, GovernmentSource, ListResponse, Manufacturer, RegionalCoverage, StationListResponse, StationTrustReport } from '@/types/api';
 import { apiRequest } from './apiClient';
 
 export const regionalService = {
@@ -16,6 +16,13 @@ export const regionalService = {
     const qs = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => { if (value !== undefined && value !== '') qs.set(key, String(value)); });
     return apiRequest<StationListResponse>(`/api/stations?${qs}`, { auth: false });
+  },
+  reports(stationId: string) { return apiRequest<StationTrustReport[]>(`/api/stations/${encodeURIComponent(stationId)}/reports`); },
+  reportStation(stationId: string, body: Omit<StationTrustReport, 'id' | 'station_id' | 'review_status' | 'created_at'>) {
+    return apiRequest<StationTrustReport>(`/api/stations/${encodeURIComponent(stationId)}/reports`, { method: 'POST', body });
+  },
+  verifyStation(stationId: string, body: { verification_source: string; verification_result: 'operational' | 'out_of_service' | 'non_existent' | 'temporarily_closed' | 'permanently_closed'; confidence: number }) {
+    return apiRequest(`/api/stations/${encodeURIComponent(stationId)}/verify`, { method: 'POST', body });
   },
   manufacturers() { return apiRequest<Manufacturer[]>('/api/manufacturers', { auth: false }); },
   policies() { return apiRequest<GovernmentSource[]>('/api/gov-sources', { auth: false }); },

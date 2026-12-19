@@ -104,6 +104,13 @@ export type CatalogVehicle = {
   city_available?: string[];
   source_name?: string | null;
   verification_status?: string | null;
+  trust_score?: number;
+  trust_band?: 'high' | 'moderate' | 'low' | 'very_low';
+  verification_freshness?: 'unknown' | 'very_recent' | 'recent' | 'aging' | 'stale';
+  report_count?: number;
+  recent_report_count?: number;
+  negative_reports?: number;
+  is_operational_guarantee?: boolean;
   attribution?: string | null;
 };
 
@@ -145,6 +152,13 @@ export type Station = {
   operating_hours?: string | null;
   access?: string | null;
   verification_status?: string | null;
+  trust_score?: number;
+  trust_band?: 'high' | 'moderate' | 'low' | 'very_low';
+  verification_freshness?: 'unknown' | 'very_recent' | 'recent' | 'aging' | 'stale';
+  report_count?: number;
+  recent_report_count?: number;
+  negative_reports?: number;
+  is_operational_guarantee?: boolean;
   charging_type?: string | null;
   connector_compatible?: boolean | null;
 };
@@ -153,6 +167,12 @@ export type StationListResponse = {
   items: Station[];
   count: number;
   data_as_of: string | null;
+};
+
+export type StationTrustReport = {
+  id: number; station_id: string; report_category: string; reported_status: string;
+  connector_types: string[]; description: string | null; evidence_url: string | null;
+  review_status: string; created_at: string;
 };
 
 export type ChargingStop = {
@@ -191,6 +211,10 @@ export type AdvisorOption = {
   total_inr: number;
   co2_g: number;
   stranding_risk: number | null; // probability 0-1
+  warning?: string | null;
+  trust_score?: number | null;
+  trust_status?: string | null;
+  trust_penalty_inr?: number;
 };
 
 export type EnergyAdvisor = {
@@ -538,7 +562,7 @@ export type AnalyticsFleetResponse = {
 };
 
 export type ChargingScheduleRequest = {
-  optimization_id:number; window_start_at:string; window_end_at:string; charger_count:number; charger_kw:number; site_power_limit_kw:number; target_soc_percent:number|null; slot_minutes:number; mode:'compare'|'uncoordinated'|'coordinated';
+  optimization_id:number|null; window_start_at:string; window_end_at:string; charger_count:number; charger_kw:number; site_power_limit_kw:number; target_soc_percent:number|null; slot_minutes:number; mode:'compare'|'uncoordinated'|'coordinated';
 };
 export type ChargingSession = { vehicle_id:number; charger_index:number; start_at:string; end_at:string; energy_kwh:number; start_soc_percent:number|null; end_soc_percent:number|null; cost_inr:number; co2_g:number; ready_by_at:string; met_deadline:boolean; queued_minutes:number };
 export type ScheduleSummary = { total_kwh:number; total_cost_inr:number; effective_inr_per_kwh:number|null; peak_kw:number; peak_limit_kw:number; offpeak_share_percent:number; charger_utilization_percent:number; vehicles_ready_percent:number; total_queue_minutes:number; co2_g:number };

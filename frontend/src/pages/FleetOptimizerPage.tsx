@@ -54,7 +54,7 @@ import { RouteMap, type MultiRouteLayer } from '@/components/route/RouteMap';
 import { DecisionCard } from '@/components/route/DecisionCard';
 import { WhatIfDrawer } from '@/components/route/WhatIfDrawer';
 
-const ROUTE_COLORS = ['#d6b56d', '#38c987', '#e8c875', '#81dfa9', '#b9924d'];
+const ROUTE_COLORS = ['#ff3b30', '#00b7ff', '#ffe600', '#c77dff', '#ff8a00'];
 
 export function FleetOptimizerPage() {
   const {
