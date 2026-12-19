@@ -120,6 +120,39 @@ class Station(Base):
     source_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     licence: Mapped[str | None] = mapped_column(Text, nullable=True)
     retrieved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    trust_reports: Mapped[list["StationReport"]] = relationship(back_populates="station", cascade="all, delete-orphan")
+    verifications: Mapped[list["StationVerification"]] = relationship(back_populates="station", cascade="all, delete-orphan")
+
+
+class StationReport(Base):
+    __tablename__ = "station_reports"
+    __table_args__ = (Index("ix_station_reports_station_created", "station_id", "created_at"),
+                      Index("ix_station_reports_reporter_created", "reporter_id", "created_at"))
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    station_id: Mapped[str] = mapped_column(ForeignKey("stations.id", ondelete="CASCADE"), index=True)
+    reporter_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    report_category: Mapped[str] = mapped_column(String(40))
+    reported_status: Mapped[str] = mapped_column(String(40))
+    connector_types: Mapped[list] = mapped_column(JSON, default=list)
+    description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    evidence_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    review_status: Mapped[str] = mapped_column(String(20), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    station: Mapped[Station] = relationship(back_populates="trust_reports")
+
+
+class StationVerification(Base):
+    __tablename__ = "station_verifications"
+    __table_args__ = (Index("ix_station_verifications_station_verified", "station_id", "verified_at"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    station_id: Mapped[str] = mapped_column(ForeignKey("stations.id", ondelete="CASCADE"), index=True)
+    verification_source: Mapped[str] = mapped_column(String(80))
+    verification_result: Mapped[str] = mapped_column(String(40))
+    confidence: Mapped[float] = mapped_column(Float)
+    verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    expiry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verifier_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    station: Mapped[Station] = relationship(back_populates="verifications")
 
 class VehicleCatalog(Base):
     __tablename__ = "vehicle_catalog"

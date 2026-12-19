@@ -39,8 +39,10 @@ def main():
     targets = (("ev_specs", 10, "verified models"), ("ev_dealers", 20, "dealers"), ("charging_stations", 30, "stations"))
     for dataset, minimum, label in targets:
         verified = sum(1 for r in datasets[dataset] if r.get("verification_status") == "verified" and r.get("source_name") != "test_fixture")
+        community = sum(1 for r in datasets[dataset] if r.get("verification_status") == "community_reported" and r.get("source_name") != "test_fixture")
         deficit = max(0, minimum - verified)
-        lines.append(f"- {label}: {verified} verified; shortfall {deficit} against minimum {minimum} (do not pad).")
+        extra = f" Community-reported records: {community} (not counted as verified)." if community else ""
+        lines.append(f"- {label}: {verified} verified; shortfall {deficit} against minimum {minimum} (do not pad).{extra}")
     for state in states:
         cities = {c for (s, c) in city_totals if s == state}
         lines.append(f"- {state}: {len(cities)} cities represented; shortfall {max(0, 5-len(cities))} against 5.")

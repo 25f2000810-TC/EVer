@@ -35,9 +35,13 @@ STATUS_ERROR_CODES = {
 async def lifespan(app: FastAPI):
     from .migrations import upgrade_schema
     upgrade_schema()
-    if settings.app_env != "production":
-        with SessionLocal() as db:
+    from .ingest_regional import import_records, load_files
+
+    with SessionLocal() as db:
+        if settings.app_env != "production":
             seed_all(db, reset=False)
+        # Bundled MP/Maharashtra datasets are validated, idempotent and local.
+        import_records(db, load_files())
     from .ingestion_jobs import resume_pending_ingestions
 
     with SessionLocal() as db:

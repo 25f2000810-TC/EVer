@@ -28,13 +28,16 @@ def speed_category(vehicle: dict) -> str:
 
 def speed_kmph(vehicle: dict, cfg: dict) -> float:
     speeds = cfg.get("speed_kmph", {})
-    return float(speeds.get(speed_category(vehicle), speeds.get("2W", 25)))
+    value = float(speeds.get(speed_category(vehicle), speeds.get("2W", 25)))
+    return value if math.isfinite(value) and value > 0 else 25.0
 
 
 def consumption_kwh_per_km(vehicle: dict) -> float:
     value = vehicle.get("consumption_kwh_per_km")
-    if value and value > 0:
-        return float(value)
+    if value is not None:
+        value = float(value)
+        if math.isfinite(value) and value > 0:
+            return value
     capacity = float(vehicle.get("battery_capacity_kwh") or 0)
     range_km = vehicle.get("range_km")
     if range_km and range_km > 0 and capacity > 0:
@@ -48,21 +51,25 @@ def consumption_kwh_per_km(vehicle: dict) -> float:
 
 
 def load_factor(payload_kg: float, capacity_kg: float, cfg: dict) -> float:
-    k = float(cfg.get("load_factor_k", 0.2))
+    k = max(0.0, float(cfg.get("load_factor_k", 0.2)))
     if capacity_kg and capacity_kg > 0 and payload_kg > 0:
-        return 1.0 + k * (payload_kg / capacity_kg)
+        # Do not extrapolate past rated payload; capacity violations are handled
+        # by fleet feasibility checks rather than making energy unbounded.
+        return 1.0 + k * min(1.0, payload_kg / capacity_kg)
     return 1.0
 
 
 def usable_kwh(vehicle: dict) -> float:
     soh = vehicle.get("soh_percent")
-    health = (float(soh) / 100.0) if soh is not None else 1.0
-    return float(vehicle.get("battery_capacity_kwh") or 0) * health
+    health = clamp(float(soh) / 100.0) if soh is not None else 1.0
+    capacity = float(vehicle.get("battery_capacity_kwh") or 0)
+    return max(0.0, capacity) * health
 
 
 def energy_kwh(distance_km: float, vehicle: dict, payload_kg: float, cfg: dict) -> float:
     capacity = float(vehicle.get("payload_capacity_kg") or 0)
-    return distance_km * consumption_kwh_per_km(vehicle) * load_factor(payload_kg, capacity, cfg)
+    distance = max(0.0, float(distance_km))
+    return distance * consumption_kwh_per_km(vehicle) * load_factor(payload_kg, capacity, cfg)
 
 
 def relative_wear_score(energy: float, vehicle: dict, cfg: dict) -> float:
@@ -80,7 +87,9 @@ def relative_wear_score(energy: float, vehicle: dict, cfg: dict) -> float:
 
 def wear_cost_inr(wear_score: float, cfg: dict) -> float:
     pack_cost = float(cfg.get("pack_cost_inr_per_kwh", 12000))
-    cycles = float(cfg.get("rated_equivalent_cycles", 1500)) or 1500.0
+    cycles = float(cfg.get("rated_equivalent_cycles", 1500))
+    if not math.isfinite(cycles) or cycles <= 0:
+        cycles = 1500.0
     return wear_score * (pack_cost / cycles)
 
 

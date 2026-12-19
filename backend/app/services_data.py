@@ -46,6 +46,8 @@ def parse_iso(value):
 def seed_catalog(db: Session, reset: bool = False) -> int:
     rows = json.loads((DATA_DIR / "ev_catalog.json").read_text(encoding="utf-8"))
     seed_ids = [row["id"] for row in rows]
+    # Remove retired fictional demo catalog rows if an older database still has them.
+    db.query(VehicleCatalog).filter(VehicleCatalog.id.like("seed-cat-%")).delete(synchronize_session=False)
     if reset:
         db.query(VehicleCatalog).filter(VehicleCatalog.id.in_(seed_ids)).delete(synchronize_session=False)
     for row in rows:
@@ -68,6 +70,12 @@ def seed_catalog(db: Session, reset: bool = False) -> int:
             source_url=row["source_url"],
             retrieved_at=parse_iso(row["retrieved_at"]),
             conflicts=row.get("conflicts", []),
+            segment=row.get("segment") or row.get("category"),
+            state_available=row.get("state_available", []),
+            city_available=row.get("city_available", []),
+            source_name=row.get("source_name"),
+            verification_status=row.get("verification_status"),
+            attribution=row.get("attribution"),
         )
         db.merge(item)
     db.commit()
@@ -76,6 +84,11 @@ def seed_catalog(db: Session, reset: bool = False) -> int:
 
 def seed_stations(db: Session, reset: bool = False) -> int:
     rows = json.loads((DATA_DIR / "stations_seed.json").read_text(encoding="utf-8"))
+    # HPCL's official directory is a station listing, not live availability data.
+    # Keep all such points explicitly unverified and availability unknown.
+    official_path = DATA_DIR / "stations_official.json"
+    if official_path.exists():
+        rows += json.loads(official_path.read_text(encoding="utf-8"))
     if reset:
         db.query(Station).filter(Station.source == "seed").delete(synchronize_session=False)
     for row in rows:
@@ -101,6 +114,14 @@ def seed_stations(db: Session, reset: bool = False) -> int:
             attribution=row.get("attribution"),
             city=row.get("city"),
             state=row.get("state"),
+            address=row.get("address"),
+            charging_type=row.get("charging_type"),
+            access=row.get("access", "unknown"),
+            source_url=row.get("source_url"),
+            source_name=row.get("source_name"),
+            verification_status=row.get("verification_status", "unverified"),
+            licence=row.get("licence"),
+            retrieved_at=parse_iso(row.get("retrieved_at")),
         )
         db.merge(item)
     db.commit()

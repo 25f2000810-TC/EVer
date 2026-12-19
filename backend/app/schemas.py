@@ -301,6 +301,42 @@ class StationOut(BaseModel):
     source_name: str | None = None
     licence: str | None = None
     retrieved_at: datetime | None = None
+    trust_score: float = 0
+    trust_band: Literal["high", "moderate", "low", "very_low"] = "very_low"
+    verification_freshness: Literal["unknown", "very_recent", "recent", "aging", "stale"] = "unknown"
+    report_count: int = 0
+    recent_report_count: int = 0
+    negative_reports: int = 0
+    is_operational_guarantee: bool = False
+
+
+class StationReportCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    report_category: Literal["working", "not_working", "non_existent", "permanently_closed", "temporarily_inaccessible", "connector_unavailable", "incorrect_location"]
+    reported_status: Literal["working", "out_of_service", "non_existent", "temporarily_closed", "permanently_closed", "connector_unavailable", "incorrect_location"]
+    connector_types: list[str] = Field(default_factory=list, max_length=12)
+    description: str | None = Field(default=None, max_length=500)
+    evidence_url: str | None = Field(default=None, max_length=1000)
+
+
+class StationReportOut(BaseModel):
+    id: int
+    station_id: str
+    report_category: str
+    reported_status: str
+    connector_types: list[str]
+    description: str | None
+    evidence_url: str | None
+    review_status: str
+    created_at: datetime
+
+
+class StationVerificationCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    verification_source: str = Field(min_length=2, max_length=80)
+    verification_result: Literal["operational", "out_of_service", "non_existent", "temporarily_closed", "permanently_closed"]
+    confidence: float = Field(ge=0, le=1)
+    expiry_at: datetime | None = None
 
 
 class StationOverrideOut(StationOut):
@@ -384,6 +420,9 @@ class AdvisorOption(BaseModel):
     co2_g: float
     stranding_risk: float | None
     warning: str | None = None
+    trust_score: float | None = None
+    trust_status: str | None = None
+    trust_penalty_inr: float = 0
 
 
 class EnergyAdvisor(BaseModel):

@@ -113,8 +113,8 @@ def test_three_wheeler_speed_mapping_and_manual_scope_exclusion():
 
 def test_fetch_requires_reviewed_city_bbox_before_network():
     from scripts.regional_fetch import bbox_for
-    with pytest.raises(SystemExit, match="No reviewed bounding box"):
-        bbox_for("mp", "Jabalpur")
+    with pytest.raises(SystemExit, match="not configured"):
+        bbox_for("mp", "Nowhere")
 
 
 def test_regional_import_endpoint_queues_and_completes_local_data_job():
@@ -178,7 +178,8 @@ def test_regional_endpoints_and_station_catalog_filters():
         dealers=client.get("/api/dealers",params={"state":"Madhya Pradesh","city":"Fixture City","manufacturer":"Fixture maker","category":"sales","q":"Fixture"}).json()
         assert dealers["count"]==1 and dealers["items"][0]["source_url"]=="https://example.invalid/dealer"
         assert client.get("/api/gov-sources",params={"state":"Madhya Pradesh","topic":"policy"}).json()[0]["policy_status"]=="as_of_publication_date"
-        assert len(client.get("/api/manufacturers",params={"state":"Madhya Pradesh"}).json())==1
+        manufacturers=client.get("/api/manufacturers",params={"state":"Madhya Pradesh"}).json()
+        assert any(m["id"]=="test_fixture_manufacturer" for m in manufacturers)
         coverage=client.get("/api/regional/coverage").json()
         mp=next(s for s in coverage["states"] if s["state"]=="Madhya Pradesh")
         assert mp["stations"]["total"]>=2 and mp["models"]["verified"]>=1

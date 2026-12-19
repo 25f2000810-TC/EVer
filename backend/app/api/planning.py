@@ -42,6 +42,13 @@ def _vehicle_dict(v):
             "swap_network": v.swap_network}
 
 
+def _station_data(row):
+    from ..core.station_trust import station_trust
+    reports = list(getattr(row, "trust_reports", []) or [])
+    verifications = list(getattr(row, "verifications", []) or [])
+    return {**to_station(row), **station_trust(row, reports, verifications, load_config())}
+
+
 def _trip(v, origin, destination, payload, cfg, reserve_pct=RESERVE):
     vd = _vehicle_dict(v)
     raw = haversine_km(origin[0], origin[1], destination[0], destination[1])
@@ -75,7 +82,7 @@ def _station_rows(db, origin, destination, vehicle):
     rows = db.query(Station).all()
     out = []
     for row in rows:
-        item = to_station(row)
+        item = _station_data(row)
         d1 = haversine_km(*origin, row.latitude, row.longitude)
         d2 = haversine_km(row.latitude, row.longitude, *destination)
         connectors = [c for c in (row.connector_types or []) if c not in ("unknown", "other")]
@@ -122,7 +129,7 @@ def _compute_single_route(origin, dest, load, reserve, deadline_at, objective, m
     def _station_list_for(v):
         out = []
         for row in stations_db:
-            item = to_station(row)
+            item = _station_data(row)
             d1 = haversine_km(*origin, row.latitude, row.longitude)
             d2 = haversine_km(row.latitude, row.longitude, *dest)
             connectors = [c for c in (row.connector_types or []) if c not in ("unknown", "other")]
@@ -330,7 +337,7 @@ def _compute_single_route(origin, dest, load, reserve, deadline_at, objective, m
             "is_heuristic": True,
         }
         near = [
-            {**to_station(s), "connector_compatible": (None if not v.connector_type or not [c for c in (s.connector_types or []) if c not in ("unknown", "other")] else v.connector_type in s.connector_types)}
+            {**_station_data(s), "connector_compatible": (None if not v.connector_type or not [c for c in (s.connector_types or []) if c not in ("unknown", "other")] else v.connector_type in s.connector_types)}
             for s in stations_db
             if haversine_km(*origin, s.latitude, s.longitude) <= 25
         ][:10]
@@ -435,7 +442,7 @@ def recommend(payload: RouteRecommendRequest, user: User = Depends(current_user)
         "body": payload.model_dump(mode="json"),
         "inputs": {
             "vehicles": [to_vehicle(v) for v in vehicles],
-            "stations": [to_station(s) for s in stations_db],
+            "stations": [_station_data(s) for s in stations_db],
         },
     }, default=lambda x: x.isoformat() if isinstance(x, datetime) else str(x)))
     run = OptimizationRun(user_id=user.id, request_snapshot=snapshot, result_json=response)
@@ -649,7 +656,7 @@ def _input_snapshot(payload, vehicles, deliveries, stations):
     return json.loads(json.dumps({"kind":"optimize","body":payload.model_dump(mode="json"),
             "inputs":{"vehicles":[to_vehicle(v) for v in vehicles],
                       "deliveries":[to_delivery(d) for d in deliveries],
-                      "stations":[to_station(s) for s in stations]}},default=json_safe))
+                      "stations":[_station_data(s) for s in stations]}},default=json_safe))
 
 
 @router.post("/optimize", response_model=OptimizeResponse)
@@ -658,7 +665,7 @@ def optimize(payload: OptimizeRequest, user: User=Depends(current_user), db: Ses
     deliveries=db.query(Delivery).filter(Delivery.user_id==user.id,Delivery.id.in_(payload.delivery_ids)).all()
     if len(deliveries)!=len(set(payload.delivery_ids)): raise ApiError(404,"NOT_FOUND","One or more deliveries were not found for this user.")
     vehicles=db.query(Vehicle).filter(Vehicle.user_id==user.id).order_by(Vehicle.id).all()
-    station_rows=db.query(Station).all(); stations=[to_station(s) for s in station_rows]
+    station_rows=db.query(Station).all(); stations=[_station_data(s) for s in station_rows]
     response=_calculate_optimize(payload,deliveries,vehicles,depot,cfg,stations)
     snapshot=_input_snapshot(payload,vehicles,deliveries,station_rows)
     run=OptimizationRun(user_id=user.id,request_snapshot=snapshot,result_json=response); db.add(run); db.commit(); db.refresh(run)
@@ -817,7 +824,7 @@ def whatif(payload:WhatIfRequest,user:User=Depends(current_user),db:Session=Depe
                 q = q.filter(Vehicle.id.in_(body["vehicle_ids"]))
             snapshot["inputs"] = {
                 "vehicles": [to_vehicle(v) for v in q.order_by(Vehicle.id).all()],
-                "stations": [to_station(s) for s in db.query(Station).all()],
+                "stations": [_station_data(s) for s in db.query(Station).all()],
             }
             snapshot["inputs"] = json.loads(json.dumps(snapshot["inputs"], default=lambda x: x.isoformat() if isinstance(x, datetime) else str(x)))
         inputs = json.loads(json.dumps(snapshot["inputs"]))
@@ -942,7 +949,7 @@ def whatif(payload:WhatIfRequest,user:User=Depends(current_user),db:Session=Depe
         ids=body.get("delivery_ids",[])
         live_deliveries=db.query(Delivery).filter(Delivery.user_id==user.id,Delivery.id.in_(ids)).all()
         snapshot["inputs"]={"vehicles":[to_vehicle(v) for v in db.query(Vehicle).filter(Vehicle.user_id==user.id).all()],
-            "deliveries":[to_delivery(d) for d in live_deliveries],"stations":[to_station(s) for s in db.query(Station).all()]}
+            "deliveries":[to_delivery(d) for d in live_deliveries],"stations":[_station_data(s) for s in db.query(Station).all()]}
         snapshot["inputs"]=json.loads(json.dumps(snapshot["inputs"],default=lambda x:x.isoformat() if isinstance(x,datetime) else str(x)))
     inputs=json.loads(json.dumps(snapshot["inputs"]))
     vehicle_rows=inputs["vehicles"]; delivery_rows=inputs["deliveries"]; station_rows=inputs["stations"]

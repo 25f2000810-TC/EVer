@@ -60,5 +60,19 @@
   },
   "depot_charger_count": 3,
   "depot_charger_kw": 7.4,
-  "site_power_limit_kw": 9.0
+  "site_power_limit_kw": 9.0,
+  "station_trust": {
+    "weights": {
+      "verification_recency": 0.3,
+      "positive_confirmation_ratio": 0.25,
+      "report_agreement": 0.2,
+      "official_data_confidence": 0.15,
+      "evidence_quality": 0.1
+    },
+    "requires_reverification_days": 7,
+    "very_recent_hours": 24,
+    "recent_days": 3,
+    "aging_days": 7,
+    "risk_penalty_max_inr": 150
+  }
 }

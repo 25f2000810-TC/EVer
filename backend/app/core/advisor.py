@@ -64,6 +64,10 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
     for station in stations:
         kind = "swap" if station.get("type")=="swap" else "charge"
         candidate_count += 1
+        trust_score = max(0.0, min(100.0, float(station.get("trust_score") or 0.0)))
+        trust_status = station.get("verification_status") or "UNVERIFIED"
+        confirmed_bad = trust_status in ("REPORTED_OUT_OF_SERVICE", "REPORTED_NON_EXISTENT", "TEMPORARILY_CLOSED")
+        trust_penalty = (100.0 - trust_score) / 100.0 * float(cfg.get("station_trust", {}).get("risk_penalty_max_inr", 150.0))
         location=(float(station["latitude"]),float(station["longitude"]))
         into=_distance(origin,location,factor); out=_distance(location,destination,factor)
         detour=max(0.0,into+out-direct_km)
@@ -83,8 +87,8 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
             reject_code="CONNECTOR_INCOMPATIBLE"; reject_reason="Station connector is incompatible with this vehicle."
         elif kind=="charge" and connector_ok is None and known_compatible_reachable:
             reject_code="CONNECTOR_INCOMPATIBLE"; reject_reason="connector data unknown"
-        elif station.get("availability","unknown") != "available":
-            reject_code="NO_COMPATIBLE_STATION"; reject_reason="Station availability is unknown or unavailable; planning requires confirmed availability."
+        elif confirmed_bad or station.get("availability", "unknown") == "unavailable":
+            reject_code="NO_COMPATIBLE_STATION"; reject_reason="Station has a confirmed closure or outage report and is excluded from route recommendations."
         elif not reachable:
             reject_code="NO_COMPATIBLE_STATION"; reject_reason="Vehicle cannot reach this station above the hard battery floor."
         arrival_energy=max(0.0,energy-to_station_energy)
@@ -108,13 +112,19 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
         energy_cost=energy_added*tariff
         time_cost=minutes*(cost_time if kind=="swap" else idle_rate)
         late_cost=late*float(cfg.get("late_penalty_inr_per_min",10))
+        warnings = []
+        if reject_code is None and (trust_status != "VERIFIED_OPERATIONAL" or station.get("availability", "unknown") == "unknown"):
+            warnings.append("Listed station is unverified; live availability is unknown. Confirm before travel.")
+        if kind == "charge" and connector_ok is None and reject_code is None:
+            warnings.append("Connector data unknown; confirm compatibility before travel.")
+        warning = " ".join(warnings) or None
         options.append({"type":kind,"station_id":str(station["id"]),"feasible":reject_code is None,
           "reject_reason_code":reject_code,"reject_reason":reject_reason,"detour_km":round(detour,3),
           "added_time_minutes":round(into/speed*60+minutes+out/speed*60-direct_km/speed*60,2),"energy_kwh":round(energy_added,3),
           "energy_inr":round(energy_cost,2),"wear_inr":round(wear,2),"time_inr":round(time_cost,2),"late_penalty_inr":round(late_cost,2),
-          "total_inr":round(energy_cost+wear+time_cost+late_cost,2),"co2_g":round(energy_added*carbon_g_per_kwh(cfg,leg_ctx.get("hour")),2),
+          "total_inr":round(energy_cost+wear+time_cost+late_cost+trust_penalty,2),"co2_g":round(energy_added*carbon_g_per_kwh(cfg,leg_ctx.get("hour")),2),
           "stranding_risk":round(option_risk,4),
-          "warning":"Connector data unknown; confirm compatibility before travel." if kind=="charge" and connector_ok is None and not known_compatible_reachable and reject_code is None else None})
+          "trust_score":round(trust_score,1),"trust_status":trust_status,"trust_penalty_inr":round(trust_penalty,2),"warning":warning})
     if candidate_count==0 and not continue_ok:
         options.append({"type":"charge","station_id":None,"feasible":False,"reject_reason_code":"NO_COMPATIBLE_STATION","reject_reason":"No compatible charging or swap station is available.","detour_km":0.0,"added_time_minutes":0.0,"energy_kwh":0.0,"energy_inr":0.0,"wear_inr":0.0,"time_inr":0.0,"late_penalty_inr":0.0,"total_inr":0.0,"co2_g":0.0,"stranding_risk":None})
     confidence={"high":0,"medium":1,"low":2}
