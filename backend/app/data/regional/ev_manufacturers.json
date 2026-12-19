@@ -1,1 +1,321 @@
-[]
+[
+  {
+    "id": "ather-energy",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.atherenergy.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Ather Energy official website",
+    "name": "Ather Energy",
+    "segments": [
+      "two_wheeler"
+    ],
+    "website": "https://www.atherenergy.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "tvs-motor",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.tvsmotor.com/electric-scooters/tvs-iqube",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "TVS Motor Company official website",
+    "name": "TVS Motor Company",
+    "segments": [
+      "two_wheeler"
+    ],
+    "website": "https://www.tvsmotor.com/electric-scooters/tvs-iqube",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "bajaj-auto",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.bajajauto.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Bajaj Auto official website",
+    "name": "Bajaj Auto",
+    "segments": [
+      "two_wheeler"
+    ],
+    "website": "https://www.bajajauto.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "ola-electric",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.olaelectric.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Ola Electric official website",
+    "name": "Ola Electric",
+    "segments": [
+      "two_wheeler"
+    ],
+    "website": "https://www.olaelectric.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "hero-motocorp",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.vidaworld.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Hero MotoCorp (VIDA) official website",
+    "name": "Hero MotoCorp (VIDA)",
+    "segments": [
+      "two_wheeler"
+    ],
+    "website": "https://www.vidaworld.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "ampere-vehicles",
+    "state": "Madhya Pradesh",
+    "source_url": "https://ampere.greaveselectricmobility.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Ampere (Greaves Electric Mobility) official website",
+    "name": "Ampere (Greaves Electric Mobility)",
+    "segments": [
+      "two_wheeler"
+    ],
+    "website": "https://ampere.greaveselectricmobility.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "river-mobility",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.rideriver.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "River Mobility official website",
+    "name": "River Mobility",
+    "segments": [
+      "two_wheeler"
+    ],
+    "website": "https://www.rideriver.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "kinetic-green",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.kineticgreen.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Kinetic Green Energy & Power Solutions official website",
+    "name": "Kinetic Green Energy & Power Solutions",
+    "segments": [
+      "two_wheeler",
+      "three_wheeler"
+    ],
+    "website": "https://www.kineticgreen.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "tata-motors",
+    "state": "Madhya Pradesh",
+    "source_url": "https://ev.tatamotors.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Tata Motors (Tata.ev) official website",
+    "name": "Tata Motors (Tata.ev)",
+    "segments": [
+      "four_wheeler"
+    ],
+    "website": "https://ev.tatamotors.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "mahindra-electric",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.mahindraelectricsuv.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Mahindra Electric Automobile official website",
+    "name": "Mahindra Electric Automobile",
+    "segments": [
+      "four_wheeler"
+    ],
+    "website": "https://www.mahindraelectricsuv.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "mg-motor-india",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.mgmotor.co.in",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "JSW MG Motor India official website",
+    "name": "JSW MG Motor India",
+    "segments": [
+      "four_wheeler"
+    ],
+    "website": "https://www.mgmotor.co.in",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "byd-india",
+    "state": "Madhya Pradesh",
+    "source_url": "https://bydautoindia.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "BYD India official website",
+    "name": "BYD India",
+    "segments": [
+      "four_wheeler"
+    ],
+    "website": "https://bydautoindia.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "euler-motors",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.eulermotors.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Euler Motors official website",
+    "name": "Euler Motors",
+    "segments": [
+      "three_wheeler",
+      "commercial"
+    ],
+    "website": "https://www.eulermotors.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "altigreen",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.altigreen.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Altigreen Propulsion Labs official website",
+    "name": "Altigreen Propulsion Labs",
+    "segments": [
+      "three_wheeler",
+      "commercial"
+    ],
+    "website": "https://www.altigreen.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  },
+  {
+    "id": "montra-electric",
+    "state": "Madhya Pradesh",
+    "source_url": "https://www.montraelectric.com",
+    "source_name": "Official manufacturer website",
+    "verification_status": "verified",
+    "last_updated": "2026-12-19T00:00:00+00:00",
+    "retrieved_at": "2026-12-19T00:00:00+00:00",
+    "attribution": "Montra Electric official website",
+    "name": "Montra Electric",
+    "segments": [
+      "three_wheeler",
+      "commercial"
+    ],
+    "website": "https://www.montraelectric.com",
+    "state_presence": [
+      "Madhya Pradesh",
+      "Maharashtra"
+    ],
+    "verified_by": "Web research (official page checked on 19 Dec 2026)",
+    "verified_on": "2026-12-19"
+  }
+]

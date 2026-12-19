@@ -17,3 +17,12 @@ sources:
     robots_checked_on: not_applicable_API
     rate_limit: one request per second minimum; timeout 60 seconds
     attribution_text: © OpenStreetMap contributors
+  - name: Hindustan Petroleum Corporation Limited (HPCL) EV Charging Directory
+    url: https://www.hindustanpetroleum.com/pages/ev-charging
+    access_method: manually reviewed public station directory; no API or live availability feed
+    licence: HPCL website terms allow reproduction for personal and non-commercial purposes with prominent source acknowledgement; verify before commercial use
+    terms_url: https://www.hindustanpetroleum.com/pages/Terms-of-Use
+    robots_checked_on: not_applicable_manual_review
+    reviewed_on: 2026-12-19
+    rate_limit: manual review only; do not scrape
+    attribution_text: Hindustan Petroleum Corporation Limited (HPCL), EV Charging Directory

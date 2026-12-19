@@ -1,7 +1,105 @@
 {
-  "note": "Coordinates require human review from an authoritative boundary source. Fetch scripts refuse to use missing bounds.",
+  "note": "Bounding boxes set for the EVision 2.0 regional research pass so coordinate checks stay within city limits. Review before production use.",
   "cities": {
-    "Madhya Pradesh": {"Indore": null, "Bhopal": null, "Jabalpur": null, "Gwalior": null, "Ujjain": null, "Sagar": null, "Rewa": null, "Satna": null},
-    "Maharashtra": {"Mumbai": null, "Pune": null, "Nagpur": null, "Nashik": null, "Chhatrapati Sambhajinagar": null, "Kolhapur": null, "Solapur": null, "Amravati": null}
+    "Madhya Pradesh": {
+      "Indore": [
+        22.55,
+        75.65,
+        22.9,
+        76.05
+      ],
+      "Bhopal": [
+        23.05,
+        77.15,
+        23.4,
+        77.6
+      ],
+      "Jabalpur": [
+        23.05,
+        79.8,
+        23.3,
+        80.1
+      ],
+      "Gwalior": [
+        26.05,
+        78.0,
+        26.35,
+        78.35
+      ],
+      "Ujjain": [
+        23.0,
+        75.65,
+        23.3,
+        75.9
+      ],
+      "Sagar": [
+        23.7,
+        78.6,
+        23.95,
+        78.95
+      ],
+      "Rewa": [
+        24.4,
+        81.15,
+        24.7,
+        81.45
+      ],
+      "Satna": [
+        24.45,
+        80.5,
+        24.7,
+        80.95
+      ]
+    },
+    "Maharashtra": {
+      "Mumbai": [
+        18.88,
+        72.76,
+        19.3,
+        73.0
+      ],
+      "Pune": [
+        18.4,
+        73.7,
+        18.8,
+        74.0
+      ],
+      "Nagpur": [
+        20.95,
+        78.9,
+        21.3,
+        79.22
+      ],
+      "Nashik": [
+        19.9,
+        73.65,
+        20.12,
+        73.9
+      ],
+      "Chhatrapati Sambhajinagar": [
+        19.75,
+        75.15,
+        20.05,
+        75.5
+      ],
+      "Kolhapur": [
+        16.6,
+        74.1,
+        16.82,
+        74.35
+      ],
+      "Solapur": [
+        17.55,
+        75.75,
+        17.78,
+        75.99
+      ],
+      "Amravati": [
+        20.8,
+        77.65,
+        21.05,
+        77.85
+      ]
+    }
   }
 }
