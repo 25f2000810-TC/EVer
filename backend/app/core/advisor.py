@@ -2,10 +2,12 @@
 from .calc import (haversine_km, relative_wear_score, wear_cost_inr, carbon_g_per_kwh,
                    time_of_day_tariff, speed_kmph)
 from .risk import stranding_risk
+from ..services.osrm import cached_distance_km
 
 
 def _distance(a, b, factor):
-    return haversine_km(a[0], a[1], b[0], b[1]) * factor
+    cached=cached_distance_km(a,b)
+    return cached if cached is not None else haversine_km(a[0], a[1], b[0], b[1]) * factor
 
 
 def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dict:
@@ -50,8 +52,6 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
     candidate_count = 0
     for station in stations:
         kind = "swap" if station.get("type")=="swap" else "charge"
-        if kind=="swap" and not vehicle.get("swap_compatible"):
-            continue
         candidate_count += 1
         location=(float(station["latitude"]),float(station["longitude"]))
         into=_distance(origin,location,factor); out=_distance(location,destination,factor)
@@ -61,7 +61,9 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
         connector_ok=(kind=="swap" or not vehicle.get("connector_type") or vehicle["connector_type"] in (station.get("connector_types") or []))
         reachable=arrival_soc >= floor*100
         reject_code=None; reject_reason=None
-        if kind=="charge" and not connector_ok:
+        if kind=="swap" and not vehicle.get("swap_compatible"):
+            reject_code="NO_COMPATIBLE_STATION"; reject_reason="Vehicle is not compatible with battery swap stations."
+        elif kind=="charge" and not connector_ok:
             reject_code="CONNECTOR_INCOMPATIBLE"; reject_reason="Station connector is incompatible with this vehicle."
         elif station.get("availability","unknown") != "available":
             reject_code="NO_COMPATIBLE_STATION"; reject_reason="Station availability is unknown or unavailable; planning requires confirmed availability."

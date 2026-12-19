@@ -6,13 +6,13 @@ from ..core.calc import haversine_km, energy_kwh, relative_wear_score, wear_cost
 from ..core.mapping import priority_weight
 
 
-def solve(deliveries, vehicles, depot, cfg, reserve_fraction, mode, max_solve_seconds=8, shift_start_at=None):
+def solve(deliveries, vehicles, depot, cfg, reserve_fraction, mode, max_solve_seconds=8, shift_start_at=None, allow_charging_stops=False, objective="balanced", distance_matrix_km=None):
     """Return {vehicle_id: [delivery_id in visit order]}, dropped delivery IDs, or raise."""
     nodes=[(depot[0],depot[1])]+[(d.dest_lat,d.dest_lon) for d in deliveries]
     count=len(nodes); vcount=len(vehicles)
     if not deliveries or not vehicles:
         return {v.id:[] for v in vehicles},[d.id for d in deliveries]
-    raw=[[haversine_km(*a,*b)*float(cfg.get("circuity_factor",1.3)) for b in nodes] for a in nodes]
+    raw=distance_matrix_km or [[haversine_km(*a,*b)*float(cfg.get("circuity_factor",1.3)) for b in nodes] for a in nodes]
     manager=pywrapcp.RoutingIndexManager(count,vcount,0)
     routing=pywrapcp.RoutingModel(manager)
     capacities=[max(0,int(v.payload_capacity_kg)) if v.availability=="available" else 0 for v in vehicles]
@@ -63,7 +63,7 @@ def solve(deliveries, vehicles, depot, cfg, reserve_fraction, mode, max_solve_se
             return int(round(energy_kwh(raw[i][j],vd,payload,cfg)*1000))
         eidx=routing.RegisterTransitCallback(energy_cb); energy_callbacks.append(eidx)
     energy_caps=[max(0,int(vv.battery_capacity_kwh*(vv.soh if vv.soh is not None else 1.0)*
-                 (vv.soc-reserve_fraction)*1000)) if vv.availability=="available" else 0 for vv in vehicles]
+                 ((vv.soc-reserve_fraction)+(max(0,float(cfg.get("charge_target_soc",.8))-reserve_fraction) if allow_charging_stops else 0))*1000)) if vv.availability=="available" else 0 for vv in vehicles]
     routing.AddDimensionWithVehicleTransitAndCapacity(energy_callbacks,0,energy_caps,True,"Energy")
     energy_dim=routing.GetDimensionOrDie("Energy")
     # Time callbacks are already registered; cost callbacks use paise and a per-vehicle wear delta.
@@ -80,9 +80,13 @@ def solve(deliveries, vehicles, depot, cfg, reserve_fraction, mode, max_solve_se
             en=energy_kwh(raw[i][j],{"battery_capacity_kwh":v.battery_capacity_kwh,"soh_percent":soh*100,
                 "consumption_kwh_per_km":v.consumption_kwh_per_km,"range_km":v.range_km,"category":v.category,
                 "subtype":v.subtype,"payload_capacity_kg":v.payload_capacity_kg},payload,cfg)
-            standard=raw[i][j]*dist_rate+(raw[i][j]/speed*60+services[i])*time_rate+en*tariff
+            dist_w=3 if objective=="distance" else 1
+            time_w=3 if objective=="time" else 1
+            energy_w=3 if objective=="energy" else 1
+            standard=raw[i][j]*dist_rate*dist_w+(raw[i][j]/speed*60+services[i])*time_rate*time_w+en*tariff*energy_w
             wear=en*(1+float(wear_cfg.get("a",2))*(1-soh)+float(wear_cfg.get("b",3))*delta*delta)*pack
-            return max(0,int(round(100*(standard+(wear if mode=="evision" else 0)))))
+            wear_w=5 if objective=="battery_wear" else 1
+            return max(0,int(round(100*(standard+(wear*wear_w if mode=="evision" else 0)))))
         cidx=routing.RegisterTransitCallback(cost_cb); routing.SetArcCostEvaluatorOfVehicle(cidx,vi)
         routing.SetFixedCostOfVehicle(int(float(cfg.get("fixed_vehicle_cost_inr",25))*100),vi)
 

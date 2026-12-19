@@ -53,6 +53,8 @@ def main():
 
             demo_login = client.post("/api/auth/login", json={"email": "demo@evision.app", "password": "demo1234"})
             headers = {"Authorization": f"Bearer {demo_login.json()['access_token']}"}
+            save_fixture("admin_reset.success", client.post("/api/admin/reset", headers=headers), 200)
+            save_fixture("scenarios", client.get("/api/scenarios", headers=headers), 200)
             demo_vehicles = client.get("/api/vehicles", headers=headers).json()["items"]
             save_fixture("breakeven", client.get("/api/advisor/breakeven", headers=headers,
                         params={"vehicle_id": demo_vehicles[0]["id"], "km_min": 40, "km_max": 200}), 200)
@@ -102,19 +104,10 @@ def main():
 
             save_fixture("analytics_fleet.success", client.get("/api/analytics/fleet", headers=headers), 200)
 
-            # Capture an advisor-bearing response using explicit demo overrides: low SoC and
-            # one station marked available for this scenario. Seed availability remains unknown.
-            low_soc_vehicle=demo_vehicles[1]
-            client.patch(f"/api/vehicles/{low_soc_vehicle['id']}",headers=headers,json={"current_soc_percent":40})
-            client.patch("/api/stations/seed-006",headers=headers,json={"availability":"available"})
-            save_fixture("route_recommend_live", client.post("/api/route/recommend", headers=headers, json={
-                "origin": {"latitude": 23.1815, "longitude": 79.9864, "label": "Demo Depot"},
-                "destination": {"latitude": 23.30, "longitude": 79.90, "label": "Long Demo Route"},
-                "payload_kg": 25, "priority": "normal", "deadline_at": None,
-                "reserve_soc_percent": None, "vehicle_ids": [low_soc_vehicle["id"]], "objective": "balanced",
-                "mode": "compare", "allow_charging_stops": True,
-            }), 200)
-            demo_deliveries = client.get("/api/deliveries", headers=headers).json()["items"][:3]
+            # Capture an advisor-bearing route using scenario C and the reset seed.
+            scenario_c=next(item for item in client.get("/api/scenarios",headers=headers).json()["items"] if item["id"]=="C")
+            save_fixture("route_recommend_live", client.post("/api/route/recommend", headers=headers, json=scenario_c["route_request"]), 200)
+            demo_deliveries = client.get("/api/deliveries", headers=headers).json()["items"]
             optimized = client.post("/api/optimize", headers=headers, json={
                 "depot": {"latitude": 23.1815, "longitude": 79.9864, "label": "Demo Depot"},
                 "delivery_ids": [d["id"] for d in demo_deliveries], "mode": "compare",
@@ -123,6 +116,10 @@ def main():
             })
             save_fixture("optimize_compare", optimized, 200)
             save_fixture("optimize_get.success", client.get(f"/api/optimize/{optimized.json()['optimization_id']}", headers=headers), 200)
+            save_fixture("whatif", client.post("/api/whatif", headers=headers, json={
+                "base_optimization_id": optimized.json()["optimization_id"],
+                "mutations": [{"type":"scale_payload","factor":1.05}],
+            }), 200)
 
             save_fixture("admin_reset.success", client.post("/api/admin/reset", headers=headers), 200)
 

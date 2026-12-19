@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from ..core.advisor import advise
 from ..core.calc import energy_kwh, haversine_km, ledger_values, relative_wear_score, wear_cost_inr, speed_kmph
+from ..services.osrm import cached_distance_km
 
 
 def postprocess_route(route, vehicle, delivery_map, depot, stations, cfg, reserve_fraction):
@@ -21,10 +22,14 @@ def postprocess_route(route, vehicle, delivery_map, depot, stations, cfg, reserv
         "range_km":vehicle.range_km,"payload_capacity_kg":vehicle.payload_capacity_kg,"category":vehicle.category,
         "subtype":vehicle.subtype,"connector_type":vehicle.connector_type,"charging_power_kw":vehicle.charging_power_kw,
         "swap_compatible":vehicle.swap_compatible,"swap_network":vehicle.swap_network}
-    factor=float(cfg.get("circuity_factor",1.3)); energy=0.0; pos=origin; rem_load=load
+    factor=float(cfg.get("circuity_factor",1.3))
+    def road_km(a,b):
+        cached=cached_distance_km(a,b)
+        return cached if cached is not None else haversine_km(*a,*b)*factor
+    energy=0.0; pos=origin; rem_load=load
     for s in remaining_stops:
         point=(s["latitude"],s["longitude"])
-        dist=haversine_km(*pos,*point)*factor
+        dist=road_km(pos,point)
         energy+=energy_kwh(dist,vd,rem_load,cfg)
         if s.get("type")=="delivery" and s.get("ref_id"):
             d=delivery_map.get(int(s["ref_id"]))
@@ -37,8 +42,10 @@ def postprocess_route(route, vehicle, delivery_map, depot, stations, cfg, reserv
             deadline=delivery.deadline_at if delivery.deadline_at.tzinfo else delivery.deadline_at.replace(tzinfo=timezone.utc)
             deadlines.append((deadline-datetime.now(timezone.utc)).total_seconds()/60-prior.get("eta_minutes",0))
     slack=min(deadlines) if deadlines else None
-    advisor=advise(vd,{"usable_kwh":usable,"current_soc_percent":vd["current_soc_percent"],"reserve_soc_percent":reserve_pct,
-      "energy_kwh":energy,"current_location":origin,"destination":destination,"deadline_slack_minutes":slack},stations,cfg)
+    advisor=route.get("energy_advisor")
+    if not advisor or not advisor.get("chosen") or advisor.get("chosen")=="continue":
+        advisor=advise(vd,{"usable_kwh":usable,"current_soc_percent":vd["current_soc_percent"],"reserve_soc_percent":reserve_pct,
+          "energy_kwh":energy,"current_location":origin,"destination":destination,"deadline_slack_minutes":slack},stations,cfg)
     route["energy_advisor"]=advisor
     if not advisor["chosen"] or advisor["chosen"]=="continue":
         candidates=[delivery_map[i] for i in ids if i in delivery_map]
@@ -48,7 +55,7 @@ def postprocess_route(route, vehicle, delivery_map, depot, stations, cfg, reserv
     option=next(o for o in advisor["options"] if o["feasible"] and o["type"]==advisor["chosen"])
     station=next((s for s in stations if s["id"]==option["station_id"]),None)
     if station is None: return None
-    to_station=haversine_km(*origin,station["latitude"],station["longitude"])*factor
+    to_station=road_km(origin,(station["latitude"],station["longitude"]))
     station_energy=energy_kwh(to_station,vd,load,cfg)
     soc_arrival=max(0.0,vd["current_soc_percent"]-station_energy/max(usable,.001)*100)
     soc_departure=min(100.0,soc_arrival+option["energy_kwh"]/max(usable,.001)*100)

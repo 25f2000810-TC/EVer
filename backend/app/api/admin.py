@@ -11,6 +11,7 @@ from ..schemas import (
 from ..security import ApiError, current_user
 from ..serializers import dt, pct, rnd
 from ..services import seed_all
+from ..services.osrm import cache_populated, osrm_reachable
 
 router = APIRouter()
 
@@ -29,9 +30,9 @@ def health(db: Session = Depends(get_db)):
             "geocode": True,
             "route_recommend": True,
             "fleet_optimize": True,
-            "whatif": False,
+            "whatif": True,
             "breakeven": True,
-            "osrm": False,
+            "osrm": bool(cache_populated() or osrm_reachable()),
         },
         "data": {
             "stations_count": len(stations),

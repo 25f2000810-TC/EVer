@@ -3,8 +3,8 @@
     {
       "id": 1,
       "destination": {
-        "latitude": 23.1915,
-        "longitude": 79.9804,
+        "latitude": 23.36,
+        "longitude": 79.86,
         "label": "Demo delivery 1"
       },
       "payload_kg": 15.0,
@@ -16,11 +16,11 @@
     {
       "id": 2,
       "destination": {
-        "latitude": 23.2015,
-        "longitude": 79.9744,
+        "latitude": 23.362,
+        "longitude": 79.862,
         "label": "Demo delivery 2"
       },
-      "payload_kg": 40.0,
+      "payload_kg": 25.0,
       "priority": "high",
       "deadline_at": "2026-12-19T13:00:00Z",
       "service_minutes": 8,
@@ -29,11 +29,11 @@
     {
       "id": 3,
       "destination": {
-        "latitude": 23.2115,
-        "longitude": 79.9684,
+        "latitude": 23.364,
+        "longitude": 79.864,
         "label": "Demo delivery 3"
       },
-      "payload_kg": 80.0,
+      "payload_kg": 30.0,
       "priority": "urgent",
       "deadline_at": "2026-12-19T14:00:00Z",
       "service_minutes": 8,

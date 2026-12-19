@@ -5,7 +5,7 @@ import httpx  # noqa: F401  (reserved for optional geocoding/OSRM clients in lat
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api import admin, auth, data, fleet, planning
@@ -95,6 +95,11 @@ app.include_router(fleet.router, prefix="/api")
 app.include_router(data.router, prefix="/api")
 app.include_router(planning.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
+
+
+@app.get("/", include_in_schema=False)
+def root_redirect():
+    return RedirectResponse(url="/docs")
 
 
 @app.api_route(

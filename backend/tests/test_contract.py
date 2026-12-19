@@ -44,6 +44,8 @@ FIXTURE_ENDPOINTS = {
     "optimize_compare": ("post", "/api/optimize", 200),
     "optimize_get.success": ("get", "/api/optimize/{optimization_id}", 200),
     "breakeven": ("get", "/api/advisor/breakeven", 200),
+    "whatif": ("post", "/api/whatif", 200),
+    "scenarios": ("get", "/api/scenarios", 200),
 }
 
 def _deref(node):
@@ -112,6 +114,11 @@ def test_error_envelope_on_unknown_api_path(client):
     nested = Draft202012Validator(_deref({"$ref": "#/components/schemas/ErrorEnvelope"}))
     assert list(nested.iter_errors(body)) == []
 
+def test_root_redirects_to_docs(client):
+    response=client.get("/",follow_redirects=False)
+    assert response.status_code in (302,307)
+    assert response.headers["location"]=="/docs"
+
 
 def test_error_envelope_on_unauthenticated(client):
     response = client.get("/api/vehicles")
@@ -158,7 +165,7 @@ def test_demo_flow_and_reset(client):
     assert health["capabilities"]["route_recommend"] is True
     assert health["capabilities"]["fleet_optimize"] is True
     assert health["capabilities"]["breakeven"] is True
-    assert health["capabilities"]["whatif"] is False
+    assert health["capabilities"]["whatif"] is True
     assert health["data"]["stations_last_ingested_at"] is None
     assert health["data"]["catalog_last_ingested_at"] is None
     assert client.post("/api/optimize", headers=headers, json={}).status_code == 422

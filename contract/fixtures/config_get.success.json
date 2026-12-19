@@ -21,7 +21,7 @@
       22
     ]
   },
-  "swap_price_inr_per_kwh": 34.0,
+  "swap_price_inr_per_kwh": 11.0,
   "pack_cost_inr_per_kwh": 12000,
   "rated_equivalent_cycles": 1500,
   "c_dist_inr_per_km": 1.0,
@@ -45,5 +45,12 @@
     "2W": 25,
     "cargo2W": 22,
     "4W": 28
+  },
+  "shift_minutes": 600,
+  "placeholder_assumptions": {
+    "pack_cost_inr_per_kwh": true,
+    "tariffs": true,
+    "swap_price_inr_per_kwh": true,
+    "idle_cost_inr_per_min": true
   }
 }

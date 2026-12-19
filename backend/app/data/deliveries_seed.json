@@ -1,7 +1,7 @@
 [
- {"dest_lat":23.1915,"dest_lon":79.9804,"dest_label":"Demo delivery 1","payload_kg":15,"priority":"normal","deadline_at":"2026-12-19T12:00:00+00:00","service_minutes":8,"status":"pending"},
- {"dest_lat":23.2015,"dest_lon":79.9744,"dest_label":"Demo delivery 2","payload_kg":40,"priority":"high","deadline_at":"2026-12-19T13:00:00+00:00","service_minutes":8,"status":"pending"},
- {"dest_lat":23.2115,"dest_lon":79.9684,"dest_label":"Demo delivery 3","payload_kg":80,"priority":"urgent","deadline_at":"2026-12-19T14:00:00+00:00","service_minutes":8,"status":"pending"},
+ {"dest_lat":23.3600,"dest_lon":79.8600,"dest_label":"Demo delivery 1","payload_kg":15,"priority":"normal","deadline_at":"2026-12-19T12:00:00+00:00","service_minutes":8,"status":"pending"},
+ {"dest_lat":23.3620,"dest_lon":79.8620,"dest_label":"Demo delivery 2","payload_kg":25,"priority":"high","deadline_at":"2026-12-19T13:00:00+00:00","service_minutes":8,"status":"pending"},
+ {"dest_lat":23.3640,"dest_lon":79.8640,"dest_label":"Demo delivery 3","payload_kg":30,"priority":"urgent","deadline_at":"2026-12-19T14:00:00+00:00","service_minutes":8,"status":"pending"},
  {"dest_lat":23.2215,"dest_lon":79.9624,"dest_label":"Demo delivery 4","payload_kg":130,"priority":"normal","deadline_at":"2026-12-19T15:00:00+00:00","service_minutes":8,"status":"pending"},
  {"dest_lat":23.2315,"dest_lon":79.9564,"dest_label":"Demo delivery 5","payload_kg":200,"priority":"high","deadline_at":"2026-12-19T16:00:00+00:00","service_minutes":8,"status":"pending"},
  {"dest_lat":23.2415,"dest_lon":79.9504,"dest_label":"Demo delivery 6","payload_kg":320,"priority":"urgent","deadline_at":"2026-12-19T17:00:00+00:00","service_minutes":8,"status":"pending"},

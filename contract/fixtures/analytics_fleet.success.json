@@ -2,7 +2,7 @@
   "vehicles_count": 5,
   "deliveries_count": 8,
   "available_vehicles": 5,
-  "average_soc_percent": 74.2,
+  "average_soc_percent": 69.6,
   "average_soh_percent": 88.6,
   "energy_by_vehicle": [
     {

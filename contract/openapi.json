@@ -959,6 +959,49 @@
         }
       }
     },
+    "/api/whatif": {
+      "post": {
+        "summary": "Whatif",
+        "operationId": "whatif_api_whatif_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/advisor/breakeven": {
       "get": {
         "summary": "Breakeven",
@@ -1023,6 +1066,29 @@
             }
           }
         }
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "summary": "Scenarios",
+        "operationId": "scenarios_api_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenariosResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/health": {
@@ -1583,6 +1649,17 @@
               }
             ],
             "title": "Crossover Km"
+          },
+          "crossover_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crossover Reason"
           },
           "assumptions_version": {
             "type": "string",
@@ -3873,6 +3950,122 @@
         ],
         "title": "RouteResult"
       },
+      "ScenarioOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "route_request": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Request"
+          },
+          "optimize_request": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimize Request"
+          },
+          "station_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Id"
+          },
+          "station_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Name"
+          },
+          "van_vehicle_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Van Vehicle Id"
+          },
+          "vehicle_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "ScenarioOut"
+      },
+      "ScenariosResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ScenariosResponse"
+      },
       "StationListOut": {
         "properties": {
           "items": {
@@ -5420,6 +5613,77 @@
               }
             ],
             "title": "Relative Wear Score"
+          },
+          "energy_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kwh"
+          },
+          "energy_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Inr"
+          },
+          "wear_cost_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wear Cost Inr"
+          },
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Minutes"
+          },
+          "arrival_soc_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Soc Percent"
+          },
+          "co2_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2 G"
+          },
+          "needs_energy_stop": {
+            "type": "boolean",
+            "title": "Needs Energy Stop",
+            "default": false
           }
         },
         "type": "object",
@@ -5434,6 +5698,279 @@
           "relative_wear_score"
         ],
         "title": "VehicleRanking"
+      },
+      "WhatIfAddDelivery": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_delivery",
+            "title": "Type"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/LatLngInput"
+          },
+          "payload_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Payload Kg"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "high",
+              "urgent"
+            ],
+            "title": "Priority",
+            "default": "normal"
+          },
+          "deadline_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "destination",
+          "payload_kg"
+        ],
+        "title": "WhatIfAddDelivery"
+      },
+      "WhatIfDiff": {
+        "properties": {
+          "changed_vehicle_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Changed Vehicle Ids"
+          },
+          "delta_total_inr": {
+            "type": "number",
+            "title": "Delta Total Inr"
+          },
+          "delta_minutes": {
+            "type": "number",
+            "title": "Delta Minutes"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changed_vehicle_ids",
+          "delta_total_inr",
+          "delta_minutes",
+          "notes"
+        ],
+        "title": "WhatIfDiff"
+      },
+      "WhatIfRequest": {
+        "properties": {
+          "base_optimization_id": {
+            "type": "integer",
+            "title": "Base Optimization Id"
+          },
+          "mutations": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/WhatIfSetVehicle"
+                },
+                {
+                  "$ref": "#/components/schemas/WhatIfStationUnavailable"
+                },
+                {
+                  "$ref": "#/components/schemas/WhatIfAddDelivery"
+                },
+                {
+                  "$ref": "#/components/schemas/WhatIfScalePayload"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Mutations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_optimization_id",
+          "mutations"
+        ],
+        "title": "WhatIfRequest"
+      },
+      "WhatIfResponse": {
+        "properties": {
+          "optimization_id": {
+            "type": "integer",
+            "title": "Optimization Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "partial",
+              "infeasible"
+            ],
+            "title": "Status"
+          },
+          "data_source": {
+            "type": "string",
+            "enum": [
+              "live",
+              "cached",
+              "demo"
+            ],
+            "title": "Data Source"
+          },
+          "matrix_source": {
+            "type": "string",
+            "enum": [
+              "osrm",
+              "cache",
+              "haversine"
+            ],
+            "title": "Matrix Source"
+          },
+          "results": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FleetResult"
+            },
+            "type": "object",
+            "title": "Results"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptimizeComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "diff": {
+            "$ref": "#/components/schemas/WhatIfDiff"
+          }
+        },
+        "type": "object",
+        "required": [
+          "optimization_id",
+          "status",
+          "data_source",
+          "matrix_source",
+          "results",
+          "comparison",
+          "warnings",
+          "diff"
+        ],
+        "title": "WhatIfResponse"
+      },
+      "WhatIfScalePayload": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "scale_payload",
+            "title": "Type"
+          },
+          "factor": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Factor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "factor"
+        ],
+        "title": "WhatIfScalePayload"
+      },
+      "WhatIfSetVehicle": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_vehicle",
+            "title": "Type"
+          },
+          "vehicle_id": {
+            "type": "integer",
+            "title": "Vehicle Id"
+          },
+          "current_soc_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Soc Percent"
+          },
+          "soh_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soh Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "vehicle_id"
+        ],
+        "title": "WhatIfSetVehicle"
+      },
+      "WhatIfStationUnavailable": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "station_unavailable",
+            "title": "Type"
+          },
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "station_id"
+        ],
+        "title": "WhatIfStationUnavailable"
       }
     },
     "securitySchemes": {

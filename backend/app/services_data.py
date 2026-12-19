@@ -30,6 +30,8 @@ GEOCODE_SEED = [
     {"label": "Napier Town", "latitude": 23.1667, "longitude": 79.9333},
     {"label": "Vijay Nagar", "latitude": 23.2048, "longitude": 79.9700},
     {"label": "Karmeta", "latitude": 23.1993, "longitude": 79.9436},
+    {"label": "Bahoriband, Madhya Pradesh", "latitude": 23.66, "longitude": 80.06462},
+    {"label": "Bahoriband", "latitude": 23.66, "longitude": 80.06462},
 ]
 
 
@@ -243,3 +245,4 @@ def geocode_search(db: Session, query: str) -> list[dict]:
     db.merge(GeocodeCache(query=key, results=stored, source=source, updated_at=datetime.now(timezone.utc)))
     db.commit()
     return [{**item, "source": source} for item in stored]
+

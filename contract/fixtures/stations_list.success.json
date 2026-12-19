@@ -29,8 +29,8 @@
     {
       "id": "seed-002",
       "name": "Demo Charger 2",
-      "latitude": 23.1915,
-      "longitude": 79.9914,
+      "latitude": 23.36,
+      "longitude": 80.005,
       "type": "charger",
       "operator": "Demo Charge",
       "connector_types": [
@@ -48,7 +48,7 @@
       ],
       "data_confidence": "medium",
       "last_verified_at": "2026-12-19T00:00:00Z",
-      "attribution": "Demo seed data",
+      "attribution": "Demo seed data; availability unverified.",
       "city": "Jabalpur",
       "state": "Madhya Pradesh"
     },
@@ -133,8 +133,8 @@
     {
       "id": "seed-006",
       "name": "Demo Swap 6",
-      "latitude": 23.1855,
-      "longitude": 79.9834,
+      "latitude": 23.3,
+      "longitude": 79.995,
       "type": "swap",
       "operator": "Demo Network",
       "connector_types": [],
@@ -144,7 +144,7 @@
       "swap_networks": [
         "Demo Network"
       ],
-      "availability": "available",
+      "availability": "unknown",
       "availability_as_of": "2026-12-19T00:00:00Z",
       "source": "seed",
       "sources": [
@@ -152,15 +152,15 @@
       ],
       "data_confidence": "low",
       "last_verified_at": "2026-12-19T00:00:00Z",
-      "attribution": "Prototype scenario assumption; not live availability.",
+      "attribution": "Demo seed data; availability unverified.",
       "city": "Jabalpur",
       "state": "Madhya Pradesh"
     },
     {
       "id": "seed-007",
       "name": "Demo Charger 7",
-      "latitude": 23.1955,
-      "longitude": 79.9884,
+      "latitude": 23.48,
+      "longitude": 80.035,
       "type": "charger",
       "operator": "Demo Charge",
       "connector_types": [
@@ -170,15 +170,15 @@
       "tariff_inr_per_kwh": 9.0,
       "swap_price_inr_per_kwh": null,
       "swap_networks": [],
-      "availability": "unknown",
-      "availability_as_of": null,
+      "availability": "available",
+      "availability_as_of": "2026-12-19T00:00:00Z",
       "source": "seed",
       "sources": [
         "seed"
       ],
       "data_confidence": "high",
       "last_verified_at": "2026-12-19T00:00:00Z",
-      "attribution": "Demo seed data",
+      "attribution": "Demo seed planning assumption: availability marked available for route demonstration.",
       "city": "Jabalpur",
       "state": "Madhya Pradesh"
     },
@@ -263,8 +263,8 @@
     {
       "id": "seed-011",
       "name": "Demo Swap 11",
-      "latitude": 23.1895,
-      "longitude": 79.9804,
+      "latitude": 23.42,
+      "longitude": 80.025,
       "type": "swap",
       "operator": "Demo Network",
       "connector_types": [],
@@ -274,7 +274,7 @@
       "swap_networks": [
         "Demo Network"
       ],
-      "availability": "unknown",
+      "availability": "available",
       "availability_as_of": null,
       "source": "seed",
       "sources": [
@@ -282,7 +282,7 @@
       ],
       "data_confidence": "medium",
       "last_verified_at": "2026-12-19T00:00:00Z",
-      "attribution": "Demo seed data",
+      "attribution": "Demo seed planning assumption: availability marked available for route demonstration.",
       "city": "Jabalpur",
       "state": "Madhya Pradesh"
     },
@@ -393,8 +393,8 @@
     {
       "id": "seed-016",
       "name": "Demo Swap 16",
-      "latitude": 23.1935,
-      "longitude": 79.9774,
+      "latitude": 23.54,
+      "longitude": 80.045,
       "type": "swap",
       "operator": "Demo Network",
       "connector_types": [],
@@ -412,7 +412,7 @@
       ],
       "data_confidence": "high",
       "last_verified_at": "2026-12-19T00:00:00Z",
-      "attribution": "Demo seed data",
+      "attribution": "Demo seed data; availability unverified.",
       "city": "Jabalpur",
       "state": "Madhya Pradesh"
     },

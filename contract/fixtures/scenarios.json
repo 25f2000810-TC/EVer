@@ -1,0 +1,108 @@
+{
+  "items": [
+    {
+      "id": "A",
+      "name": "Standard vs EVision fleet",
+      "description": "Compare assignments, route costs and battery wear across the seeded fleet.",
+      "route_request": null,
+      "optimize_request": {
+        "depot": {
+          "latitude": 23.1815,
+          "longitude": 79.9864,
+          "label": "Demo Depot, Jabalpur"
+        },
+        "delivery_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "mode": "compare",
+        "objective": "balanced",
+        "allow_charging_stops": true
+      },
+      "station_id": null,
+      "station_name": null,
+      "van_vehicle_id": null,
+      "vehicle_ids": null
+    },
+    {
+      "id": "B",
+      "name": "Station outage",
+      "description": "PATCH station seed-006 (Demo Swap 6) unavailable, then re-run fleet optimization.",
+      "route_request": null,
+      "optimize_request": {
+        "depot": {
+          "latitude": 23.1815,
+          "longitude": 79.9864,
+          "label": "Demo Depot, Jabalpur"
+        },
+        "delivery_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "mode": "compare",
+        "objective": "balanced",
+        "allow_charging_stops": true
+      },
+      "station_id": "seed-006",
+      "station_name": "Demo Swap 6",
+      "van_vehicle_id": null,
+      "vehicle_ids": null
+    },
+    {
+      "id": "C",
+      "name": "Bahoriband long-haul",
+      "description": "150 kg one-way scooter route from the depot to Bahoriband; EV-02 should require an energy stop while a charged van can complete directly.",
+      "route_request": {
+        "origin": {
+          "latitude": 23.1815,
+          "longitude": 79.9864,
+          "label": "Demo Depot, Jabalpur"
+        },
+        "destination": {
+          "latitude": 23.66,
+          "longitude": 80.06462,
+          "label": "Bahoriband, Madhya Pradesh"
+        },
+        "payload_kg": 150,
+        "vehicle_ids": [
+          2
+        ],
+        "allow_charging_stops": true,
+        "mode": "evision"
+      },
+      "optimize_request": null,
+      "station_id": null,
+      "station_name": null,
+      "van_vehicle_id": 5,
+      "vehicle_ids": null
+    },
+    {
+      "id": "D",
+      "name": "Swap versus charge break-even",
+      "description": "Compare daily per-kilometer charging and swapping costs with shift slack.",
+      "route_request": null,
+      "optimize_request": null,
+      "station_id": null,
+      "station_name": null,
+      "van_vehicle_id": null,
+      "vehicle_ids": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ]
+}

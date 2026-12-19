@@ -384,6 +384,13 @@ class VehicleRanking(BaseModel):
     reasons: list[str]
     total_inr: float | None
     relative_wear_score: float | None
+    energy_kwh: float | None = None
+    energy_inr: float | None = None
+    wear_cost_inr: float | None = None
+    duration_minutes: float | None = None
+    arrival_soc_percent: float | None = None
+    co2_g: float | None = None
+    needs_energy_stop: bool = False
 
 
 class RecommendComparison(BaseModel):
@@ -512,7 +519,24 @@ class BreakevenResponse(BaseModel):
     charge_inr_per_km: list[float]
     swap_inr_per_km: list[float]
     crossover_km: float | None
+    crossover_reason: str | None = None
     assumptions_version: str
+
+
+class ScenarioOut(BaseModel):
+    id: Literal["A", "B", "C", "D"]
+    name: str
+    description: str
+    route_request: dict[str, Any] | None = None
+    optimize_request: dict[str, Any] | None = None
+    station_id: str | None = None
+    station_name: str | None = None
+    van_vehicle_id: int | None = None
+    vehicle_ids: list[int] | None = None
+
+
+class ScenariosResponse(BaseModel):
+    items: list[ScenarioOut]
 
 
 class WhatIfSetVehicle(BaseModel):

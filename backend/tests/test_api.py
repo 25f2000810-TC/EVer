@@ -78,7 +78,8 @@ def test_geocode_offline_returns_empty(monkeypatch):
 def test_compare_optimizer_changes_seeded_assignments():
     with TestClient(app) as c:
         headers={"Authorization":"Bearer "+c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()["access_token"]}
-        delivery_ids=[d["id"] for d in c.get("/api/deliveries",headers=headers).json()["items"][:3]]
+        c.post("/api/admin/reset",headers=headers)
+        delivery_ids=[d["id"] for d in c.get("/api/deliveries",headers=headers).json()["items"]]
         result=c.post("/api/optimize", headers=headers, json={
             "depot":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
             "delivery_ids":delivery_ids,
@@ -107,15 +108,110 @@ def test_route_recommend_returns_advisor_for_energy_stop():
         headers={"Authorization":"Bearer "+login["access_token"]}
         vehicles=c.get("/api/vehicles",headers=headers).json()["items"]
         vehicle=vehicles[1]
-        c.patch(f"/api/vehicles/{vehicle['id']}",headers=headers,json={"current_soc_percent":40})
-        c.patch("/api/stations/seed-006",headers=headers,json={"availability":"available"})
         result=c.post("/api/route/recommend",headers=headers,json={
             "origin":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
-            "destination":{"latitude":23.30,"longitude":79.90,"label":"Long Demo Route"},
-            "payload_kg":25,"priority":"normal","vehicle_ids":[vehicle["id"]],"mode":"evision","allow_charging_stops":True,
+            "destination":{"latitude":23.66762,"longitude":80.06462,"label":"Bahoriband"},
+            "payload_kg":150,"priority":"normal","vehicle_ids":[vehicle["id"]],"mode":"evision","allow_charging_stops":True,
         })
         assert result.status_code==200,result.text
         assert result.json()["energy_advisor"] is not None
         assert result.json()["energy_advisor"]["chosen"] in ("charge","swap")
         assert len(result.json()["charging_stops"])==1
+        c.post("/api/admin/reset",headers=headers)
+
+def test_seeded_compare_inserts_energy_stop_and_advisor_options():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+        deliveries=c.get("/api/deliveries",headers=headers).json()["items"]
+        response=c.post("/api/optimize",headers=headers,json={
+            "depot":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
+            "delivery_ids":[d["id"] for d in deliveries],"mode":"compare","objective":"balanced",
+            "allow_charging_stops":True,"max_solve_seconds":4,
+        })
+        assert response.status_code==200,response.text
+        body=response.json(); standard=body["results"]["standard"]; evision=body["results"]["evision"]
+        assert {r["vehicle_id"]:r["delivery_ids"] for r in standard["routes"]} != {r["vehicle_id"]:r["delivery_ids"] for r in evision["routes"]}
+        assert any(r["charging_stops"] and r["energy_advisor"] for r in evision["routes"])
+        assert any("PAYLOAD_TOO_HEAVY" in x["reason_codes"] for x in evision["unassigned"])
+        c.post("/api/admin/reset",headers=headers)
+
+def test_scenario_c_recommend_requires_energy_stop():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+
+def test_break_even_curves_are_contiguous_and_flip_for_scooters():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+        vehicles=c.get("/api/vehicles",headers=headers).json()["items"]
+        for vehicle in vehicles[:3]:
+            response=c.get("/api/advisor/breakeven",headers=headers,params={"vehicle_id":vehicle["id"],"km_min":40,"km_max":200})
+            assert response.status_code==200
+            body=response.json()
+            assert len(body["km"])==len(body["charge_inr_per_km"])==len(body["swap_inr_per_km"])==21
+            assert body["crossover_km"] is not None and 40<body["crossover_km"]<200
+            assert body["charge_inr_per_km"][0]<body["swap_inr_per_km"][0]
+            assert body["charge_inr_per_km"][-1]>body["swap_inr_per_km"][-1]
+        c.post("/api/admin/reset",headers=headers)
+        scenarios=c.get("/api/scenarios",headers=headers).json()["items"]
+        scenario=next(x for x in scenarios if x["id"]=="C")
+        result=c.post("/api/route/recommend",headers=headers,json=scenario["route_request"])
+        assert result.status_code==200,result.text
+        assert result.json()["energy_advisor"]["required"] is True
+        assert {x["type"] for x in result.json()["energy_advisor"]["options"]}>={"continue","charge","swap"}
+        assert result.json()["charging_stops"]
+        c.post("/api/admin/reset",headers=headers)
+
+def test_whatif_mutates_snapshot_only_and_returns_diff():
+    from app.db import SessionLocal
+    from app.models import Delivery, Station, Vehicle
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+        vehicle=c.get("/api/vehicles",headers=headers).json()["items"][0]
+        deliveries=c.get("/api/deliveries",headers=headers).json()["items"][:2]
+        base=c.post("/api/optimize",headers=headers,json={
+            "depot":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
+            "delivery_ids":[d["id"] for d in deliveries],"mode":"evision","objective":"balanced","max_solve_seconds":2,
+        })
+        assert base.status_code==200,base.text
+        with SessionLocal() as db:
+            original_vehicle=db.get(Vehicle,vehicle["id"]).soc
+            original_delivery=db.get(Delivery,deliveries[0]["id"]).payload_kg
+            original_station=db.get(Station,"seed-006").availability
+        response=c.post("/api/whatif",headers=headers,json={
+            "base_optimization_id":base.json()["optimization_id"],
+            "mutations":[
+                {"type":"set_vehicle","vehicle_id":vehicle["id"],"current_soc_percent":99},
+                {"type":"station_unavailable","station_id":"seed-006"},
+                {"type":"add_delivery","destination":{"latitude":23.2,"longitude":79.9,"label":"Scenario"},"payload_kg":12,"priority":"normal","deadline_at":None},
+                {"type":"scale_payload","factor":1.1},
+            ],
+        })
+        assert response.status_code==200,response.text
+        assert response.json()["optimization_id"]==base.json()["optimization_id"]
+        assert set(response.json()["diff"])=={"changed_vehicle_ids","delta_total_inr","delta_minutes","notes"}
+        assert len(response.json()["diff"]["notes"])>=5
+        with SessionLocal() as db:
+            assert db.get(Vehicle,vehicle["id"]).soc==original_vehicle
+            assert db.get(Delivery,deliveries[0]["id"]).payload_kg==original_delivery
+            assert db.get(Station,"seed-006").availability==original_station
+        c.post("/api/admin/reset",headers=headers)
+        ids=[d["id"] for d in c.get("/api/deliveries",headers=headers).json()["items"]]
+        result=c.post("/api/optimize",headers=headers,json={
+            "depot":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
+            "delivery_ids":ids,"mode":"compare","objective":"balanced","allow_charging_stops":True,
+            "max_solve_seconds":4,
+        })
+        assert result.status_code==200,result.text
+        evision=result.json()["results"]["evision"]
+        assert any(r["charging_stops"] and any(s["type"] in ("charge","swap") for s in r["stops"])
+                   and r["energy_advisor"] and {o["type"] for o in r["energy_advisor"]["options"]}>={"continue","charge","swap"}
+                   for r in evision["routes"])
         c.post("/api/admin/reset",headers=headers)
