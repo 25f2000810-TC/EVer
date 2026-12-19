@@ -13,6 +13,7 @@ from ..core.advisor import advise
 from ..db import get_db
 from ..models import Delivery, OptimizationRun, Station, User, Vehicle
 from ..optimizer.solver import solve as solve_routes
+from ..optimizer.compare import compare_fleets
 from ..optimizer.postprocess import postprocess_route
 from ..schemas import (OptimizeRequest, OptimizeResponse, RouteRecommendRequest,
                        RouteRecommendResponse, BreakevenResponse, WhatIfRequest,
@@ -604,9 +605,10 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
         amap={r["vehicle_id"]:r["delivery_ids"] for r in a["routes"]}; bmap={r["vehicle_id"]:r["delivery_ids"] for r in b["routes"]}
         changed=sorted(k for k in set(amap)|set(bmap) if amap.get(k)!=bmap.get(k))
         vehicle_by_id={v.id:v for v in vehicles}
-        delta_total=round(b["summary"]["total_inr"]-a["summary"]["total_inr"],2)
-        delta_wear=round(b["summary"]["relative_wear_score"]-a["summary"]["relative_wear_score"],2)
-        delta_minutes=round(b["summary"]["duration_minutes"]-a["summary"]["duration_minutes"],2)
+        shared_comparison=compare_fleets(a,b)
+        delta_total=shared_comparison["delta_total_inr"]
+        delta_wear=shared_comparison["delta_relative_wear"]
+        delta_minutes=shared_comparison["delta_minutes"]
         explanations=["Each mode reports the same energy, wear, time, and late-penalty ledger components; EVer weights battery wear more heavily during assignment."]
         if delta_total < 0:
             explanations.append(f"EVer saves ₹{abs(delta_total):.2f} in total route cost.")
@@ -636,7 +638,7 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
                 best_rate=min((relative_wear_score(1,_vehicle_dict(other),cfg) for other in vehicles),default=current_rate)
                 increase=round((current_rate/max(best_rate,.001)-1)*100)
                 explanations.append(f"{vehicle.display_name} (SoH {vehicle.soh*100:.0f}%) received less load under EVer ({new_load:g} kg vs {old_load:g} kg); its wear cost/kWh is {increase}% higher than the lowest-wear vehicle.")
-        comparison={"delta_total_inr":delta_total,"delta_relative_wear":delta_wear,"delta_minutes":delta_minutes,"changed_vehicle_ids":changed,"explanations":explanations}
+        comparison={**shared_comparison,"explanations":explanations}
     status="success" if all(not r["unassigned"] for r in results.values()) else "partial"
     warnings=[]
     if matrix_source=="haversine":
