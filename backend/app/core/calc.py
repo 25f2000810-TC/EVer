@@ -120,6 +120,11 @@ def ledger_values(energy: float, wear_score: float, duration_min: float, late_mi
     wear_inr = wear_cost_inr(wear_score, cfg)
     time_inr = duration_min * float(cfg.get("c_time_inr_per_min", 2.0))
     late_penalty_inr = max(0.0, late_min) * float(cfg.get("late_penalty_inr_per_min", 10.0))
+    # Ledger totals must reconcile exactly to the paise-rounded components users see.
+    energy_inr = round(energy_inr, 2)
+    wear_inr = round(wear_inr, 2)
+    time_inr = round(time_inr, 2)
+    late_penalty_inr = round(late_penalty_inr, 2)
     total = energy_inr + wear_inr + time_inr + late_penalty_inr
     return {
         "energy_inr": round(energy_inr, 2),
