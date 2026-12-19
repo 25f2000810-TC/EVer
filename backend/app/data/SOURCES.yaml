@@ -1,0 +1,19 @@
+# Provisional records only. Human review must fill terms_url and robots_checked_on
+# before setting REGIONAL_TERMS_REVIEWED=1 in a fetch environment.
+sources:
+  - name: Open Charge Map
+    url: https://api.openchargemap.io/v3/poi/
+    access_method: public API with X-API-Key
+    licence: provider licence; confirm record-level terms before use
+    terms_url: null
+    robots_checked_on: null
+    rate_limit: one request per second minimum; one city query per configured bbox
+    attribution_text: Open Charge Map data provider
+  - name: OpenStreetMap
+    url: https://overpass-api.de/api/interpreter
+    access_method: Overpass API, one city bounding box per query
+    licence: ODbL-1.0
+    terms_url: null
+    robots_checked_on: not_applicable_API
+    rate_limit: one request per second minimum; timeout 60 seconds
+    attribution_text: © OpenStreetMap contributors

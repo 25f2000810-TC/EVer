@@ -1,0 +1,2 @@
+id,state,topic,title,publisher,url,published_on,policy_status,summary_note,source_url,source_name,retrieved_on,verified_by,verified_on
+# stable id,state,topic,title,publisher,official URL,publication date,as_of_publication_date unless source says otherwise,paraphrase <=300 chars,source URL,source name,ISO timestamp,person verifying,ISO date

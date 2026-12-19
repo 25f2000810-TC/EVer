@@ -2,7 +2,7 @@
   "items": [
     {
       "id": "A",
-      "name": "Standard vs EVision fleet",
+      "name": "Standard vs EVer fleet",
       "description": "Compare assignments, route costs and battery wear across the seeded fleet.",
       "route_request": null,
       "optimize_request": {
@@ -82,7 +82,7 @@
           2
         ],
         "allow_charging_stops": true,
-        "mode": "evision"
+        "mode": "ever"
       },
       "optimize_request": null,
       "station_id": null,

@@ -1,0 +1,16 @@
+{
+  "id": "fixture-only-station",
+  "source_name": "test_fixture",
+  "source_url": "https://example.invalid/test-fixture",
+  "state": "Madhya Pradesh",
+  "city": "Test City",
+  "latitude": 0.0,
+  "longitude": 0.0,
+  "verification_status": "unverified",
+  "last_updated": "2026-01-01T00:00:00+00:00",
+  "retrieved_at": "2026-01-01T00:00:00+00:00",
+  "charging_type": null,
+  "connector_types": [],
+  "power_kw": null,
+  "availability": "unknown"
+}

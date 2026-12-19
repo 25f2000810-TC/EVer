@@ -1,0 +1,2 @@
+id,manufacturer,model,variant,category,subtype,battery_capacity_kwh,certified_range_km,consumption_kwh_per_km,consumption_basis,charging_method,connector_type,charging_power_kw,payload_capacity_kg,state,city,state_available,city_available,source_url,source_name,retrieved_on,verified_by,verified_on
+# stable id,manufacturer,model,variant,category,subtype,kWh,certified km,kWh/km,consumption basis,method,connector,kW,kg,state,city,states,cities,official source URL,source name,ISO timestamp,person verifying,ISO date

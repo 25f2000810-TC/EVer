@@ -74,6 +74,7 @@ def to_vehicle(v) -> dict:
         "data_quality": v.data_quality,
         "catalog_id": v.catalog_id,
         "source_url": v.source_url,
+        "segment": getattr(v, "segment", None),
     }
 
 
@@ -115,6 +116,16 @@ def to_station(s) -> dict:
         "attribution": s.attribution,
         "city": s.city,
         "state": s.state,
+        "address": getattr(s, "address", None),
+        "charging_type": getattr(s, "charging_type", None),
+        "connector_count": getattr(s, "connector_count", None),
+        "operating_hours": getattr(s, "operating_hours", None),
+        "access": getattr(s, "access", None),
+        "source_url": getattr(s, "source_url", None),
+        "connector_compatible": None,
+        "verification_status": getattr(s, "verification_status", None),
+        "source_name": getattr(s, "source_name", None),
+        "retrieved_at": dt(getattr(s, "retrieved_at", None)),
     }
 
 
@@ -138,4 +149,10 @@ def to_catalog(c) -> dict:
         "source_url": c.source_url,
         "retrieved_at": dt(c.retrieved_at),
         "conflicts": list(c.conflicts or []),
+        "segment": getattr(c, "segment", None),
+        "state_available": getattr(c, "state_available", None) or [],
+        "city_available": getattr(c, "city_available", None) or [],
+        "source_name": getattr(c, "source_name", None),
+        "verification_status": getattr(c, "verification_status", None),
+        "attribution": getattr(c, "attribution", None),
     }

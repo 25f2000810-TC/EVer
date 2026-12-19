@@ -49,6 +49,17 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
       "late_penalty_inr":round(cont_late*float(cfg.get("late_penalty_inr_per_min",10)),2),
       "total_inr":round(cont_ledger_energy+wear_cost_inr(cont_wear_score,cfg)+cont_minutes*cost_time+cont_late*float(cfg.get("late_penalty_inr_per_min",10)),2),
       "co2_g":round(energy*carbon_g_per_kwh(cfg,leg_ctx.get("hour")),2),"stranding_risk":round(continue_risk,4)}]
+    known_compatible_reachable = False
+    if vehicle.get("connector_type"):
+        for candidate in stations:
+            connectors = [c for c in (candidate.get("connector_types") or []) if c not in ("unknown", "other")]
+            if candidate.get("type") == "swap" or candidate.get("availability", "unknown") != "available" or not connectors or vehicle["connector_type"] not in connectors:
+                continue
+            dist = _distance(origin, (float(candidate["latitude"]), float(candidate["longitude"])), factor)
+            arrival = soc - 100 * (energy * dist / max(direct_km, .001)) / max(usable, .001)
+            if arrival >= floor * 100:
+                known_compatible_reachable = True
+                break
     candidate_count = 0
     for station in stations:
         kind = "swap" if station.get("type")=="swap" else "charge"
@@ -56,15 +67,22 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
         location=(float(station["latitude"]),float(station["longitude"]))
         into=_distance(origin,location,factor); out=_distance(location,destination,factor)
         detour=max(0.0,into+out-direct_km)
-        to_station_energy=energy*into/max(direct_km,0.001)
+        ref_dist = float(leg_ctx.get("route_distance_km") or direct_km)
+        to_station_energy=energy*into/max(ref_dist,0.001)
         arrival_soc=soc-100*to_station_energy/max(usable,.001)
-        connector_ok=(kind=="swap" or not vehicle.get("connector_type") or vehicle["connector_type"] in (station.get("connector_types") or []))
+        connectors=[c for c in (station.get("connector_types") or []) if c not in ("unknown", "other")]
+        connector_known=bool(vehicle.get("connector_type") and connectors)
+        connector_ok=(None if kind=="swap" or not connector_known else vehicle["connector_type"] in connectors)
         reachable=arrival_soc >= floor*100
         reject_code=None; reject_reason=None
-        if kind=="swap" and not vehicle.get("swap_compatible"):
-            reject_code="NO_COMPATIBLE_STATION"; reject_reason="Vehicle is not compatible with battery swap stations."
-        elif kind=="charge" and not connector_ok:
+        network=vehicle.get("swap_network")
+        station_networks=station.get("swap_networks") or []
+        if kind=="swap" and (not vehicle.get("swap_compatible") or not network or network.casefold() not in {str(n).casefold() for n in station_networks}):
+            reject_code="NO_COMPATIBLE_STATION"; reject_reason="Vehicle and station do not have a known matching swap network."
+        elif kind=="charge" and connector_ok is False:
             reject_code="CONNECTOR_INCOMPATIBLE"; reject_reason="Station connector is incompatible with this vehicle."
+        elif kind=="charge" and connector_ok is None and known_compatible_reachable:
+            reject_code="CONNECTOR_INCOMPATIBLE"; reject_reason="connector data unknown"
         elif station.get("availability","unknown") != "available":
             reject_code="NO_COMPATIBLE_STATION"; reject_reason="Station availability is unknown or unavailable; planning requires confirmed availability."
         elif not reachable:
@@ -88,14 +106,15 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
             reject_code="DEADLINE_MISSED"; reject_reason="Detour and stop time exceed deadline slack."
         wear=wear_cost_inr(relative_wear_score(energy_added,vehicle,cfg),cfg)
         energy_cost=energy_added*tariff
-        time_cost=minutes*(float(cfg.get("swap_time_min",3))*cost_time/3 if kind=="swap" else idle_rate)
+        time_cost=minutes*(cost_time if kind=="swap" else idle_rate)
         late_cost=late*float(cfg.get("late_penalty_inr_per_min",10))
         options.append({"type":kind,"station_id":str(station["id"]),"feasible":reject_code is None,
           "reject_reason_code":reject_code,"reject_reason":reject_reason,"detour_km":round(detour,3),
           "added_time_minutes":round(into/speed*60+minutes+out/speed*60-direct_km/speed*60,2),"energy_kwh":round(energy_added,3),
           "energy_inr":round(energy_cost,2),"wear_inr":round(wear,2),"time_inr":round(time_cost,2),"late_penalty_inr":round(late_cost,2),
           "total_inr":round(energy_cost+wear+time_cost+late_cost,2),"co2_g":round(energy_added*carbon_g_per_kwh(cfg,leg_ctx.get("hour")),2),
-          "stranding_risk":round(option_risk,4)})
+          "stranding_risk":round(option_risk,4),
+          "warning":"Connector data unknown; confirm compatibility before travel." if kind=="charge" and connector_ok is None and not known_compatible_reachable and reject_code is None else None})
     if candidate_count==0 and not continue_ok:
         options.append({"type":"charge","station_id":None,"feasible":False,"reject_reason_code":"NO_COMPATIBLE_STATION","reject_reason":"No compatible charging or swap station is available.","detour_km":0.0,"added_time_minutes":0.0,"energy_kwh":0.0,"energy_inr":0.0,"wear_inr":0.0,"time_inr":0.0,"late_penalty_inr":0.0,"total_inr":0.0,"co2_g":0.0,"stranding_risk":None})
     confidence={"high":0,"medium":1,"low":2}

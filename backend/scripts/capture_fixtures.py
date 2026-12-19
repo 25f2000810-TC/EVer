@@ -8,10 +8,10 @@ BACKEND = Path(__file__).resolve().parents[1]
 ROOT = BACKEND.parent
 sys.path.insert(0, str(BACKEND))
 
-TMP_DB = Path(tempfile.gettempdir()) / f"evision_fixture_capture_{os.getpid()}.db"
+TMP_DB = Path(tempfile.gettempdir()) / f"ever_fixture_capture_{os.getpid()}.db"
 if TMP_DB.exists():
     TMP_DB.unlink()
-os.environ["EVISION_DATABASE_URL"] = f"sqlite:///{TMP_DB.as_posix()}"
+os.environ["EVER_DATABASE_URL"] = f"sqlite:///{TMP_DB.as_posix()}"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -51,7 +51,7 @@ def main():
             save_fixture("auth_me.success", client.get("/api/auth/me", headers=fixture_headers), 200)
             save_fixture("auth_logout.success", client.post("/api/auth/logout", headers=fixture_headers), 204)
 
-            demo_login = client.post("/api/auth/login", json={"email": "demo@evision.app", "password": "demo1234"})
+            demo_login = client.post("/api/auth/login", json={"email": "demo@ever.app", "password": "demo1234"})
             headers = {"Authorization": f"Bearer {demo_login.json()['access_token']}"}
             save_fixture("admin_reset.success", client.post("/api/admin/reset", headers=headers), 200)
             save_fixture("scenarios", client.get("/api/scenarios", headers=headers), 200)

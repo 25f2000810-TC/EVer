@@ -49,6 +49,10 @@ FIXTURE_ENDPOINTS = {
     "breakeven": ("get", "/api/advisor/breakeven", 200),
     "whatif": ("post", "/api/whatif", 200),
     "scenarios": ("get", "/api/scenarios", 200),
+    "manufacturers": ("get", "/api/manufacturers", 200),
+    "dealers_list": ("get", "/api/dealers", 200),
+    "gov_sources": ("get", "/api/gov-sources", 200),
+    "regional_coverage": ("get", "/api/regional/coverage", 200),
 }
 
 def _deref(node):
@@ -69,7 +73,7 @@ def client():
         yield test_client
 
 
-def login_headers(client, email="demo@evision.app", password="demo1234"):
+def login_headers(client, email="demo@ever.app", password="demo1234"):
     response = client.post("/api/auth/login", json={"email": email, "password": password})
     assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
@@ -147,7 +151,7 @@ def test_error_envelope_on_not_found_and_conflict(client):
     missing = client.get("/api/vehicles/999999", headers=headers)
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "NOT_FOUND"
-    bad_login = client.post("/api/auth/login", json={"email": "demo@evision.example.com", "password": "wrongpass1"})
+    bad_login = client.post("/api/auth/login", json={"email": "demo@ever.example.com", "password": "wrongpass1"})
     assert bad_login.status_code == 401
     assert bad_login.json()["error"]["code"] == "UNAUTHENTICATED"
 

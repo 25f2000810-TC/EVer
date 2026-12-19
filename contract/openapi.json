@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "EVision API",
+    "title": "EVer API",
     "version": "1.0.0"
   },
   "paths": {
@@ -532,6 +532,105 @@
               ],
               "title": "Q"
             }
+          },
+          {
+            "name": "segment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment"
+            }
+          },
+          {
+            "name": "state_available",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State Available"
+            }
+          },
+          {
+            "name": "verified",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verified"
+            }
+          },
+          {
+            "name": "min_range_km",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Range Km"
+            }
+          },
+          {
+            "name": "min_battery_kwh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Battery Kwh"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(range|battery|manufacturer)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort"
+            }
           }
         ],
         "responses": {
@@ -670,6 +769,139 @@
               "minimum": 1,
               "default": 100,
               "title": "Limit"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "operator",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Operator"
+            }
+          },
+          {
+            "name": "charging_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(ac|dc|swap)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Charging Type"
+            }
+          },
+          {
+            "name": "min_power_kw",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Power Kw"
+            }
+          },
+          {
+            "name": "connectors_min",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Connectors Min"
+            }
+          },
+          {
+            "name": "access",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(public|restricted|unknown)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access"
+            }
+          },
+          {
+            "name": "compatible_with_vehicle_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Compatible With Vehicle Id"
             }
           }
         ],
@@ -1178,6 +1410,362 @@
         }
       }
     },
+    "/api/manufacturers": {
+      "get": {
+        "summary": "Manufacturers",
+        "operationId": "manufacturers_api_manufacturers_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ManufacturerOut"
+                  },
+                  "title": "Response Manufacturers Api Manufacturers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dealers": {
+      "get": {
+        "summary": "Dealers",
+        "operationId": "dealers_api_dealers_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "manufacturer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manufacturer"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(sales|service|both)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lon"
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Radius Km"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealerListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dealers/{dealer_id}": {
+      "get": {
+        "summary": "Dealer",
+        "operationId": "dealer_api_dealers__dealer_id__get",
+        "parameters": [
+          {
+            "name": "dealer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dealer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealerOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gov-sources": {
+      "get": {
+        "summary": "Government Sources",
+        "operationId": "government_sources_api_gov_sources_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GovernmentSourceOut"
+                  },
+                  "title": "Response Government Sources Api Gov Sources Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/regional/coverage": {
+      "get": {
+        "summary": "Regional Coverage",
+        "operationId": "regional_coverage_api_regional_coverage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionalCoverageOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "Health",
@@ -1525,6 +2113,17 @@
               }
             ],
             "title": "Stranding Risk"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning"
           }
         },
         "type": "object",
@@ -2067,6 +2666,11 @@
             "type": "boolean",
             "title": "Charging Schedule",
             "default": false
+          },
+          "regional_data": {
+            "type": "boolean",
+            "title": "Regional Data",
+            "default": false
           }
         },
         "type": "object",
@@ -2178,6 +2782,7 @@
             "type": "string",
             "enum": [
               "two_wheeler",
+              "three_wheeler",
               "four_wheeler"
             ],
             "title": "Category"
@@ -2323,6 +2928,72 @@
             },
             "type": "array",
             "title": "Conflicts"
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "two_wheeler",
+                  "three_wheeler",
+                  "four_wheeler",
+                  "commercial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
+          },
+          "state_available": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "State Available",
+            "default": []
+          },
+          "city_available": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "City Available",
+            "default": []
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
           }
         },
         "type": "object",
@@ -2869,6 +3540,28 @@
               }
             ],
             "title": "Soc Departure Percent"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning"
           }
         },
         "type": "object",
@@ -3001,6 +3694,315 @@
           "config_version"
         ],
         "title": "ConfigModel"
+      },
+      "CoverageCity": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "stations": {
+            "$ref": "#/components/schemas/CoverageCount"
+          },
+          "dealers": {
+            "$ref": "#/components/schemas/CoverageCount"
+          },
+          "models": {
+            "$ref": "#/components/schemas/CoverageCount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "stations",
+          "dealers",
+          "models"
+        ],
+        "title": "CoverageCity"
+      },
+      "CoverageCount": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "verified": {
+            "type": "integer",
+            "title": "Verified"
+          },
+          "unverified": {
+            "type": "integer",
+            "title": "Unverified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "verified",
+          "unverified"
+        ],
+        "title": "CoverageCount"
+      },
+      "CoverageState": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "stations": {
+            "$ref": "#/components/schemas/CoverageCount"
+          },
+          "dealers": {
+            "$ref": "#/components/schemas/CoverageCount"
+          },
+          "models": {
+            "$ref": "#/components/schemas/CoverageCount"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCity"
+            },
+            "type": "array",
+            "title": "Cities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "stations",
+          "dealers",
+          "models",
+          "cities"
+        ],
+        "title": "CoverageState"
+      },
+      "DealerListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DealerOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "data_as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data As Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "count",
+          "page",
+          "page_size",
+          "data_as_of"
+        ],
+        "title": "DealerListOut"
+      },
+      "DealerOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "pin_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Code"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "sales",
+              "service",
+              "both"
+            ],
+            "title": "Category"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "estimated",
+              "community_reported",
+              "unverified",
+              "unavailable"
+            ],
+            "title": "Verification Status"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "manufacturer",
+          "address",
+          "city",
+          "state",
+          "pin_code",
+          "latitude",
+          "longitude",
+          "phone",
+          "website_url",
+          "category",
+          "verification_status",
+          "source_url",
+          "source_name",
+          "last_updated"
+        ],
+        "title": "DealerOut"
       },
       "DeliveryCreate": {
         "properties": {
@@ -3712,6 +4714,143 @@
         ],
         "title": "GeocodeResponse"
       },
+      "GovernmentSourceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "policy",
+              "registration_stats",
+              "incentive",
+              "charging_programme",
+              "other"
+            ],
+            "title": "Topic"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "policy_status": {
+            "type": "string",
+            "title": "Policy Status"
+          },
+          "summary_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Note"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          },
+          "last_updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Updated"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "topic",
+          "title",
+          "publisher",
+          "url",
+          "published_on",
+          "policy_status",
+          "summary_note",
+          "retrieved_at"
+        ],
+        "title": "GovernmentSourceOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4031,6 +5170,103 @@
         ],
         "title": "LoginRequest"
       },
+      "ManufacturerOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "segments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "state_presence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "State Presence"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          },
+          "last_updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Updated"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "segments",
+          "website",
+          "source_url",
+          "state_presence"
+        ],
+        "title": "ManufacturerOut"
+      },
       "NearbyStation": {
         "properties": {
           "id": {
@@ -4221,6 +5457,82 @@
             ],
             "title": "State"
           },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "charging_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ac",
+                  "dc",
+                  "swap"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charging Type"
+          },
+          "connector_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector Count"
+          },
+          "operating_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operating Hours"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "restricted",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
           "connector_compatible": {
             "anyOf": [
               {
@@ -4231,6 +5543,40 @@
               }
             ],
             "title": "Connector Compatible"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
           }
         },
         "type": "object",
@@ -4315,7 +5661,7 @@
             "type": "string",
             "enum": [
               "standard",
-              "evision",
+              "ever",
               "compare"
             ],
             "title": "Mode",
@@ -4630,7 +5976,7 @@
             ],
             "title": "Standard Vehicle Id"
           },
-          "evision_vehicle_id": {
+          "ever_vehicle_id": {
             "anyOf": [
               {
                 "type": "integer"
@@ -4639,7 +5985,7 @@
                 "type": "null"
               }
             ],
-            "title": "Evision Vehicle Id"
+            "title": "Ever Vehicle Id"
           },
           "changed": {
             "type": "boolean",
@@ -4689,7 +6035,7 @@
         "type": "object",
         "required": [
           "standard_vehicle_id",
-          "evision_vehicle_id",
+          "ever_vehicle_id",
           "changed",
           "delta_total_inr",
           "delta_relative_wear",
@@ -4697,6 +6043,35 @@
           "explanations"
         ],
         "title": "RecommendComparison"
+      },
+      "RegionalCoverageOut": {
+        "properties": {
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageState"
+            },
+            "type": "array",
+            "title": "States"
+          },
+          "data_as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data As Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "states",
+          "data_as_of"
+        ],
+        "title": "RegionalCoverageOut"
       },
       "RegisterRequest": {
         "properties": {
@@ -4861,11 +6236,11 @@
           "mode": {
             "type": "string",
             "enum": [
-              "evision",
+              "ever",
               "compare"
             ],
             "title": "Mode",
-            "default": "evision"
+            "default": "ever"
           },
           "allow_charging_stops": {
             "type": "boolean",
@@ -5249,6 +6624,14 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "depot_presets": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Depot Presets"
           }
         },
         "type": "object",
@@ -5552,6 +6935,127 @@
               }
             ],
             "title": "State"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "charging_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ac",
+                  "dc",
+                  "swap"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charging Type"
+          },
+          "connector_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector Count"
+          },
+          "operating_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operating Hours"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "restricted",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "connector_compatible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector Compatible"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
           }
         },
         "type": "object",
@@ -5768,6 +7272,127 @@
               }
             ],
             "title": "State"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "charging_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ac",
+                  "dc",
+                  "swap"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charging Type"
+          },
+          "connector_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector Count"
+          },
+          "operating_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operating Hours"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "restricted",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "connector_compatible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector Compatible"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Status"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
           },
           "overridden": {
             "type": "boolean",
@@ -6057,6 +7682,7 @@
             "type": "string",
             "enum": [
               "two_wheeler",
+              "three_wheeler",
               "four_wheeler"
             ],
             "title": "Category"
@@ -6243,6 +7869,23 @@
               }
             ],
             "title": "Source Url"
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "two_wheeler",
+                  "three_wheeler",
+                  "four_wheeler",
+                  "commercial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
           }
         },
         "additionalProperties": false,
@@ -6324,6 +7967,7 @@
             "type": "string",
             "enum": [
               "two_wheeler",
+              "three_wheeler",
               "four_wheeler"
             ],
             "title": "Category"
@@ -6498,6 +8142,23 @@
               }
             ],
             "title": "Source Url"
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "two_wheeler",
+                  "three_wheeler",
+                  "four_wheeler",
+                  "commercial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
           }
         },
         "type": "object",
@@ -6581,6 +8242,7 @@
                 "type": "string",
                 "enum": [
                   "two_wheeler",
+                  "three_wheeler",
                   "four_wheeler"
                 ]
               },
@@ -6811,6 +8473,23 @@
               }
             ],
             "title": "Source Url"
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "two_wheeler",
+                  "three_wheeler",
+                  "four_wheeler",
+                  "commercial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
           }
         },
         "additionalProperties": false,
@@ -6965,6 +8644,130 @@
             "type": "boolean",
             "title": "Needs Energy Stop",
             "default": false
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "start_soc_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Soc Percent"
+          },
+          "reserve_soc_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve Soc Percent"
+          },
+          "reserve_satisfied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve Satisfied"
+          },
+          "time_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Inr"
+          },
+          "late_penalty_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Penalty Inr"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "geometry_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry Source"
+          },
+          "distance_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Source"
+          },
+          "charging_stops": {
+            "items": {
+              "$ref": "#/components/schemas/ChargingStop"
+            },
+            "type": "array",
+            "title": "Charging Stops"
+          },
+          "energy_advisor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyAdvisor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explanation": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Explanation"
           }
         },
         "type": "object",

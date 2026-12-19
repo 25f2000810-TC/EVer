@@ -48,7 +48,7 @@ def _base_url():
 
 
 def _headers():
-    return {"User-Agent": os.getenv("INGEST_USER_AGENT", "EVision-Hackathon/0.1 (contact: team@example.com)")}
+    return {"User-Agent": os.getenv("INGEST_USER_AGENT", "EVer-Hackathon/0.1 (contact: team@example.com)")}
 
 
 def cache_populated():

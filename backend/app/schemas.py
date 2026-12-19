@@ -1,12 +1,13 @@
 import json
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 ENUMS = json.loads((Path(__file__).resolve().parents[2] / "contract" / "enums.json").read_text(encoding="utf-8"))
 
-VehicleCategory = Literal["two_wheeler", "four_wheeler"]
+VehicleCategory = Literal["two_wheeler", "three_wheeler", "four_wheeler"]
+VehicleSegment = Literal["two_wheeler", "three_wheeler", "four_wheeler", "commercial"]
 VehicleSubtype = Literal["scooter", "motorcycle", "cargo_two_wheeler", "car", "van", "other"]
 VehicleAvailability = Literal["available", "in_use", "charging", "maintenance"]
 ChargingMethod = Literal["plug_in", "swap", "other"]
@@ -18,8 +19,8 @@ StationSource = Literal["ocm", "osm", "govt_dataset", "manual", "seed"]
 DataConfidence = Literal["high", "medium", "low"]
 Priority = Literal["normal", "high", "urgent"]
 Objective = Literal["balanced", "distance", "time", "energy", "battery_wear"]
-OptimizeMode = Literal["standard", "evision", "compare"]
-RecommendMode = Literal["evision", "compare"]
+OptimizeMode = Literal["standard", "ever", "compare"]
+RecommendMode = Literal["ever", "compare"]
 ResultStatus = Literal["success", "partial", "infeasible"]
 DataSource = Literal["live", "cached", "demo"]
 GeometrySource = Literal["osrm", "cache", "straight_line", "none"]
@@ -124,6 +125,7 @@ class VehicleCreate(BaseModel):
     data_quality: DataQuality = "user_provided"
     catalog_id: str | None = None
     source_url: str | None = None
+    segment: VehicleSegment | None = None
 
 
 class VehiclePatch(BaseModel):
@@ -149,6 +151,7 @@ class VehiclePatch(BaseModel):
     data_quality: DataQuality | None = None
     catalog_id: str | None = None
     source_url: str | None = None
+    segment: VehicleSegment | None = None
 
 
 class VehicleOut(BaseModel):
@@ -174,6 +177,7 @@ class VehicleOut(BaseModel):
     data_quality: DataQuality
     catalog_id: str | None
     source_url: str | None
+    segment: VehicleSegment | None = None
 
 
 class VehicleListOut(BaseModel):
@@ -210,6 +214,12 @@ class CatalogVehicleOut(BaseModel):
     source_url: str
     retrieved_at: datetime
     conflicts: list[CatalogConflict]
+    segment: VehicleSegment | None = None
+    state_available: list[str] = []
+    city_available: list[str] = []
+    source_name: str | None = None
+    verification_status: str | None = None
+    attribution: str | None = None
 
 
 class CatalogListOut(BaseModel):
@@ -262,6 +272,16 @@ class StationOut(BaseModel):
     attribution: str | None
     city: str | None
     state: str | None
+    address: str | None = None
+    charging_type: Literal["ac", "dc", "swap"] | None = None
+    connector_count: int | None = None
+    operating_hours: str | None = None
+    access: Literal["public", "restricted", "unknown"] | None = None
+    source_url: str | None = None
+    connector_compatible: bool | None = None
+    verification_status: str | None = None
+    source_name: str | None = None
+    retrieved_at: datetime | None = None
 
 
 class StationOverrideOut(StationOut):
@@ -344,6 +364,7 @@ class AdvisorOption(BaseModel):
     total_inr: float
     co2_g: float
     stranding_risk: float | None
+    warning: str | None = None
 
 
 class EnergyAdvisor(BaseModel):
@@ -369,6 +390,8 @@ class ChargingStop(BaseModel):
     estimated_charge_minutes: float | None
     soc_arrival_percent: float | None
     soc_departure_percent: float | None
+    source_url: str | None = None
+    warning: str | None = None
 
 
 class NearbyStation(StationOut):
@@ -391,11 +414,23 @@ class VehicleRanking(BaseModel):
     arrival_soc_percent: float | None = None
     co2_g: float | None = None
     needs_energy_stop: bool = False
+    distance_km: float | None = None
+    start_soc_percent: float | None = None
+    reserve_soc_percent: float | None = None
+    reserve_satisfied: bool | None = None
+    time_inr: float | None = None
+    late_penalty_inr: float | None = None
+    geometry: dict[str, Any] | None = None
+    geometry_source: str | None = None
+    distance_source: str | None = None
+    charging_stops: list[ChargingStop] = Field(default_factory=list)
+    energy_advisor: EnergyAdvisor | None = None
+    explanation: list[str] = Field(default_factory=list)
 
 
 class RecommendComparison(BaseModel):
     standard_vehicle_id: int | None
-    evision_vehicle_id: int | None
+    ever_vehicle_id: int | None
     changed: bool
     delta_total_inr: float | None
     delta_relative_wear: float | None
@@ -413,7 +448,7 @@ class RouteRecommendRequest(BaseModel):
     reserve_soc_percent: float | None = Field(default=None, ge=0, le=100)
     vehicle_ids: list[int] | None = None
     objective: Objective = "balanced"
-    mode: RecommendMode = "evision"
+    mode: RecommendMode = "ever"
     allow_charging_stops: bool = True
 
 
@@ -538,6 +573,7 @@ class ScenarioOut(BaseModel):
 
 class ScenariosResponse(BaseModel):
     items: list[ScenarioOut]
+    depot_presets: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ChargingScheduleRequest(BaseModel):
@@ -828,6 +864,7 @@ class Capabilities(BaseModel):
     breakeven: bool
     osrm: bool
     charging_schedule: bool = False
+    regional_data: bool = False
 
 
 class HealthData(BaseModel):
@@ -860,11 +897,50 @@ class ConfigModel(BaseModel):
     model_config = ConfigDict(extra="allow")
     config_version: str
 
+class ManufacturerOut(BaseModel):
+    id: str; name: str; segments: list[str]; website: str | None
+    source_url: str; state_presence: list[str]; source_name: str | None = None
+    verification_status: str | None = None; last_updated: datetime | None = None
+    retrieved_at: datetime | None = None
+
+class DealerOut(BaseModel):
+    id: str; name: str; manufacturer: str | None; address: str | None
+    city: str; state: str; pin_code: str | None; latitude: float | None
+    longitude: float | None; phone: str | None; website_url: str | None
+    category: Literal["sales", "service", "both"]
+    verification_status: Literal["verified", "estimated", "community_reported", "unverified", "unavailable"]
+    source_url: str; source_name: str; last_updated: datetime; retrieved_at: datetime | None = None
+    licence: str | None = None; attribution: str | None = None
+
+class DealerListOut(BaseModel):
+    items: list[DealerOut]; count: int; page: int; page_size: int; data_as_of: datetime | None
+
+class GovernmentSourceOut(BaseModel):
+    id: str; state: str; topic: Literal["policy", "registration_stats", "incentive", "charging_programme", "other"]
+    title: str; publisher: str; url: str; published_on: date | None
+    policy_status: str; summary_note: str | None; retrieved_at: datetime
+    source_name: str | None = None; verification_status: str | None = None
+    last_updated: datetime | None = None; licence: str | None = None; attribution: str | None = None
+
+class CoverageCount(BaseModel):
+    total: int; verified: int; unverified: int
+
+class CoverageCity(BaseModel):
+    city: str; stations: CoverageCount; dealers: CoverageCount; models: CoverageCount
+
+class CoverageState(BaseModel):
+    state: str; stations: CoverageCount; dealers: CoverageCount; models: CoverageCount
+    cities: list[CoverageCity]
+
+class RegionalCoverageOut(BaseModel):
+    states: list[CoverageState]; data_as_of: datetime | None
+
 
 def assert_contract_enums():
     from . import schemas as s
     mappings = {
         "vehicle_category": ("VehicleCategory", s.VehicleCategory),
+        "vehicle_segment": ("VehicleSegment", s.VehicleSegment),
         "vehicle_subtype": ("VehicleSubtype", s.VehicleSubtype),
         "vehicle_availability": ("VehicleAvailability", s.VehicleAvailability),
         "station_availability": ("StationAvailability", s.StationAvailability),

@@ -34,6 +34,7 @@ def health(db: Session = Depends(get_db)):
             "breakeven": True,
             "osrm": bool(cache_populated() or osrm_reachable()),
             "charging_schedule": True,
+            "regional_data": True,
         },
         "data": {
             "stations_count": len(stations),

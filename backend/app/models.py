@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from datetime import date, datetime, timezone
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base
 
@@ -52,6 +52,7 @@ class Vehicle(Base):
     data_quality: Mapped[str] = mapped_column(String(30), default="estimated")
     catalog_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    segment: Mapped[str | None] = mapped_column(String(30), nullable=True)
 
 class Delivery(Base):
     __tablename__ = "deliveries"
@@ -90,6 +91,15 @@ class Station(Base):
     attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
     city: Mapped[str | None] = mapped_column(String(100), nullable=True)
     state: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    charging_type: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    connector_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    operating_hours: Mapped[str | None] = mapped_column(Text, nullable=True)
+    access: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    verification_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    source_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    retrieved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 class VehicleCatalog(Base):
     __tablename__ = "vehicle_catalog"
@@ -111,6 +121,65 @@ class VehicleCatalog(Base):
     source_url: Mapped[str] = mapped_column(Text)
     retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     conflicts: Mapped[list] = mapped_column(JSON, default=list)
+    segment: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    state_available: Mapped[list] = mapped_column(JSON, default=list)
+    city_available: Mapped[list] = mapped_column(JSON, default=list)
+    source_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    verification_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+class EvManufacturer(Base):
+    __tablename__ = "ev_manufacturers"
+    id: Mapped[str] = mapped_column(String(120), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), index=True)
+    segments: Mapped[list] = mapped_column(JSON, default=list)
+    website: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_url: Mapped[str] = mapped_column(Text)
+    state_presence: Mapped[list] = mapped_column(JSON, default=list)
+    source_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    verification_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    last_updated: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    retrieved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+class EvDealer(Base):
+    __tablename__ = "ev_dealers"
+    id: Mapped[str] = mapped_column(String(120), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), index=True)
+    manufacturer: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
+    address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    city: Mapped[str] = mapped_column(String(100), index=True)
+    state: Mapped[str] = mapped_column(String(100), index=True)
+    pin_code: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    website_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    category: Mapped[str] = mapped_column(String(20), default="both")
+    verification_status: Mapped[str] = mapped_column(String(30), default="unverified")
+    source_url: Mapped[str] = mapped_column(Text)
+    source_name: Mapped[str] = mapped_column(String(200))
+    last_updated: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    retrieved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    licence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+class EvGovernmentSource(Base):
+    __tablename__ = "ev_government_sources"
+    id: Mapped[str] = mapped_column(String(120), primary_key=True)
+    state: Mapped[str] = mapped_column(String(100), index=True)
+    topic: Mapped[str] = mapped_column(String(40), index=True)
+    title: Mapped[str] = mapped_column(String(300))
+    publisher: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str] = mapped_column(Text)
+    published_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    policy_status: Mapped[str] = mapped_column(String(60))
+    summary_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    verification_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    last_updated: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    licence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 class GeocodeCache(Base):
     __tablename__ = "geocode_cache"

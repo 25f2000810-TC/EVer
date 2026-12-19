@@ -1,5 +1,6 @@
 import uuid
 from contextlib import asynccontextmanager
+from sqlalchemy import inspect, text
 
 import httpx  # noqa: F401  (reserved for optional geocoding/OSRM clients in later phases)
 from fastapi import FastAPI, Request
@@ -8,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api import admin, auth, data, fleet, planning, charging
+from .api import admin, auth, data, fleet, planning, charging, regional
 from .config import FRONTEND_DIST, cors_origins
 from .db import Base, SessionLocal, engine
 from .security import ApiError
@@ -31,12 +32,27 @@ STATUS_ERROR_CODES = {
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _ensure_additive_columns()
     with SessionLocal() as db:
         seed_all(db, reset=False)
     yield
 
+def _ensure_additive_columns():
+    additions = {
+        "vehicles": {"segment": "VARCHAR(30)"},
+        "stations": {"address": "TEXT", "charging_type": "VARCHAR(10)", "connector_count": "INTEGER", "operating_hours": "TEXT", "access": "VARCHAR(20)", "source_url": "TEXT", "verification_status": "VARCHAR(30)", "source_name": "VARCHAR(120)", "retrieved_at": "TIMESTAMP"},
+        "vehicle_catalog": {"segment": "VARCHAR(30)", "state_available": "JSON", "city_available": "JSON", "source_name": "VARCHAR(120)", "verification_status": "VARCHAR(30)", "attribution": "TEXT"},
+    }
+    with engine.begin() as connection:
+        inspector = inspect(connection)
+        for table, columns in additions.items():
+            present = {item["name"] for item in inspector.get_columns(table)}
+            for name, kind in columns.items():
+                if name not in present:
+                    connection.execute(text(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {kind}'))
 
-app = FastAPI(title="EVision API", version="1.0.0", lifespan=lifespan)
+
+app = FastAPI(title="EVer API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -95,6 +111,7 @@ app.include_router(fleet.router, prefix="/api")
 app.include_router(data.router, prefix="/api")
 app.include_router(planning.router, prefix="/api")
 app.include_router(charging.router, prefix="/api")
+app.include_router(regional.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 
 

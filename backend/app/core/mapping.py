@@ -10,6 +10,8 @@ def speed_key(category: str, subtype: str | None) -> str:
     """Map contract vehicle category/subtype to cost_config speed key."""
     if category == "four_wheeler":
         return "4W"
+    if category == "three_wheeler":
+        return "3W"
     if category != "two_wheeler":
         raise ValueError(f"unsupported vehicle category: {category}")
     if subtype in ("scooter", "motorcycle"):

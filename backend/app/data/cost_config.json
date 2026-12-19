@@ -1,5 +1,5 @@
 {
-  "config_version": "demo-0.2",
+  "config_version": "demo-0.3",
   "reserve_soc": 0.15,
   "hard_floor_soc": 0.05,
   "charge_target_soc": 0.8,
@@ -44,6 +44,7 @@
   "speed_kmph": {
     "2W": 25,
     "cargo2W": 22,
+    "3W": 22,
     "4W": 28
   },
   "shift_minutes": 600,

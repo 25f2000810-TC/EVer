@@ -1,0 +1,2 @@
+id,name,segments,website,source_url,source_name,state_presence,retrieved_on,verified_by,verified_on
+# stable id,name,segments separated by |,official website,official source URL,source name,states separated by |,ISO timestamp,person verifying,ISO date

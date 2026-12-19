@@ -10,3 +10,4 @@ __pycache__/
 node_modules/
 dist/
 backend/app/data/raw/
+backend/app/data/regional/regional_import_report.json

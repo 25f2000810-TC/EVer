@@ -6,6 +6,100 @@ from ..core.calc import haversine_km, energy_kwh, relative_wear_score, wear_cost
 from ..core.mapping import priority_weight
 
 
+def _polish_ever_assignment(assignments, deliveries, vehicles, raw, services, deadlines, start,
+                              cfg, reserve_fraction, allow_charging_stops, objective,
+                              energy_caps, wear_delta):
+    """Apply best-improving feasible delivery relocations to the EVer solution.
+
+    This short deterministic pass makes the per-vehicle wear arc costs effective
+    across vehicle assignments even when RoutingModel's local search settles on
+    the same insertion order for both objectives.
+    """
+    by_id={delivery.id:delivery for delivery in deliveries}
+    node_by_id={delivery.id:i+1 for i,delivery in enumerate(deliveries)}
+    vehicle_by_id={vehicle.id:i for i,vehicle in enumerate(vehicles)}
+    cfg_wear=cfg.get("wear",{})
+    pack=float(cfg.get("pack_cost_inr_per_kwh",12000))/float(cfg.get("rated_equivalent_cycles",1500))
+    dist_rate=float(cfg.get("c_dist_inr_per_km",1));time_rate=float(cfg.get("c_time_inr_per_min",2))
+    tariff=float(cfg.get("tariff_inr_per_kwh",{}).get("standard",8))
+    dist_w=3 if objective=="distance" else 1
+    time_w=3 if objective=="time" else 1
+    energy_w=3 if objective=="energy" else 1
+    wear_w=5 if objective=="battery_wear" else 1
+    fixed=float(cfg.get("fixed_vehicle_cost_inr",25))
+
+    def route_cost(vehicle_index, delivery_ids):
+        vehicle=vehicles[vehicle_index]
+        if not delivery_ids:
+            return 0.0
+        if vehicle.availability!="available":
+            return None
+        total_load=sum(by_id[delivery_id].payload_kg for delivery_id in delivery_ids)
+        if total_load>vehicle.payload_capacity_kg:
+            return None
+        speed=speed_kmph({"category":vehicle.category,"subtype":vehicle.subtype},cfg)
+        soh=vehicle.soh if vehicle.soh is not None else 1.0
+        vd={"battery_capacity_kwh":vehicle.battery_capacity_kwh,"soh_percent":soh*100,
+            "consumption_kwh_per_km":vehicle.consumption_kwh_per_km,"range_km":vehicle.range_km,
+            "category":vehicle.category,"subtype":vehicle.subtype,"payload_capacity_kg":vehicle.payload_capacity_kg}
+        node=0;elapsed=0.0;energy_used=0.0;cost=fixed
+        for delivery_id in delivery_ids:
+            nxt=node_by_id[delivery_id];delivery=by_id[delivery_id]
+            distance=raw[node][nxt]
+            leg_energy=energy_kwh(distance,vd,delivery.payload_kg,cfg)
+            leg_minutes=distance/speed*60+services[node]
+            elapsed+=leg_minutes
+            deadline=deadlines[nxt]
+            if deadline is not None:
+                dt=deadline if deadline.tzinfo else deadline.replace(tzinfo=timezone.utc)
+                if elapsed>max(0,(dt-start).total_seconds()/60):
+                    return None
+            energy_used+=leg_energy
+            wear=leg_energy*(1+float(cfg_wear.get("a",2))*(1-soh)+float(cfg_wear.get("b",3))*wear_delta[vehicle_index]**2)*pack
+            cost+=distance*dist_rate*dist_w+leg_minutes*time_rate*time_w+leg_energy*tariff*energy_w
+            cost+=wear*wear_w
+            node=nxt
+        distance=raw[node][0]
+        leg_energy=energy_kwh(distance,vd,0,cfg)
+        leg_minutes=distance/speed*60+services[node]
+        energy_used+=leg_energy
+        wear=leg_energy*(1+float(cfg_wear.get("a",2))*(1-soh)+float(cfg_wear.get("b",3))*wear_delta[vehicle_index]**2)*pack
+        cost+=distance*dist_rate*dist_w+leg_minutes*time_rate*time_w+leg_energy*tariff*energy_w
+        cost+=wear*wear_w
+        capacity=energy_caps[vehicle_index]/1000
+        if energy_used>capacity+1e-6:
+            return None
+        return cost
+
+    # The caller invokes this only for EVer, so wear is part of its objective.
+    working={vehicle_id:list(ids) for vehicle_id,ids in assignments.items()}
+    for _ in range(max(1,len(deliveries)*len(vehicles)*2)):
+        best=None
+        for source_id,source_route in working.items():
+            if not source_route: continue
+            source_index=vehicle_by_id[source_id]
+            for delivery_id in tuple(source_route):
+                reduced=[item for item in source_route if item!=delivery_id]
+                old_source=route_cost(source_index,source_route)
+                new_source=route_cost(source_index,reduced)
+                if new_source is None: continue
+                for target_id,target_route in working.items():
+                    if target_id==source_id: continue
+                    target_index=vehicle_by_id[target_id]
+                    for position in range(len(target_route)+1):
+                        inserted=target_route[:position]+[delivery_id]+target_route[position:]
+                        new_target=route_cost(target_index,inserted)
+                        if new_target is None: continue
+                        delta=new_source+new_target-old_source-route_cost(target_index,target_route)
+                        if delta < -0.01 and (best is None or delta<best[0]):
+                            best=(delta,source_id,target_id,delivery_id,position)
+        if best is None: break
+        _,source_id,target_id,delivery_id,position=best
+        working[source_id].remove(delivery_id)
+        working[target_id].insert(position,delivery_id)
+    return working
+
+
 def solve(deliveries, vehicles, depot, cfg, reserve_fraction, mode, max_solve_seconds=8, shift_start_at=None, allow_charging_stops=False, objective="balanced", distance_matrix_km=None):
     """Return {vehicle_id: [delivery_id in visit order]}, dropped delivery IDs, or raise."""
     nodes=[(depot[0],depot[1])]+[(d.dest_lat,d.dest_lon) for d in deliveries]
@@ -86,7 +180,7 @@ def solve(deliveries, vehicles, depot, cfg, reserve_fraction, mode, max_solve_se
             standard=raw[i][j]*dist_rate*dist_w+(raw[i][j]/speed*60+services[i])*time_rate*time_w+en*tariff*energy_w
             wear=en*(1+float(wear_cfg.get("a",2))*(1-soh)+float(wear_cfg.get("b",3))*delta*delta)*pack
             wear_w=5 if objective=="battery_wear" else 1
-            return max(0,int(round(100*(standard+(wear*wear_w if mode=="evision" else 0)))))
+            return max(0,int(round(100*(standard+(wear*wear_w if mode=="ever" else 0)))))
         cidx=routing.RegisterTransitCallback(cost_cb); routing.SetArcCostEvaluatorOfVehicle(cidx,vi)
         routing.SetFixedCostOfVehicle(int(float(cfg.get("fixed_vehicle_cost_inr",25))*100),vi)
 
@@ -110,6 +204,9 @@ def solve(deliveries, vehicles, depot, cfg, reserve_fraction, mode, max_solve_se
             nxt=solution.Value(routing.NextVar(index)); node=manager.IndexToNode(nxt)
             if node>0: assignments[v.id].append(deliveries[node-1].id)
             index=nxt
+    if mode=="ever":
+        assignments=_polish_ever_assignment(assignments,deliveries,vehicles,raw,services,deadlines,start,
+            cfg,reserve_fraction,allow_charging_stops,objective,energy_caps,wear_delta)
     assigned={d for ids in assignments.values() for d in ids}
     dropped=[d.id for d in deliveries if d.id not in assigned]
     return assignments,dropped

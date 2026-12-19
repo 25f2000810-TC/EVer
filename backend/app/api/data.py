@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from ..core.calc import haversine_km
 from ..db import get_db
-from ..models import Station, User, VehicleCatalog
+from ..models import Station, User, Vehicle, VehicleCatalog
 from ..schemas import (
     CatalogListOut, GeocodeResponse, StationListOut, StationOut, StationOverrideOut,
     StationPatch,
@@ -21,6 +21,12 @@ def list_catalog(
     manufacturer: str | None = Query(default=None),
     category: str | None = Query(default=None),
     q: str | None = Query(default=None),
+    segment: str | None = Query(default=None),
+    state_available: str | None = Query(default=None),
+    verified: bool | None = Query(default=None),
+    min_range_km: float | None = Query(default=None, ge=0),
+    min_battery_kwh: float | None = Query(default=None, ge=0),
+    sort: str | None = Query(default=None, pattern="^(range|battery|manufacturer)$"),
     db: Session = Depends(get_db),
 ):
     rows = db.query(VehicleCatalog).order_by(VehicleCatalog.id).all()
@@ -31,12 +37,28 @@ def list_catalog(
             continue
         if category and item["category"] != category:
             continue
+        if segment and (getattr(row, "segment", None) or row.category) != segment:
+            continue
+        if state_available and state_available not in (getattr(row, "state_available", None) or []):
+            continue
+        if verified is not None and item["verified"] is not verified:
+            continue
+        if min_range_km is not None and (item["certified_range_km"] is None or item["certified_range_km"] < min_range_km):
+            continue
+        if min_battery_kwh is not None and item["battery_capacity_kwh"] < min_battery_kwh:
+            continue
         if q:
             needle = q.lower()
             haystack = f"{item['manufacturer']} {item['model']} {item['variant'] or ''}".lower()
             if needle not in haystack:
                 continue
         items.append(item)
+    if sort == "range":
+        items.sort(key=lambda item: (item["certified_range_km"] is None, -(item["certified_range_km"] or 0)))
+    elif sort == "battery":
+        items.sort(key=lambda item: -item["battery_capacity_kwh"])
+    elif sort == "manufacturer":
+        items.sort(key=lambda item: (item["manufacturer"].casefold(), item["model"].casefold()))
     return {"items": items, "count": len(items)}
 
 
@@ -49,15 +71,43 @@ def list_stations(
     connector: str | None = Query(default=None),
     min_confidence: str | None = Query(default=None),
     limit: int = Query(default=100, ge=1, le=500),
+    state: str | None = Query(default=None),
+    city: str | None = Query(default=None),
+    operator: str | None = Query(default=None),
+    charging_type: str | None = Query(default=None, pattern="^(ac|dc|swap)$"),
+    min_power_kw: float | None = Query(default=None, ge=0),
+    connectors_min: int | None = Query(default=None, ge=0),
+    access: str | None = Query(default=None, pattern="^(public|restricted|unknown)$"),
+    compatible_with_vehicle_id: int | None = Query(default=None, ge=1),
     db: Session = Depends(get_db),
 ):
     confidence_rank = {"low": 1, "medium": 2, "high": 3}
     rows = db.query(Station).order_by(Station.id).all()
+    vehicle = db.get(Vehicle, compatible_with_vehicle_id) if compatible_with_vehicle_id is not None else None
+    vehicle_connector = vehicle.connector_type if vehicle else None
     filtered = []
     for row in rows:
         station = to_station(row)
         if type and station["type"] != type:
             continue
+        if state and (station.get("state") or "").casefold() != state.casefold():
+            continue
+        if city and (station.get("city") or "").casefold() != city.casefold():
+            continue
+        if operator and operator.casefold() not in (station.get("operator") or "").casefold():
+            continue
+        kind = getattr(row, "charging_type", None) or ("swap" if station["type"] == "swap" else None)
+        if charging_type and kind != charging_type:
+            continue
+        if min_power_kw is not None and (station["power_kw"] is None or station["power_kw"] < min_power_kw):
+            continue
+        if connectors_min is not None and len([c for c in station["connector_types"] if c not in ("unknown", "other")]) < connectors_min:
+            continue
+        if access and (getattr(row, "access", None) or "unknown") != access:
+            continue
+        if compatible_with_vehicle_id is not None:
+            known_connectors = [c for c in station["connector_types"] if c not in ("unknown", "other")]
+            station["connector_compatible"] = (vehicle_connector in known_connectors) if vehicle_connector and known_connectors else None
         if connector and connector not in station["connector_types"]:
             continue
         if min_confidence:

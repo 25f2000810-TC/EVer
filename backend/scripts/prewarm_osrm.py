@@ -15,10 +15,10 @@ def _points_from_stops(stops):
 
 def _prewarm_scenario_routes():
     """Run A–C against an isolated demo DB and cache each returned stop order."""
-    old_db_url = os.environ.get("EVISION_DATABASE_URL")
-    with tempfile.TemporaryDirectory(prefix="evision-osrm-prewarm-") as temp_dir:
+    old_db_url = os.environ.get("EVER_DATABASE_URL")
+    with tempfile.TemporaryDirectory(prefix="ever-osrm-prewarm-") as temp_dir:
         db_path = (Path(temp_dir) / "prewarm.sqlite3").resolve().as_posix()
-        os.environ["EVISION_DATABASE_URL"] = f"sqlite:///{db_path}"
+        os.environ["EVER_DATABASE_URL"] = f"sqlite:///{db_path}"
         try:
             from fastapi.testclient import TestClient
             from app.main import app
@@ -36,7 +36,7 @@ def _prewarm_scenario_routes():
                 geometry_count += source in ("osrm", "cache")
 
             with TestClient(app) as client:
-                login = client.post("/api/auth/login", json={"email": "demo@evision.app", "password": "demo1234"})
+                login = client.post("/api/auth/login", json={"email": "demo@ever.app", "password": "demo1234"})
                 if login.status_code != 200:
                     return 0, geometry_sources, "could not initialize isolated demo account"
                 headers = {"Authorization": "Bearer " + login.json()["access_token"]}
@@ -46,7 +46,7 @@ def _prewarm_scenario_routes():
                     return 0, geometry_sources, "scenario API unavailable"
                 scenarios = {row["id"]: row for row in scenario_response.json()["items"]}
 
-                # A is the seeded Standard/EVision fleet run. B repeats the run
+                # A is the seeded Standard/EVer fleet run. B repeats the run
                 # after applying its documented station outage.
                 for scenario_id in ("A", "B"):
                     scenario = scenarios.get(scenario_id)
@@ -92,9 +92,9 @@ def _prewarm_scenario_routes():
             except ImportError:
                 pass
             if old_db_url is None:
-                os.environ.pop("EVISION_DATABASE_URL", None)
+                os.environ.pop("EVER_DATABASE_URL", None)
             else:
-                os.environ["EVISION_DATABASE_URL"] = old_db_url
+                os.environ["EVER_DATABASE_URL"] = old_db_url
 
 
 def _run():
@@ -129,17 +129,17 @@ def _run():
 def main():
     # Set before importing any app modules so prewarming never touches the
     # developer's normal database.
-    old_db_url = os.environ.get("EVISION_DATABASE_URL")
-    with tempfile.TemporaryDirectory(prefix="evision-osrm-main-") as temp_dir:
+    old_db_url = os.environ.get("EVER_DATABASE_URL")
+    with tempfile.TemporaryDirectory(prefix="ever-osrm-main-") as temp_dir:
         db_path = (Path(temp_dir) / "prewarm.sqlite3").resolve().as_posix()
-        os.environ["EVISION_DATABASE_URL"] = f"sqlite:///{db_path}"
+        os.environ["EVER_DATABASE_URL"] = f"sqlite:///{db_path}"
         try:
             return _run()
         finally:
             if old_db_url is None:
-                os.environ.pop("EVISION_DATABASE_URL", None)
+                os.environ.pop("EVER_DATABASE_URL", None)
             else:
-                os.environ["EVISION_DATABASE_URL"] = old_db_url
+                os.environ["EVER_DATABASE_URL"] = old_db_url
 
 
 if __name__ == "__main__":

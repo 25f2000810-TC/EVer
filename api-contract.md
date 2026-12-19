@@ -1,4 +1,4 @@
-# EVision 2.0 — API Contract v1.0
+# EVer — API Contract v1.0
 
 > **TECHNEX-26 · PS ID: R2** · Human-readable companion to `contract/openapi.json` (the generated source of truth). Rules for changing it are in [`rules.md`](rules.md).
 
@@ -30,7 +30,8 @@ Shared enum values live in `contract/enums.json`. TypeScript types are **generat
 ```ts
 type LatLng = { latitude: number; longitude: number; label: string | null };
 
-type VehicleCategory = "two_wheeler" | "four_wheeler";
+type VehicleCategory = "two_wheeler" | "three_wheeler" | "four_wheeler";
+type VehicleSegment = "two_wheeler" | "three_wheeler" | "four_wheeler" | "commercial";
 type VehicleSubtype  = "scooter" | "motorcycle" | "cargo_two_wheeler" | "car" | "van" | "other";
 type VehicleAvailability = "available" | "in_use" | "charging" | "maintenance";
 type ChargingMethod  = "plug_in" | "swap" | "other";
@@ -64,6 +65,7 @@ type Vehicle = {
   data_quality: DataQuality;
   catalog_id: string | null;
   source_url: string | null;
+  segment: VehicleSegment | null;
 };
 
 type Station = {
@@ -87,6 +89,10 @@ type Station = {
   attribution: string | null;             // text the UI must show, e.g. "© OpenStreetMap contributors"
   city: string | null;
   state: string | null;
+  address?: string | null; charging_type?: "ac" | "dc" | "swap" | null;
+  connector_count?: number | null; operating_hours?: string | null;
+  access?: "public" | "restricted" | "unknown" | null; source_url?: string | null;
+  connector_compatible?: boolean | null; verification_status?: string | null;
 };
 
 type ChargingStop = {
@@ -190,6 +196,7 @@ Suitability `S` is explanation/ranking only, never a solver objective: `S = 0.25
   capabilities: {
     auth: boolean; catalog: boolean; geocode: boolean; route_recommend: boolean;
     fleet_optimize: boolean; whatif: boolean; breakeven: boolean; osrm: boolean;
+    regional_data: boolean;
   };
   data: {
     stations_count: number; stations_last_ingested_at: string | null;
@@ -224,7 +231,7 @@ Public routes: `GET /api/health`, `POST /api/auth/register`, `POST /api/auth/log
 | GET / PATCH / DELETE | `/api/vehicles/{id}` | `DELETE` → `409 CONFLICT` if on an active job |
 
 ### 3.4 Vehicle catalog (ingested specs, used to pre-fill the form)
-`GET /api/catalog/vehicles?manufacturer=&category=&q=`
+`GET /api/catalog/vehicles?manufacturer=&category=&q=&segment=&state_available=&verified=&min_range_km=&min_battery_kwh=&sort=`
 ```ts
 type CatalogVehicle = {
   id: string; manufacturer: string; model: string; variant: string | null;
@@ -235,6 +242,7 @@ type CatalogVehicle = {
   payload_capacity_kg: number | null;
   verified: boolean; source_url: string; retrieved_at: string;
   conflicts: { field: string; values: { source: string; value: number | string }[] }[];
+  segment: VehicleSegment | null; state_available: string[]; city_available: string[];
 };
 ```
 Certified (e.g. IDC) range is **not** real-world range; the UI labels it as certified.
@@ -252,7 +260,7 @@ type Delivery = {
 ### 3.6 Stations
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/stations?lat=&lon=&radius_km=&type=&connector=&min_confidence=&limit=` | `{ items: Station[], count, data_as_of }` |
+| GET | `/api/stations?lat=&lon=&radius_km=&type=&connector=&min_confidence=&limit=&state=&city=&operator=&charging_type=&min_power_kw=&connectors_min=&access=&compatible_with_vehicle_id=` | `{ items: Station[], count, data_as_of }`; compatibility is true/false/null (null means connector data is unknown) |
 | GET | `/api/stations/{id}` | one `Station` |
 | PATCH | `/api/stations/{id}` | `{ availability: "unavailable" \| "available" \| "unknown" }` — a **demo override** used for Scenario B; flagged in the response as `overridden: true` |
 
@@ -270,7 +278,7 @@ type RouteRecommendRequest = {
   reserve_soc_percent: number | null;     // null → backend default
   vehicle_ids: number[] | null;           // null → all of the user's available vehicles
   objective: Objective;
-  mode: "evision" | "compare";            // compare also returns the Standard result
+  mode: "ever" | "compare";            // compare also returns the Standard result
   allow_charging_stops: boolean;
 };
 
@@ -290,7 +298,7 @@ type RouteRecommendResponse = {
   vehicle_rankings: VehicleRanking[];
   explanation: string[];                  // short "why this vehicle"
   comparison: {
-    standard_vehicle_id: number | null; evision_vehicle_id: number | null; changed: boolean;
+    standard_vehicle_id: number | null; ever_vehicle_id: number | null; changed: boolean;
     delta_total_inr: number | null; delta_relative_wear: number | null; delta_minutes: number | null;
     explanations: string[];
   } | null;
@@ -300,13 +308,14 @@ type RouteRecommendResponse = {
 `status: "infeasible"` is a normal `200` response: `recommended_vehicle_id` is `null` and every ranking explains why.
 
 This single-route trip starts at `origin`; energy is calculated one way from origin to destination. State this assumption in `explanation` and/or `warnings`.
+In `mode: "compare"`, Standard selects the feasible vehicle minimizing the requested distance/time/energy objective without a wear term; EVer uses the same base objective plus wear (5× wear for `battery_wear`). The response route and rankings use the EVer selection, and `comparison` reports the ledger difference between the separately selected Standard and EVer vehicles. Its deltas follow the same EVER minus STANDARD convention as fleet comparison. If both modes select the same vehicle, those one-way ledger deltas are correctly zero. `vehicle_ids` restricts both selections and the per-vehicle rankings; a UI selection must send the selected ID to this field to recalculate that vehicle's route report.
 
 ### 3.9 Fleet optimization (multiple deliveries)
 `POST /api/optimize`
 ```ts
 type OptimizeRequest = {
   depot: LatLng; delivery_ids: number[];
-  mode: "standard" | "evision" | "compare";
+  mode: "standard" | "ever" | "compare";
   objective: Objective;
   reserve_soc_percent: number | null;
   allow_charging_stops: boolean;
@@ -336,13 +345,13 @@ type FleetResult = {
 type OptimizeResponse = {
   optimization_id: number; status: ResultStatus; data_source: DataSource;
   matrix_source: "osrm" | "cache" | "haversine";
-  results: { standard?: FleetResult; evision?: FleetResult };
+  results: { standard?: FleetResult; ever?: FleetResult };
   comparison: { delta_total_inr: number; delta_relative_wear: number; delta_minutes: number;
                 changed_vehicle_ids: number[]; explanations: string[] } | null;
   warnings: string[];
 };
 ```
-Every `comparison` delta is **EVISION minus STANDARD**: `delta_total_inr = evision.total_inr - standard.total_inr`, `delta_relative_wear = evision.relative_wear_score - standard.relative_wear_score`, and `delta_minutes = evision.duration_minutes - standard.duration_minutes`. A negative value means EVision has a lower value for that measure (cheaper, less relative wear, or shorter); a positive value means EVision has a higher value. The human-readable explanations use the same direction.
+Every `comparison` delta is **EVER minus STANDARD**: `delta_total_inr = ever.total_inr - standard.total_inr`, `delta_relative_wear = ever.relative_wear_score - standard.relative_wear_score`, and `delta_minutes = ever.duration_minutes - standard.duration_minutes`. A negative value means EVer has a lower value for that measure (cheaper, less relative wear, or shorter); a positive value means EVer has a higher value. The human-readable explanations use the same direction.
 Fleet routes start and end at the depot; route distance, duration, and energy include the return leg.
 Also `GET /api/optimize/{id}` returns the stored `OptimizeResponse`.
 
@@ -367,7 +376,7 @@ Response = `OptimizeResponse` (or `RouteRecommendResponse` for a single-route ba
 ### 3.11 Analytics and admin
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/analytics/fleet` | fleet, energy, battery utilization, charging efficiency and infrastructure metrics from the latest stored EVision run and schedule |
+| GET | `/api/analytics/fleet` | fleet, energy, battery utilization, charging efficiency and infrastructure metrics from the latest stored EVer run and schedule |
 | POST | `/api/admin/reset` | restore only the demo user's data and seeded stations/catalog; never delete or modify other users' data |
 | POST | `/api/admin/ingest` | `{ sources: string[], region: { city?: string; state?: string; bbox?: number[] } }` — see `data-sources.md` |
 | GET | `/api/admin/ingest/status` | latest run per source |
@@ -382,13 +391,24 @@ The fleet analytics response adds `as_of`, `data_source`, `basis: { optimization
   charger_count: number | null; charger_kw: number | null; site_power_limit_kw: number | null;
   target_soc_percent: number | null; slot_minutes: number; mode: "uncoordinated" | "coordinated" | "compare" }
 ```
-Defaults are 18:00 today to 06:00 the next day in `+05:30`, 15-minute slots, and demo charger/site values from `cost_config.json`. With an optimization ID, the planner uses each EVision route's end SoC and route energy as the next-day energy estimate; without one it uses current SoC and 60% of usable capacity. Null target SoC is a clamped heuristic. Swap-only and maintenance vehicles appear in `unscheduled` with a skip reason.
+Defaults are 18:00 today to 06:00 the next day in `+05:30`, 15-minute slots, and demo charger/site values from `cost_config.json`. With an optimization ID, the planner uses each EVer route's end SoC and route energy as the next-day energy estimate; without one it uses current SoC and 60% of usable capacity. Null target SoC is a clamped heuristic. Swap-only and maintenance vehicles appear in `unscheduled` with a skip reason.
 
 Response: `{ schedule_id, status: "success" | "partial", data_source, assumptions_version, results, comparison, warnings }`. Each `ScheduleResult` has `sessions`, `load_profile`, `unscheduled`, and `summary`. Coordinated planning uses a tariff-aware greedy slot search with a one-slot improvement pass and a just-in-time heuristic. `GET /api/charging/schedule/{id}` returns the saved response for its owner. `/api/health.capabilities.charging_schedule` is true.
 
 Scenario E in protected `GET /api/scenarios` includes a `charging_schedule_request` for the overnight compare flow. Depot charger count, charger power, site power limit, cost and tariff parameters are placeholders in `backend/app/data/cost_config.json`.
 
-Only committed seed JSON is used for station and vehicle catalog data in this phase. Do not implement OCM, Overpass, or manufacturer ingestion; `POST /api/admin/ingest` and `GET /api/admin/ingest/status` return the standard error envelope with HTTP 501, and health capabilities must report only implemented features.
+Regional collection is offline-first: city-bounded OCM/Overpass fetchers cache raw responses and human-entered CSV inboxes carry official specs, dealer, manufacturer and government sources. `POST /api/admin/ingest` remains 501; use `python -m app.ingest_regional` for validated file imports. Health reports `regional_data` capability. Dataset files remain empty until sourced records are provided.
+
+### 3.13 Regional discovery (public GET)
+| Path | Response |
+|---|---|
+| `/api/manufacturers?state=` | Manufacturer records with segments, source URL and state presence |
+| `/api/dealers?state=&city=&manufacturer=&category=&q=&lat=&lon=&radius_km=&page=&page_size=` | `{ items, count, page, page_size, data_as_of }`; radius needs user-supplied coordinates |
+| `/api/dealers/{id}` | One dealer with provenance |
+| `/api/gov-sources?state=&topic=` | Government source records with publisher, publication date, status and URL |
+| `/api/regional/coverage` | State and city station/dealer/model counts with verified/unverified splits |
+
+`GET /api/scenarios` includes `depot_presets`. Jabalpur is the existing default. The Nagpur depot preset appears only after the reviewed Nagpur city bounding box is configured, and its coordinate is derived from that box's centre.
 
 ---
 

@@ -78,9 +78,10 @@ def _station_rows(db, origin, destination, vehicle):
         item = to_station(row)
         d1 = haversine_km(*origin, row.latitude, row.longitude)
         d2 = haversine_km(row.latitude, row.longitude, *destination)
-        compatible = (row.type == "swap" and vehicle.swap_compatible) or (
-            row.type == "charger" and (not vehicle.connector_type or vehicle.connector_type in (row.connector_types or [])))
-        out.append(({**item, "connector_compatible": bool(compatible)}, d1 + d2))
+        connectors = [c for c in (row.connector_types or []) if c not in ("unknown", "other")]
+        compatible = (row.type == "swap" and bool(vehicle.swap_compatible and vehicle.swap_network and vehicle.swap_network in (row.swap_networks or []))) or (
+            row.type == "charger" and (None if not vehicle.connector_type or not connectors else vehicle.connector_type in connectors))
+        out.append(({**item, "connector_compatible": compatible}, d1 + d2))
     out.sort(key=lambda pair: pair[1])
     return [item for item, _ in out[:10]]
 
@@ -92,105 +93,363 @@ def _advisor(vehicle, energy, usable, stations, cfg, origin=(0,0), destination=(
        "destination":destination,"deadline_slack_minutes":deadline_slack},stations,cfg)
 
 
-@router.post("/route/recommend", response_model=RouteRecommendResponse)
-def recommend(payload: RouteRecommendRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    cfg = load_config(); origin = (payload.origin.latitude, payload.origin.longitude)
-    dest = (payload.destination.latitude, payload.destination.longitude); load = payload.payload_kg or 0.0
-    query = db.query(Vehicle).filter(Vehicle.user_id == user.id)
-    if payload.vehicle_ids is not None: query = query.filter(Vehicle.id.in_(payload.vehicle_ids))
-    vehicles = query.order_by(Vehicle.id).all(); stations_db = db.query(Station).all()
-    rankings=[]; candidates=[]; advisor_by_vehicle={}
-    efficiency_best=min((energy_kwh(1.0,_vehicle_dict(v),load,cfg) for v in vehicles),default=0.0)
-    reserve = payload.reserve_soc_percent if payload.reserve_soc_percent is not None else RESERVE
+def _single_route_objective(candidate, mode, objective, cfg):
+    """Return the assignment objective; reported ledger totals remain identical across modes."""
+    _, _, _, distance, minutes, _, _, _, _, ledger, _ = candidate
+    distance_weight = 3 if objective == "distance" else 1
+    time_weight = 3 if objective == "time" else 1
+    energy_weight = 3 if objective == "energy" else 1
+    base = (distance * float(cfg.get("c_dist_inr_per_km", 1.0)) * distance_weight
+            + minutes * float(cfg.get("c_time_inr_per_min", 2.0)) * time_weight
+            + ledger["energy_inr"] * energy_weight)
+    if mode == "ever":
+        wear_weight = 5 if objective == "battery_wear" else 1
+        base += ledger["wear_inr"] * wear_weight
+    return base
+
+
+def _compute_single_route(origin, dest, load, reserve, deadline_at, objective, mode, allow_charging_stops, vehicles, stations_db, cfg):
+    routing_points = [origin, dest] + [(float(s.latitude), float(s.longitude)) for s in stations_db]
+    matrix, matrix_sources, matrix_source = build_distance_matrix(routing_points, cfg.get("circuity_factor", 1.3))
+    base_dist = matrix[0][1]
+    base_geometry, base_geometry_source, base_routed_km = route_geometry([origin, dest])
+    if base_routed_km is not None and matrix_source in ("haversine",):
+        base_dist = base_routed_km
+        base_dist_source = "osrm" if base_geometry_source == "osrm" else "cache"
+    else:
+        base_dist_source = matrix_sources[0][1] if len(matrix_sources) > 0 and len(matrix_sources[0]) > 1 else "estimated"
+
+    def _station_list_for(v):
+        out = []
+        for row in stations_db:
+            item = to_station(row)
+            d1 = haversine_km(*origin, row.latitude, row.longitude)
+            d2 = haversine_km(row.latitude, row.longitude, *dest)
+            connectors = [c for c in (row.connector_types or []) if c not in ("unknown", "other")]
+            compatible = (row.type == "swap" and bool(v.swap_compatible and v.swap_network and v.swap_network in (row.swap_networks or []))) or (
+                row.type == "charger" and (None if not v.connector_type or not connectors else v.connector_type in connectors)
+            )
+            out.append(({**item, "connector_compatible": compatible}, d1 + d2))
+        out.sort(key=lambda pair: pair[1])
+        return [item for item, _ in out[:10]]
+
+    rankings = []
+    candidates = []
+    details_by_vehicle = {}
+    slack = None
+    if deadline_at:
+        dt = deadline_at if deadline_at.tzinfo else deadline_at.replace(tzinfo=timezone.utc)
+        slack = max(0, (dt - datetime.now(timezone.utc)).total_seconds() / 60)
+
     for v in vehicles:
-        vd, dist, mins, energy, usable, remaining, feasible = _trip(v, origin, dest, load, cfg, reserve)
-        routing_points=[origin,dest]+[(float(s.latitude),float(s.longitude)) for s in stations_db]
-        matrix, matrix_sources, matrix_source = build_distance_matrix(routing_points, cfg.get("circuity_factor", 1.3))
-        dist = matrix[0][1]
+        vd = _vehicle_dict(v)
+        dist = float(base_dist)
         mins = dist / speed_kmph(vd, cfg) * 60
         energy = energy_kwh(dist, vd, load, cfg)
+        usable = vd["battery_capacity_kwh"] * vd["soh_percent"] / 100
         remaining = usable * vd["current_soc_percent"] / 100 - energy
         feasible = remaining >= usable * reserve / 100 and load <= vd["payload_capacity_kg"] and v.availability == "available"
-        codes, reasons = _reasons(vd, load, remaining, usable * reserve / 100, mins, payload.deadline_at, origin, dest, cfg)
-        stations=_station_rows(db,origin,dest,v)
-        slack=None
-        if payload.deadline_at:
-            dt=payload.deadline_at if payload.deadline_at.tzinfo else payload.deadline_at.replace(tzinfo=timezone.utc)
-            slack=max(0,(dt-datetime.now(timezone.utc)).total_seconds()/60)
-        advisor=_advisor(v,energy,usable,stations,cfg,origin,dest,reserve,slack)
-        advisor_by_vehicle[v.id]=(advisor,stations)
-        assisted=bool(payload.allow_charging_stops and advisor["required"] and advisor["chosen"] in ("charge","swap"))
+        codes, reasons = _reasons(vd, load, remaining, usable * reserve / 100, mins, deadline_at, origin, dest, cfg)
+        stations = _station_list_for(v)
+        advisor = _advisor(v, energy, usable, stations, cfg, origin, dest, reserve, slack)
+        charging_stops = []
+        arrival_soc_pct = round(max(0, remaining / usable * 100), 2) if usable else None
+        route_dist = dist
+        route_mins = mins
+        route_energy = energy
+        route_geom = base_geometry
+        route_geom_source = base_geometry_source
+        route_dist_source = base_dist_source
+
+        assisted = bool(allow_charging_stops and advisor["required"] and advisor["chosen"] in ("charge", "swap"))
         if assisted:
-            pairs=[(c,r) for c,r in zip(codes,reasons) if c not in ("BELOW_RESERVE","NO_BATTERY_RANGE")]
-            codes=[c for c,_ in pairs]; reasons=[r for _,r in pairs]
-            feasible=(load<=vd["payload_capacity_kg"] and v.availability=="available")
-        if payload.deadline_at:
-            dt = payload.deadline_at if payload.deadline_at.tzinfo else payload.deadline_at.replace(tzinfo=timezone.utc)
-            feasible = feasible and mins <= max(0, (dt - datetime.now(timezone.utc)).total_seconds()/60)
+            opt = next((o for o in advisor["options"] if o["feasible"] and o["type"] == advisor["chosen"]), None)
+            station = next((s for s in stations if opt and s["id"] == opt["station_id"]), None)
+            if opt and station:
+                into = cached_distance_km(origin, (station["latitude"], station["longitude"]))
+                if into is None:
+                    into = haversine_km(*origin, station["latitude"], station["longitude"]) * float(cfg.get("circuity_factor", 1.3))
+                out_leg = cached_distance_km((station["latitude"], station["longitude"]), dest)
+                if out_leg is None:
+                    out_leg = haversine_km(station["latitude"], station["longitude"], *dest) * float(cfg.get("circuity_factor", 1.3))
+                station_energy = energy_kwh(into, vd, load, cfg)
+                out_energy = energy_kwh(out_leg, vd, load, cfg)
+                soc_arr = max(0.0, v.soc * 100 - 100 * station_energy / max(usable, 0.001))
+                soc_dep = min(100.0, soc_arr + 100 * opt["energy_kwh"] / max(usable, 0.001))
+                power = min(float(station.get("power_kw") or 7), float(v.charging_power_kw or 7))
+                stop_minutes = (
+                    opt["energy_kwh"] / max(0.1, power * float(cfg.get("charge_effective_power_factor", 0.8))) * 60
+                    if opt["type"] == "charge"
+                    else float(cfg.get("swap_time_min", 3))
+                )
+                charging_stops = [{
+                    "station_id": station["id"],
+                    "name": station["name"],
+                    "latitude": station["latitude"],
+                    "longitude": station["longitude"],
+                    "type": station["type"],
+                    "operator": station["operator"],
+                    "connector_types": station["connector_types"],
+                    "connector_compatible": station.get("connector_compatible"),
+                    "availability": station["availability"],
+                    "availability_as_of": station["availability_as_of"],
+                    "source": station["source"],
+                    "source_url": station.get("source_url"),
+                    "warning": opt.get("warning"),
+                    "detour_km": opt["detour_km"],
+                    "estimated_charge_minutes": round(stop_minutes, 2),
+                    "soc_arrival_percent": round(soc_arr, 2),
+                    "soc_departure_percent": round(soc_dep, 2),
+                }]
+                ordered_pts = [origin, (station["latitude"], station["longitude"]), dest]
+                s_geom, s_geom_src, s_routed_km = route_geometry(ordered_pts)
+                route_geom = s_geom
+                route_geom_source = s_geom_src
+                if s_routed_km is not None:
+                    route_dist = float(s_routed_km)
+                    route_dist_source = "osrm" if s_geom_src == "osrm" else "cache"
+                else:
+                    route_dist = into + out_leg
+                route_energy = station_energy + out_energy
+                route_mins = route_dist / speed_kmph(vd, cfg) * 60 + stop_minutes
+                arrival_soc_pct = round(max(0.0, soc_dep - 100 * out_energy / max(usable, 0.001)), 2)
+                remaining = usable * arrival_soc_pct / 100
+                pairs = [(c, r) for c, r in zip(codes, reasons) if c not in ("BELOW_RESERVE", "NO_BATTERY_RANGE")]
+                codes = [c for c, _ in pairs]
+                reasons = [r for _, r in pairs]
+                feasible = load <= vd["payload_capacity_kg"] and v.availability == "available"
+
+        if deadline_at and slack is not None:
+            feasible = feasible and route_mins <= slack
+            if route_mins > slack and "DEADLINE_MISSED" not in codes:
+                codes.append("DEADLINE_MISSED")
+                reasons.append("Estimated travel time exceeds the deadline slack.")
         if not feasible and not codes:
             codes, reasons = ["NO_BATTERY_RANGE"], ["Vehicle cannot complete the trip within its reserve."]
-        wear = relative_wear_score(energy, vd, cfg); ledger = ledger_values(energy, wear, mins, 0, cfg)
-        margin_score = max(0, min(100, (remaining / max(usable, .01) - reserve / 100) * 100 / max(.01, 1-reserve/100)))
-        payload_fit = max(0, min(100, 100 - max(0, vd["payload_capacity_kg"]-load) / max(1, vd["payload_capacity_kg"])*35))
-        effective = energy_kwh(1.0,vd,load,cfg)
-        efficiency = min(100.0, 100.0*efficiency_best/max(effective,0.0001))
-        time_score = 100.0 if payload.deadline_at is None else max(0, min(100, 50 + (max(0,(payload.deadline_at.replace(tzinfo=timezone.utc) if payload.deadline_at.tzinfo is None else payload.deadline_at)-datetime.now(timezone.utc)).total_seconds()/60-mins)*2))
-        score=round(.25*margin_score+.25*payload_fit+.25*efficiency+.15*time_score+.10*100,2)
-        rankings.append({"vehicle_id":v.id,"rank":None,"score":score if feasible else None,"feasible":feasible,
-                         "reason_codes":codes,"reasons":reasons,"total_inr":ledger["total_inr"] if feasible else None,
-                         "relative_wear_score":round(wear,3) if feasible else None,
-                         "energy_kwh":round(energy,3),"energy_inr":ledger["energy_inr"],"wear_cost_inr":ledger["wear_inr"],
-                         "duration_minutes":round(mins,2),"arrival_soc_percent":round(max(0,remaining/usable*100),2) if usable else None,
-                         "co2_g":ledger["co2_g"],"needs_energy_stop":bool(advisor["required"])})
-        if feasible: candidates.append((ledger["total_inr"],v,vd,dist,mins,energy,usable,remaining,wear,ledger,score))
-    candidates.sort(key=lambda c: (c[0] + (c[8] if payload.objective == "battery_wear" else 0), -c[10]))
-    for rank, cand in enumerate(candidates,1):
-        next(x for x in rankings if x["vehicle_id"]==cand[1].id)["rank"]=rank
-    chosen=candidates[0] if candidates else None; run_id=None
+
+        late_min = max(0.0, route_mins - slack) if slack is not None else 0.0
+        wear = relative_wear_score(route_energy, vd, cfg)
+        ledger = ledger_values(route_energy, wear, route_mins, late_min, cfg)
+        reserve_ok = (arrival_soc_pct is not None and arrival_soc_pct >= reserve)
+        veh_explanation = [
+            f"{v.display_name} starts at {v.soc * 100:.0f}% SoC with {load:g} kg payload (one-way trip).",
+            f"Estimated {route_energy:.2f} kWh over {route_dist:.1f} km ({route_mins:.0f} min) with arrival SoC {arrival_soc_pct:.0f}%." if arrival_soc_pct is not None else f"Estimated {route_energy:.2f} kWh over {route_dist:.1f} km ({route_mins:.0f} min).",
+        ]
+        if charging_stops:
+            veh_explanation.append(f"Includes a {charging_stops[0]['type']} stop at {charging_stops[0]['name']} (+{charging_stops[0]['estimated_charge_minutes']:.0f} min).")
+
+        details_by_vehicle[v.id] = {
+            "advisor": advisor,
+            "stations": stations,
+            "charging_stops": charging_stops,
+            "distance_km": round(route_dist, 3),
+            "duration_minutes": round(route_mins, 2),
+            "energy_kwh": round(route_energy, 3),
+            "arrival_soc_percent": arrival_soc_pct,
+            "reserve_satisfied": reserve_ok,
+            "geometry": route_geom,
+            "geometry_source": route_geom_source,
+            "distance_source": route_dist_source,
+            "wear": wear,
+            "ledger": ledger,
+            "explanation": veh_explanation,
+        }
+        rankings.append({
+            "vehicle_id": v.id,
+            "rank": None,
+            "score": None,
+            "feasible": feasible,
+            "reason_codes": codes,
+            "reasons": reasons,
+            "total_inr": ledger["total_inr"] if feasible else None,
+            "relative_wear_score": round(wear, 3) if feasible else None,
+            "energy_kwh": round(route_energy, 3),
+            "energy_inr": ledger["energy_inr"],
+            "wear_cost_inr": ledger["wear_inr"],
+            "time_inr": ledger["time_inr"],
+            "late_penalty_inr": ledger["late_penalty_inr"],
+            "duration_minutes": round(route_mins, 2),
+            "start_soc_percent": round(v.soc * 100, 2),
+            "arrival_soc_percent": arrival_soc_pct,
+            "reserve_soc_percent": reserve,
+            "reserve_satisfied": reserve_ok,
+            "distance_km": round(route_dist, 3),
+            "co2_g": ledger["co2_g"],
+            "needs_energy_stop": bool(advisor["required"]),
+            "geometry": route_geom,
+            "geometry_source": route_geom_source,
+            "distance_source": route_dist_source,
+            "charging_stops": charging_stops,
+            "energy_advisor": advisor if advisor["required"] else None,
+            "explanation": veh_explanation,
+        })
+        if feasible:
+            candidates.append((ledger["total_inr"], v, vd, route_dist, route_mins, route_energy, usable, remaining, wear, ledger, 0.0))
+
+    standard_candidate = min(candidates, key=lambda c: (_single_route_objective(c, "standard", objective, cfg), c[8])) if candidates else None
+    ever_candidate = min(candidates, key=lambda c: (_single_route_objective(c, "ever", objective, cfg), c[8])) if candidates else None
+    candidates.sort(key=lambda c: (_single_route_objective(c, "ever", objective, cfg), c[8]))
+
+    # Derive suitability score directly from the ranking objective so Rank #1 always has the highest score.
+    best_obj = _single_route_objective(candidates[0], "ever", objective, cfg) if candidates else 1.0
+    scored_candidates = []
+    for rank, cand in enumerate(candidates, 1):
+        obj = _single_route_objective(cand, "ever", objective, cfg)
+        aligned_score = round(max(1.0, min(100.0, 100.0 * best_obj / max(obj, 0.001))), 2)
+        rk = next(x for x in rankings if x["vehicle_id"] == cand[1].id)
+        rk["rank"] = rank
+        rk["score"] = aligned_score
+        scored_candidates.append((*cand[:-1], aligned_score))
+    candidates = scored_candidates
+
+    chosen = candidates[0] if candidates else None
     if chosen:
-        _,v,vd,dist,mins,energy,usable,remaining,wear,ledger,score=chosen
-        advisor,stations=advisor_by_vehicle[v.id]
-        geometry, geometry_source, routed_km = route_geometry([origin,dest])
-        if routed_km is not None and matrix_source in ("haversine",):
-            dist=routed_km; mins=dist/speed_kmph(vd,cfg)*60; energy=energy_kwh(dist,vd,load,cfg)
-        route={"distance_km":round(dist,3),"duration_minutes":round(mins,2),"geometry":geometry,"geometry_source":geometry_source,"distance_source":matrix_sources[0][1]}
-        energy_block={"estimated_kwh":round(energy,3),"start_soc_percent":round(v.soc*100,2),"arrival_soc_percent":round(max(0,remaining/usable*100),2) if usable else None,"reserve_soc_percent":reserve,"reserve_satisfied":remaining>=usable*reserve/100}
-        battery={"relative_wear_score":round(wear,3),"wear_cost_inr":ledger["wear_inr"],"explanation":"Relative wear proxy based on route energy and battery health.","is_heuristic":True}
-        near=[{**to_station(s),"connector_compatible": None if not s.connector_types else v.connector_type in s.connector_types} for s in stations_db if haversine_km(*origin,s.latitude,s.longitude)<=25][:10]
-        explanation=["Vehicle starts at the origin; energy is estimated one-way from origin to destination.",f"Selected {v.display_name} with suitability score {score:.1f}."]
-        warnings=[] if matrix_source in ("osrm","cache") else ["OSRM routing was unavailable; distance uses haversine × circuity and geometry is straight-line."]
-        std=candidates[0]
-        comparison={"standard_vehicle_id":std[1].id,"evision_vehicle_id":v.id,"changed":False,"delta_total_inr":0.0,"delta_relative_wear":0.0,"delta_minutes":0.0,"explanations":["Comparison uses the same feasible vehicle ranking in this prototype."]} if payload.mode=="compare" else None
-        charging_stops=[]
-        if advisor["required"] and advisor["chosen"] in ("charge","swap"):
-            opt=next(o for o in advisor["options"] if o["feasible"] and o["type"]==advisor["chosen"])
-            station=next((s for s in stations if s["id"]==opt["station_id"]),None)
-            if station:
-                into=haversine_km(*origin,station["latitude"],station["longitude"])*float(cfg.get("circuity_factor",1.3))
-                station_energy=energy_kwh(into,vd,load,cfg)
-                arrival_soc=max(0,v.soc*100-100*station_energy/max(usable,.001))
-                power=min(float(station.get("power_kw") or 7),float(v.charging_power_kw or 7))
-                stop_minutes=(opt["energy_kwh"]/max(.1,power*float(cfg.get("charge_effective_power_factor",.8)))*60) if opt["type"]=="charge" else float(cfg.get("swap_time_min",3))
-                charging_stops=[{"station_id":station["id"],"name":station["name"],"latitude":station["latitude"],"longitude":station["longitude"],"type":station["type"],"operator":station["operator"],"connector_types":station["connector_types"],"connector_compatible":True,"availability":station["availability"],"availability_as_of":station["availability_as_of"],"source":station["source"],"detour_km":opt["detour_km"],"estimated_charge_minutes":round(stop_minutes,2),"soc_arrival_percent":round(arrival_soc,2),"soc_departure_percent":round(min(100,arrival_soc+100*opt["energy_kwh"]/max(usable,.001)),2)}]
-                energy_block["arrival_soc_percent"]=charging_stops[0]["soc_departure_percent"]
-                energy_block["reserve_satisfied"]=energy_block["arrival_soc_percent"]>=reserve
-        ordered_points=[origin]+[(s["latitude"],s["longitude"]) for s in charging_stops]+[dest]
-        geometry,geometry_source,routed_km=route_geometry(ordered_points)
-        route["geometry"]=geometry; route["geometry_source"]=geometry_source
-        if routed_km is not None:
-            route["distance_km"]=round(routed_km,3); route["distance_source"]="osrm" if geometry_source=="osrm" else "cache"
-        route["duration_minutes"]=round(route["distance_km"]/speed_kmph(vd,cfg)*60+sum(s["estimated_charge_minutes"] for s in charging_stops),2)
-        response={"optimization_id":0,"status":"success","data_source":"live","recommended_vehicle_id":v.id,"suitability_score":score,"route":route,"energy":energy_block,"battery_life":battery,"energy_advisor":advisor if advisor["required"] else None,"ledger":ledger,"charging_stops":charging_stops,"nearby_stations":near,"vehicle_rankings":rankings,"explanation":explanation,"comparison":comparison,"warnings":warnings}
+        _, v, vd, dist, mins, energy, usable, remaining, wear, ledger, score = chosen
+        detail = details_by_vehicle[v.id]
+        advisor = detail["advisor"]
+        stations = detail["stations"]
+        charging_stops = detail["charging_stops"]
+        route = {
+            "distance_km": detail["distance_km"],
+            "duration_minutes": detail["duration_minutes"],
+            "geometry": detail["geometry"],
+            "geometry_source": detail["geometry_source"],
+            "distance_source": detail["distance_source"],
+        }
+        energy_block = {
+            "estimated_kwh": detail["energy_kwh"],
+            "start_soc_percent": round(v.soc * 100, 2),
+            "arrival_soc_percent": detail["arrival_soc_percent"],
+            "reserve_soc_percent": reserve,
+            "reserve_satisfied": detail["reserve_satisfied"],
+        }
+        battery = {
+            "relative_wear_score": round(wear, 3),
+            "wear_cost_inr": ledger["wear_inr"],
+            "explanation": "Relative wear proxy based on route energy and battery health.",
+            "is_heuristic": True,
+        }
+        near = [
+            {**to_station(s), "connector_compatible": (None if not v.connector_type or not [c for c in (s.connector_types or []) if c not in ("unknown", "other")] else v.connector_type in s.connector_types)}
+            for s in stations_db
+            if haversine_km(*origin, s.latitude, s.longitude) <= 25
+        ][:10]
+        explanation = [
+            "Vehicle starts at the origin; energy is estimated one-way from origin to destination.",
+            f"Selected {v.display_name} with suitability score {score:.1f} (lowest objective cost).",
+        ]
+        if charging_stops:
+            explanation.append(f"Planned {charging_stops[0]['type']} stop at {charging_stops[0]['name']} to satisfy reserve.")
+        warnings = [] if matrix_source in ("osrm", "cache") else ["OSRM routing was unavailable; distance uses haversine × circuity and geometry is straight-line."]
+        comparison = None
+        if mode == "compare" and standard_candidate and ever_candidate:
+            delta_total = round(ever_candidate[9]["total_inr"] - standard_candidate[9]["total_inr"], 2)
+            delta_wear = round(ever_candidate[8] - standard_candidate[8], 2)
+            delta_minutes = round(ever_candidate[4] - standard_candidate[4], 2)
+            explanations = [f"Standard selects {standard_candidate[1].display_name}; EVer selects {ever_candidate[1].display_name} using its wear-aware assignment objective."]
+            if standard_candidate[1].id == ever_candidate[1].id:
+                explanations.append("Both modes select the same vehicle and one-way route, so the shared true-cost ledger has zero deltas.")
+            if delta_total < 0:
+                explanations.append(f"EVer saves ₹{abs(delta_total):.2f} on the selected one-way routes.")
+            elif delta_total > 0:
+                explanations.append(f"EVer costs ₹{delta_total:.2f} more on the selected one-way routes.")
+            else:
+                explanations.append("Both selected one-way routes have the same ledger total.")
+            if delta_wear < 0:
+                explanations.append(f"EVer reduces relative wear by {abs(delta_wear):.2f} points.")
+            elif delta_wear > 0:
+                explanations.append(f"EVer increases relative wear by {delta_wear:.2f} points.")
+            else:
+                explanations.append("Both selected one-way routes have the same relative wear score.")
+            if delta_minutes > 0:
+                explanations.append(f"EVer takes {delta_minutes:.2f} minutes longer.")
+            elif delta_minutes < 0:
+                explanations.append(f"EVer saves {abs(delta_minutes):.2f} minutes.")
+            comparison = {
+                "standard_vehicle_id": standard_candidate[1].id,
+                "ever_vehicle_id": ever_candidate[1].id,
+                "changed": standard_candidate[1].id != ever_candidate[1].id,
+                "delta_total_inr": delta_total,
+                "delta_relative_wear": delta_wear,
+                "delta_minutes": delta_minutes,
+                "explanations": explanations,
+            }
+        response = {
+            "optimization_id": 0,
+            "status": "success",
+            "data_source": "live",
+            "recommended_vehicle_id": v.id,
+            "suitability_score": score,
+            "route": route,
+            "energy": energy_block,
+            "battery_life": battery,
+            "energy_advisor": advisor if advisor["required"] else None,
+            "ledger": ledger,
+            "charging_stops": charging_stops,
+            "nearby_stations": near,
+            "vehicle_rankings": rankings,
+            "explanation": explanation,
+            "comparison": comparison,
+            "warnings": warnings,
+        }
     else:
-        response={"optimization_id":0,"status":"infeasible","data_source":"live","recommended_vehicle_id":None,"suitability_score":None,"route":None,"energy":None,"battery_life":None,"energy_advisor":None,"ledger":None,"charging_stops":[],"nearby_stations":[],"vehicle_rankings":rankings,"explanation":["No available vehicle can complete this one-way trip within constraints."],"comparison":None,"warnings":[]}
-    response = RouteRecommendResponse.model_validate(response).model_dump(mode="json")
-    run=OptimizationRun(user_id=user.id,request_snapshot={"kind":"recommend","body":payload.model_dump(mode="json")},result_json=response)
-    db.add(run); db.commit(); db.refresh(run); response["optimization_id"]=run.id; run.result_json=response; db.commit()
+        response = {
+            "optimization_id": 0,
+            "status": "infeasible",
+            "data_source": "live",
+            "recommended_vehicle_id": None,
+            "suitability_score": None,
+            "route": None,
+            "energy": None,
+            "battery_life": None,
+            "energy_advisor": None,
+            "ledger": None,
+            "charging_stops": [],
+            "nearby_stations": [],
+            "vehicle_rankings": rankings,
+            "explanation": ["No available vehicle can complete this one-way trip within constraints."],
+            "comparison": None,
+            "warnings": [],
+        }
+    return RouteRecommendResponse.model_validate(response).model_dump(mode="json")
+
+
+@router.post("/route/recommend", response_model=RouteRecommendResponse)
+def recommend(payload: RouteRecommendRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    cfg = load_config()
+    origin = (payload.origin.latitude, payload.origin.longitude)
+    dest = (payload.destination.latitude, payload.destination.longitude)
+    load = payload.payload_kg or 0.0
+    query = db.query(Vehicle).filter(Vehicle.user_id == user.id)
+    if payload.vehicle_ids is not None:
+        query = query.filter(Vehicle.id.in_(payload.vehicle_ids))
+    vehicles = query.order_by(Vehicle.id).all()
+    stations_db = db.query(Station).all()
+    reserve = payload.reserve_soc_percent if payload.reserve_soc_percent is not None else RESERVE
+    response = _compute_single_route(
+        origin, dest, load, reserve, payload.deadline_at, payload.objective,
+        payload.mode, payload.allow_charging_stops, vehicles, stations_db, cfg,
+    )
+    snapshot = json.loads(json.dumps({
+        "kind": "recommend",
+        "body": payload.model_dump(mode="json"),
+        "inputs": {
+            "vehicles": [to_vehicle(v) for v in vehicles],
+            "stations": [to_station(s) for s in stations_db],
+        },
+    }, default=lambda x: x.isoformat() if isinstance(x, datetime) else str(x)))
+    run = OptimizationRun(user_id=user.id, request_snapshot=snapshot, result_json=response)
+    db.add(run)
+    db.commit()
+    db.refresh(run)
+    response["optimization_id"] = run.id
+    run.result_json = response
+    db.commit()
     return response
 
 
 def _fleet_plan(deliveries, vehicles, depot, cfg, reserve_pct, mode, forced_assignments=None, stations=None):
-    # Greedy insertion by priority; cost includes distance, time, energy and (for EVision) wear.
+    # Greedy insertion by priority; cost includes distance, time, energy and (for EVer) wear.
     def road_km(a,b):
         cached=cached_distance_km(a,b)
         return cached if cached is not None else haversine_km(*a,*b)*float(cfg.get("circuity_factor",1.3))
@@ -215,7 +474,7 @@ def _fleet_plan(deliveries, vehicles, depot, cfg, reserve_pct, mode, forced_assi
             speed=speed_kmph(vd,cfg); mins=(to_d+back)/speed*60+d.service_minutes
             cost=to_d*cfg["c_dist_inr_per_km"]+mins*cfg["c_time_inr_per_min"]+e*cfg["tariff_inr_per_kwh"]["standard"]
             wear=relative_wear_score(e,vd,cfg)
-            if mode=="evision": cost+=wear_cost_inr(wear,cfg)
+            if mode=="ever": cost+=wear_cost_inr(wear,cfg)
             candidates.append((cost,v,to_d,back,e,mins,wear,usable))
         if not candidates:
             codes=[]; reasons=[]
@@ -252,8 +511,13 @@ def _fleet_plan(deliveries, vehicles, depot, cfg, reserve_pct, mode, forced_assi
         points=[(depot[0],depot[1])]+[(d.dest_lat,d.dest_lon) for d in assigned]+[depot]
         route_advisor=_advisor(v,dta["energy"],usable,stations or [],cfg,depot,(assigned[-1].dest_lat,assigned[-1].dest_lon),reserve_pct*100)
         geometry, geometry_source, routed_km = route_geometry(points)
+        end_soc_pct = round(max(0, (v.soc * usable - dta["energy"]) / max(usable, 0.001) * 100), 2)
+        reserve_ok = all(
+            s.get("soc_arrival_percent") is None or s["soc_arrival_percent"] >= reserve_pct * 100
+            for s in dta["stops"][1:]
+        )
         fleet_routes.append({"vehicle_id":v.id,"delivery_ids":[d.id for d in assigned],"route":{"distance_km":round(routed_km if routed_km is not None else dta["distance"],3),"duration_minutes":round(dta["minutes"],2),"geometry":geometry,"geometry_source":geometry_source,"distance_source":"osrm" if routed_km is not None else "estimated"},
-          "energy":{"estimated_kwh":round(dta["energy"],3),"start_soc_percent":round(v.soc*100,2),"arrival_soc_percent":round(max(0,(v.soc*vd["battery_capacity_kwh"]*vd["soh_percent"]/100-dta["energy"])/(vd["battery_capacity_kwh"]*vd["soh_percent"]/100)*100),2),"reserve_soc_percent":reserve_pct*100,"reserve_satisfied":True},
+          "energy":{"estimated_kwh":round(dta["energy"],3),"start_soc_percent":round(v.soc*100,2),"arrival_soc_percent":end_soc_pct,"reserve_soc_percent":reserve_pct*100,"reserve_satisfied":reserve_ok},
           "battery_life":{"relative_wear_score":round(wear,3),"wear_cost_inr":ledger["wear_inr"],"explanation":"Relative wear is a heuristic proxy.","is_heuristic":True},"energy_advisor":route_advisor if route_advisor["required"] else None,"ledger":ledger,"charging_stops":[],"stops":dta["stops"],"suitability_score":None,"explanation":["Route starts and ends at depot; energy includes return leg."]})
         summary["vehicles_used"]+=1; summary["deliveries_assigned"]+=len(assigned); summary["distance_km"]+=dta["distance"]; summary["energy_kwh"]+=dta["energy"]; summary["duration_minutes"]+=dta["minutes"]; summary["relative_wear_score"]+=wear; summary["total_inr"]+=ledger["total_inr"]; summary["co2_g"]+=ledger["co2_g"]
     summary={k:round(v,2) for k,v in summary.items()}
@@ -261,42 +525,56 @@ def _fleet_plan(deliveries, vehicles, depot, cfg, reserve_pct, mode, forced_assi
 
 
 def _postprocess_fleet(result, deliveries, vehicles, depot, cfg, reserve, mode, stations):
-    delivery_map={d.id:d for d in deliveries}; vehicle_map={v.id:v for v in vehicles}
-    forced={r["vehicle_id"]:list(r["delivery_ids"]) for r in result["routes"]}
-    failed=[]
-    for route in result["routes"]:
-        failure=postprocess_route(route,vehicle_map[route["vehicle_id"]],delivery_map,depot,stations,cfg,reserve)
-        if failure:
-            failed.append(failure)
-            if failure["delivery_id"] in forced.get(route["vehicle_id"],[]): forced[route["vehicle_id"]].remove(failure["delivery_id"])
-        ordered=[(float(s["latitude"]),float(s["longitude"])) for s in route.get("stops",[])]
-        if len(ordered)>=2:
-            geom, geom_source, road_km=route_geometry(ordered)
-            route["route"]["geometry"]=geom; route["route"]["geometry_source"]=geom_source
-            if road_km is not None:
-                route["route"]["distance_km"]=round(road_km,3)
-                route["route"]["distance_source"]="osrm" if geom_source=="osrm" else "cache"
-    if failed:
-        # Rebuild response numbers from the current assignments only; the solver is not re-run.
-        result=_fleet_plan(deliveries,vehicles,depot,cfg,reserve,mode,forced,stations)
-        for failure in failed:
-            item=next((x for x in result["unassigned"] if x["delivery_id"]==failure["delivery_id"]),None)
+    delivery_map = {d.id: d for d in deliveries}
+    vehicle_map = {v.id: v for v in vehicles}
+    forced = {r["vehicle_id"]: list(r["delivery_ids"]) for r in result["routes"]}
+    dropped_reasons = {}
+
+    for _ in range(len(deliveries) + 1):
+        failed = []
+        for route in result["routes"]:
+            failure = postprocess_route(route, vehicle_map[route["vehicle_id"]], delivery_map, depot, stations, cfg, reserve)
+            if failure:
+                failed.append(failure)
+                dropped_reasons[failure["delivery_id"]] = (failure["reason_codes"], failure["reasons"])
+                if failure["delivery_id"] in forced.get(route["vehicle_id"], []):
+                    forced[route["vehicle_id"]].remove(failure["delivery_id"])
+            ordered = [(float(s["latitude"]), float(s["longitude"])) for s in route.get("stops", [])]
+            if len(ordered) >= 2:
+                geom, geom_source, road_km = route_geometry(ordered)
+                route["route"]["geometry"] = geom
+                route["route"]["geometry_source"] = geom_source
+                if road_km is not None:
+                    route["route"]["distance_km"] = round(road_km, 3)
+                    route["route"]["distance_source"] = "osrm" if geom_source == "osrm" else "cache"
+        if not failed:
+            break
+        result = _fleet_plan(deliveries, vehicles, depot, cfg, reserve, mode, forced, stations)
+        for did, (codes, reasons) in dropped_reasons.items():
+            item = next((x for x in result["unassigned"] if x["delivery_id"] == did), None)
             if item:
-                item["reason_codes"]=failure["reason_codes"]; item["reasons"]=failure["reasons"]
-    routes=result["routes"]
-    summary=result["summary"]
-    summary["vehicles_used"]=len(routes)
-    summary["deliveries_assigned"]=sum(len(r["delivery_ids"]) for r in routes)
-    for key,path in (("distance_km",("route","distance_km")),("duration_minutes",("route","duration_minutes")),
-                     ("energy_kwh",("energy","estimated_kwh")),("relative_wear_score",("battery_life","relative_wear_score")),
-                     ("total_inr",("ledger","total_inr")),("co2_g",("ledger","co2_g"))):
-        summary[key]=round(sum(float(r[path[0]][path[1]]) for r in routes),2)
+                item["reason_codes"] = codes
+                item["reasons"] = reasons
+
+    routes = result["routes"]
+    summary = result["summary"]
+    summary["vehicles_used"] = len(routes)
+    summary["deliveries_assigned"] = sum(len(r["delivery_ids"]) for r in routes)
+    for key, path in (
+        ("distance_km", ("route", "distance_km")),
+        ("duration_minutes", ("route", "duration_minutes")),
+        ("energy_kwh", ("energy", "estimated_kwh")),
+        ("relative_wear_score", ("battery_life", "relative_wear_score")),
+        ("total_inr", ("ledger", "total_inr")),
+        ("co2_g", ("ledger", "co2_g")),
+    ):
+        summary[key] = round(sum(float(r[path[0]][path[1]]) for r in routes), 2)
     return result
 
 
 def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
     reserve=(payload.reserve_soc_percent if payload.reserve_soc_percent is not None else RESERVE)/100
-    modes=("standard","evision") if payload.mode=="compare" else (payload.mode,)
+    modes=("standard","ever") if payload.mode=="compare" else (payload.mode,)
     results={}; solver_fallback=False
     matrix_points=[depot]+[(d.dest_lat,d.dest_lon) for d in deliveries]
     points_with_stations=matrix_points+[(float(s["latitude"]),float(s["longitude"])) for s in stations]
@@ -315,30 +593,30 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
         results[mode]=_postprocess_fleet(results[mode],deliveries,vehicles,depot,cfg,reserve,mode,stations)
     comparison=None
     if len(modes)==2:
-        a,b=results["standard"],results["evision"]
+        a,b=results["standard"],results["ever"]
         amap={r["vehicle_id"]:r["delivery_ids"] for r in a["routes"]}; bmap={r["vehicle_id"]:r["delivery_ids"] for r in b["routes"]}
         changed=sorted(k for k in set(amap)|set(bmap) if amap.get(k)!=bmap.get(k))
         vehicle_by_id={v.id:v for v in vehicles}
         delta_total=round(b["summary"]["total_inr"]-a["summary"]["total_inr"],2)
         delta_wear=round(b["summary"]["relative_wear_score"]-a["summary"]["relative_wear_score"],2)
         delta_minutes=round(b["summary"]["duration_minutes"]-a["summary"]["duration_minutes"],2)
-        explanations=["Each mode reports the same energy, wear, time, and late-penalty ledger components; EVision weights battery wear more heavily during assignment."]
+        explanations=["Each mode reports the same energy, wear, time, and late-penalty ledger components; EVer weights battery wear more heavily during assignment."]
         if delta_total < 0:
-            explanations.append(f"EVision saves ₹{abs(delta_total):.2f} in total route cost.")
+            explanations.append(f"EVer saves ₹{abs(delta_total):.2f} in total route cost.")
         elif delta_total > 0:
-            explanations.append(f"EVision costs ₹{delta_total:.2f} more in total route cost.")
+            explanations.append(f"EVer costs ₹{delta_total:.2f} more in total route cost.")
         else:
-            explanations.append("EVision and Standard have the same total route cost.")
+            explanations.append("EVer and Standard have the same total route cost.")
         if delta_wear < 0:
-            explanations.append(f"EVision reduces relative wear by {abs(delta_wear):.2f} points.")
+            explanations.append(f"EVer reduces relative wear by {abs(delta_wear):.2f} points.")
         elif delta_wear > 0:
-            explanations.append(f"EVision increases relative wear by {delta_wear:.2f} points.")
+            explanations.append(f"EVer increases relative wear by {delta_wear:.2f} points.")
         else:
-            explanations.append("EVision and Standard have the same relative wear score.")
+            explanations.append("EVer and Standard have the same relative wear score.")
         if delta_minutes > 0:
-            explanations.append(f"EVision takes {delta_minutes:.2f} minutes longer.")
+            explanations.append(f"EVer takes {delta_minutes:.2f} minutes longer.")
         elif delta_minutes < 0:
-            explanations.append(f"EVision saves {abs(delta_minutes):.2f} minutes.")
+            explanations.append(f"EVer saves {abs(delta_minutes):.2f} minutes.")
         for vehicle_id in changed:
             vehicle=vehicle_by_id.get(vehicle_id)
             if vehicle is None or vehicle.soh is None: continue
@@ -350,10 +628,15 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
                 vd=_vehicle_dict(vehicle); current_rate=relative_wear_score(1,vd,cfg)
                 best_rate=min((relative_wear_score(1,_vehicle_dict(other),cfg) for other in vehicles),default=current_rate)
                 increase=round((current_rate/max(best_rate,.001)-1)*100)
-                explanations.append(f"{vehicle.display_name} (SoH {vehicle.soh*100:.0f}%) received less load under EVision ({new_load:g} kg vs {old_load:g} kg); its wear cost/kWh is {increase}% higher than the lowest-wear vehicle.")
+                explanations.append(f"{vehicle.display_name} (SoH {vehicle.soh*100:.0f}%) received less load under EVer ({new_load:g} kg vs {old_load:g} kg); its wear cost/kWh is {increase}% higher than the lowest-wear vehicle.")
         comparison={"delta_total_inr":delta_total,"delta_relative_wear":delta_wear,"delta_minutes":delta_minutes,"changed_vehicle_ids":changed,"explanations":explanations}
     status="success" if all(not r["unassigned"] for r in results.values()) else "partial"
-    warnings=["OSRM routing unavailable; estimated distances and straight-line geometry are used."]
+    warnings=[]
+    if matrix_source=="haversine":
+        warnings.append("OSRM distance routing and cache were unavailable; estimated distances are used.")
+    if any(route.get("route",{}).get("geometry_source")=="straight_line"
+           for fleet in results.values() for route in fleet.get("routes",[])):
+        warnings.append("OSRM road geometry is unavailable for one or more ordered stop lists; straight-line geometry is used for those routes.")
     if solver_fallback: warnings.append("OR-Tools returned an error or no assignment; greedy fallback was used.")
     response={"optimization_id":0,"status":status,"data_source":"live","matrix_source":matrix_source,"results":results,"comparison":comparison,"warnings":warnings}
     return OptimizeResponse.model_validate(response).model_dump(mode="json")
@@ -411,8 +694,109 @@ def _copy_delivery(row):
 
 def _assignment_map(result):
     fleets=result.get("results",{})
-    fleet=fleets.get("evision") or next(iter(fleets.values()),{"routes":[]})
+    fleet=fleets.get("ever") or next(iter(fleets.values()),{"routes":[]})
     return {int(r["vehicle_id"]):sorted(int(i) for i in r["delivery_ids"]) for r in fleet.get("routes",[])}
+
+
+def _copy_station(row):
+    data = dict(row)
+    parse_dt = lambda val: datetime.fromisoformat(val.replace("Z", "+00:00")) if isinstance(val, str) else val
+    return SimpleNamespace(
+        id=str(data["id"]),
+        name=data.get("name", str(data["id"])),
+        latitude=float(data["latitude"]),
+        longitude=float(data["longitude"]),
+        type=data.get("type", "charger"),
+        operator=data.get("operator"),
+        connector_types=list(data.get("connector_types") or []),
+        power_kw=data.get("power_kw"),
+        tariff_inr_per_kwh=data.get("tariff_inr_per_kwh"),
+        swap_price_inr_per_kwh=data.get("swap_price_inr_per_kwh"),
+        swap_networks=list(data.get("swap_networks") or []),
+        availability=data.get("availability", "unknown"),
+        availability_as_of=parse_dt(data.get("availability_as_of")),
+        source=data.get("source", "seed"),
+        sources=list(data.get("sources") or []),
+        data_confidence=data.get("data_confidence", "medium"),
+        last_verified_at=parse_dt(data.get("last_verified_at")),
+        attribution=data.get("attribution"),
+        city=data.get("city"),
+        state=data.get("state"),
+        overridden=bool(data.get("overridden", False)),
+    )
+
+
+def _recommend_to_fleet_result(rec, origin, dest):
+    if not rec.get("recommended_vehicle_id") or not rec.get("route"):
+        return {
+            "summary": {
+                "vehicles_used": 0,
+                "deliveries_assigned": 0,
+                "distance_km": 0.0,
+                "energy_kwh": 0.0,
+                "duration_minutes": 0.0,
+                "relative_wear_score": 0.0,
+                "total_inr": 0.0,
+                "co2_g": 0.0,
+            },
+            "routes": [],
+            "unassigned": [],
+        }
+    stops = [{
+        "type": "depot",
+        "ref_id": None,
+        "latitude": origin[0],
+        "longitude": origin[1],
+        "eta_minutes": 0.0,
+        "soc_arrival_percent": rec["energy"]["start_soc_percent"],
+        "soc_departure_percent": rec["energy"]["start_soc_percent"],
+    }]
+    for cs in rec.get("charging_stops", []):
+        stops.append({
+            "type": cs["type"],
+            "ref_id": str(cs["station_id"]),
+            "latitude": cs["latitude"],
+            "longitude": cs["longitude"],
+            "eta_minutes": round(cs["estimated_charge_minutes"] or 0.0, 2),
+            "soc_arrival_percent": cs["soc_arrival_percent"],
+            "soc_departure_percent": cs["soc_departure_percent"],
+        })
+    stops.append({
+        "type": "delivery",
+        "ref_id": None,
+        "latitude": dest[0],
+        "longitude": dest[1],
+        "eta_minutes": rec["route"]["duration_minutes"],
+        "soc_arrival_percent": rec["energy"]["arrival_soc_percent"],
+        "soc_departure_percent": None,
+    })
+    route_item = {
+        "vehicle_id": rec["recommended_vehicle_id"],
+        "delivery_ids": [],
+        "route": rec["route"],
+        "energy": rec["energy"],
+        "battery_life": rec["battery_life"],
+        "energy_advisor": rec["energy_advisor"],
+        "ledger": rec["ledger"],
+        "charging_stops": rec.get("charging_stops", []),
+        "stops": stops,
+        "suitability_score": rec.get("suitability_score"),
+        "explanation": rec.get("explanation", []),
+    }
+    return {
+        "summary": {
+            "vehicles_used": 1,
+            "deliveries_assigned": 1,
+            "distance_km": round(float(rec["route"]["distance_km"]), 2),
+            "energy_kwh": round(float(rec["energy"]["estimated_kwh"]), 2),
+            "duration_minutes": round(float(rec["route"]["duration_minutes"]), 2),
+            "relative_wear_score": round(float(rec["battery_life"]["relative_wear_score"]), 2),
+            "total_inr": round(float(rec["ledger"]["total_inr"]), 2),
+            "co2_g": round(float(rec["ledger"]["co2_g"]), 2),
+        },
+        "routes": [route_item],
+        "unassigned": [],
+    }
 
 
 @router.post("/whatif",response_model=WhatIfResponse)
@@ -421,7 +805,138 @@ def whatif(payload:WhatIfRequest,user:User=Depends(current_user),db:Session=Depe
     if base is None: raise ApiError(404,"NOT_FOUND","Base optimization was not found.")
     if base.user_id!=user.id: raise ApiError(403,"FORBIDDEN","This optimization belongs to another user.")
     snapshot=base.request_snapshot or {}
-    if snapshot.get("kind")!="optimize": raise ApiError(422,"VALIDATION_ERROR","What-if requires a fleet optimization base run.",{"base_optimization_id":"must reference a fleet optimization"})
+    kind = snapshot.get("kind")
+    if kind not in ("optimize", "recommend"):
+        raise ApiError(422,"VALIDATION_ERROR","What-if requires a valid optimization or route recommendation base run.",{"base_optimization_id":"must reference a valid run"})
+
+    if kind == "recommend":
+        body = json.loads(json.dumps(snapshot.get("body", {})))
+        if not snapshot.get("inputs"):
+            q = db.query(Vehicle).filter(Vehicle.user_id == user.id)
+            if body.get("vehicle_ids") is not None:
+                q = q.filter(Vehicle.id.in_(body["vehicle_ids"]))
+            snapshot["inputs"] = {
+                "vehicles": [to_vehicle(v) for v in q.order_by(Vehicle.id).all()],
+                "stations": [to_station(s) for s in db.query(Station).all()],
+            }
+            snapshot["inputs"] = json.loads(json.dumps(snapshot["inputs"], default=lambda x: x.isoformat() if isinstance(x, datetime) else str(x)))
+        inputs = json.loads(json.dumps(snapshot["inputs"]))
+        vehicle_rows = inputs["vehicles"]
+        station_rows = inputs["stations"]
+        notes = []
+        req_payload_kg = float(body.get("payload_kg") or 0.0)
+        extra_deliveries = []
+        for mutation in payload.mutations:
+            if isinstance(mutation, WhatIfSetVehicle):
+                row = next((v for v in vehicle_rows if int(v["id"]) == mutation.vehicle_id), None)
+                if row is None:
+                    raise ApiError(404, "NOT_FOUND", "Vehicle is not part of the base input snapshot.")
+                if mutation.current_soc_percent is not None:
+                    row["current_soc_percent"] = mutation.current_soc_percent
+                if mutation.soh_percent is not None:
+                    row["soh_percent"] = mutation.soh_percent
+                notes.append(f"Changed vehicle {mutation.vehicle_id} battery state in the scenario copy.")
+            elif isinstance(mutation, WhatIfStationUnavailable):
+                row = next((s for s in station_rows if str(s["id"]) == mutation.station_id), None)
+                if row is None:
+                    raise ApiError(404, "NOT_FOUND", "Station is not part of the base input snapshot.")
+                row["availability"] = "unavailable"
+                notes.append(f"Marked station {mutation.station_id} unavailable in the scenario copy.")
+            elif isinstance(mutation, WhatIfScalePayload):
+                req_payload_kg = req_payload_kg * mutation.factor
+                notes.append(f"Scaled scenario route payload by {mutation.factor:g} (to {req_payload_kg:.1f} kg).")
+            elif isinstance(mutation, WhatIfAddDelivery):
+                extra_deliveries.append(mutation)
+                notes.append(f"Added extra delivery ({mutation.payload_kg:g} kg) in multi-stop scenario copy.")
+
+        vehicles = [_copy_vehicle(v) for v in vehicle_rows]
+        stations_ns = [_copy_station(s) for s in station_rows]
+        origin = (float(body["origin"]["latitude"]), float(body["origin"]["longitude"]))
+        dest = (float(body["destination"]["latitude"]), float(body["destination"]["longitude"]))
+        reserve = body.get("reserve_soc_percent")
+        reserve_val = float(reserve) if reserve is not None else RESERVE
+        deadline_val = datetime.fromisoformat(body["deadline_at"].replace("Z", "+00:00")) if body.get("deadline_at") else None
+
+        if extra_deliveries:
+            # Evaluate the main trip plus added delivery as a multi-stop fleet scenario copy.
+            synth_deliveries = [
+                SimpleNamespace(id=-1, user_id=0, dest_lat=dest[0], dest_lon=dest[1], dest_label=body["destination"].get("label"),
+                                payload_kg=max(0.1, req_payload_kg), priority=body.get("priority", "normal"),
+                                deadline_at=deadline_val, service_minutes=8, status="pending")
+            ]
+            for idx, m in enumerate(extra_deliveries, 2):
+                synth_deliveries.append(SimpleNamespace(
+                    id=-idx, user_id=0, dest_lat=float(m.destination.latitude), dest_lon=float(m.destination.longitude),
+                    dest_label=m.destination.label, payload_kg=float(m.payload_kg), priority=m.priority,
+                    deadline_at=m.deadline_at, service_minutes=8, status="pending"
+                ))
+            opt_req = OptimizeRequest(
+                depot=body["origin"],
+                delivery_ids=[d.id for d in synth_deliveries],
+                mode="compare" if body.get("mode") == "compare" else "ever",
+                objective=body.get("objective", "balanced"),
+                reserve_soc_percent=reserve_val,
+                allow_charging_stops=bool(body.get("allow_charging_stops", True)),
+                max_solve_seconds=4,
+            )
+            scenario = _calculate_optimize(opt_req, synth_deliveries, vehicles, origin, load_config(), station_rows)
+            scenario["optimization_id"] = base.id
+            base_rec = base.result_json or {}
+            base_total = float((base_rec.get("ledger") or {}).get("total_inr", 0.0))
+            base_mins = float((base_rec.get("route") or {}).get("duration_minutes", 0.0))
+            base_vid = base_rec.get("recommended_vehicle_id")
+            new_fleet = scenario["results"].get("ever") or next(iter(scenario["results"].values()), {"summary": {}, "routes": []})
+            new_vids = sorted(int(r["vehicle_id"]) for r in new_fleet.get("routes", []))
+            changed = sorted({*( [int(base_vid)] if base_vid is not None else [] ), *new_vids}) if new_vids != ([int(base_vid)] if base_vid is not None else []) else []
+            diff = {
+                "changed_vehicle_ids": changed,
+                "delta_total_inr": round(float(new_fleet.get("summary", {}).get("total_inr", 0.0)) - base_total, 2),
+                "delta_minutes": round(float(new_fleet.get("summary", {}).get("duration_minutes", 0.0)) - base_mins, 2),
+                "notes": notes + ["Scenario was calculated from a copied route snapshot; live records were not changed."],
+            }
+            return WhatIfResponse.model_validate({**scenario, "diff": diff})
+
+        rec = _compute_single_route(
+            origin, dest, req_payload_kg, reserve_val, deadline_val,
+            body.get("objective", "balanced"), body.get("mode", "ever"),
+            bool(body.get("allow_charging_stops", True)), vehicles, stations_ns, load_config(),
+        )
+        base_rec = base.result_json or {}
+        base_vid = base_rec.get("recommended_vehicle_id")
+        new_vid = rec.get("recommended_vehicle_id")
+        base_total = float((base_rec.get("ledger") or {}).get("total_inr", 0.0))
+        new_total = float((rec.get("ledger") or {}).get("total_inr", 0.0))
+        base_mins = float((base_rec.get("route") or {}).get("duration_minutes", 0.0))
+        new_mins = float((rec.get("route") or {}).get("duration_minutes", 0.0))
+        changed = []
+        if base_vid != new_vid:
+            changed = sorted(int(x) for x in {base_vid, new_vid} if x is not None)
+            base_name = next((v["display_name"] for v in vehicle_rows if int(v["id"]) == base_vid), f"#{base_vid}")
+            new_name = next((v["display_name"] for v in vehicle_rows if int(v["id"]) == new_vid), f"#{new_vid}" if new_vid is not None else "none")
+            notes.append(f"Recommended vehicle changed from {base_name} to {new_name}.")
+        elif new_vid is not None:
+            v_name = next((v["display_name"] for v in vehicle_rows if int(v["id"]) == new_vid), f"#{new_vid}")
+            notes.append(f"Recommended vehicle remained {v_name}.")
+        fleet_ever = _recommend_to_fleet_result(rec, origin, dest)
+        results = {"ever": fleet_ever}
+        scenario_status = "success" if rec.get("status") == "success" else "infeasible"
+        diff = {
+            "changed_vehicle_ids": changed,
+            "delta_total_inr": round(new_total - base_total, 2),
+            "delta_minutes": round(new_mins - base_mins, 2),
+            "notes": notes + ["Scenario was calculated from a copied route snapshot; live records were not changed."],
+        }
+        return WhatIfResponse.model_validate({
+            "optimization_id": base.id,
+            "status": scenario_status,
+            "data_source": "live",
+            "matrix_source": "cache" if rec.get("route") and rec["route"].get("distance_source") in ("osrm", "cache") else "haversine",
+            "results": results,
+            "comparison": None,
+            "warnings": rec.get("warnings", []),
+            "diff": diff,
+        })
+
     body=json.loads(json.dumps(snapshot.get("body",{})))
     if not snapshot.get("inputs"):
         ids=body.get("delivery_ids",[])
@@ -464,8 +979,8 @@ def whatif(payload:WhatIfRequest,user:User=Depends(current_user),db:Session=Depe
     old_map=_assignment_map(base.result_json or {}); new_map=_assignment_map(scenario)
     changed=sorted(i for i in set(old_map)|set(new_map) if old_map.get(i)!=new_map.get(i))
     old_fleets=(base.result_json or {}).get("results",{}); new_fleets=scenario.get("results",{})
-    old_fleet=old_fleets.get("evision") or next(iter(old_fleets.values()),{"summary":{}})
-    new_fleet=new_fleets.get("evision") or next(iter(new_fleets.values()),{"summary":{}})
+    old_fleet=old_fleets.get("ever") or next(iter(old_fleets.values()),{"summary":{}})
+    new_fleet=new_fleets.get("ever") or next(iter(new_fleets.values()),{"summary":{}})
     diff={"changed_vehicle_ids":changed,
           "delta_total_inr":round(float(new_fleet.get("summary",{}).get("total_inr",0))-float(old_fleet.get("summary",{}).get("total_inr",0)),2),
           "delta_minutes":round(float(new_fleet.get("summary",{}).get("duration_minutes",0))-float(old_fleet.get("summary",{}).get("duration_minutes",0)),2),
@@ -511,9 +1026,15 @@ def scenarios(user: User=Depends(current_user), db: Session=Depends(get_db)):
     depot={"latitude":DEFAULT_DEPOT["latitude"],"longitude":DEFAULT_DEPOT["longitude"],"label":DEFAULT_DEPOT["label"]}
     destination={"latitude":23.66,"longitude":80.06462,"label":"Bahoriband, Madhya Pradesh"}
     base={"depot":depot,"delivery_ids":ids,"mode":"compare","objective":"balanced","allow_charging_stops":True}
-    route={"origin":depot,"destination":destination,"payload_kg":150,"vehicle_ids":[scooter.id] if scooter else [],"allow_charging_stops":True,"mode":"evision"}
-    return {"items":[
-      {"id":"A","name":"Standard vs EVision fleet","description":"Compare assignments, route costs and battery wear across the seeded fleet.","optimize_request":base},
+    route={"origin":depot,"destination":destination,"payload_kg":150,"vehicle_ids":[scooter.id] if scooter else [],"allow_charging_stops":True,"mode":"ever"}
+    presets = [{"label": depot["label"], "latitude": depot["latitude"], "longitude": depot["longitude"], "is_preset": True}]
+    from ..regional import load_bounds
+    nagpur_box = load_bounds().get("cities", {}).get("Maharashtra", {}).get("Nagpur")
+    if isinstance(nagpur_box, list) and len(nagpur_box) == 4:
+      south, west, north, east = nagpur_box
+      presets.append({"label": "Nagpur depot preset", "latitude": (south + north) / 2, "longitude": (west + east) / 2, "is_preset": True})
+    return {"depot_presets": presets, "items":[
+      {"id":"A","name":"Standard vs EVer fleet","description":"Compare assignments, route costs and battery wear across the seeded fleet.","optimize_request":base},
       {"id":"B","name":"Station outage","description":"PATCH station seed-006 (Demo Swap 6) unavailable, then re-run fleet optimization.","optimize_request":base,"station_id":"seed-006","station_name":"Demo Swap 6"},
       {"id":"C","name":"Bahoriband long-haul","description":"150 kg one-way scooter route from the depot to Bahoriband; EV-02 should require an energy stop while a charged van can complete directly.","route_request":route,"van_vehicle_id":van.id if van else None},
       {"id":"D","name":"Swap versus charge break-even","description":"Compare daily per-kilometer charging and swapping costs with shift slack.","vehicle_ids":[v.id for v in vehicles if v.display_name.startswith(("EV-01","EV-02","EV-03","EV-04"))]},

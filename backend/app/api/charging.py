@@ -32,7 +32,7 @@ def create_charging_schedule(payload:ChargingScheduleRequest,user:User=Depends(c
         run=db.get(OptimizationRun,payload.optimization_id)
         if run is None:raise ApiError(404,"NOT_FOUND","Optimization run was not found.")
         if run.user_id!=user.id:raise ApiError(403,"FORBIDDEN","This optimization belongs to another user.")
-    result_fleet=((run.result_json or {}).get("results",{}).get("evision") if run else None) or {}
+    result_fleet=((run.result_json or {}).get("results",{}).get("ever") if run else None) or {}
     route_by_vehicle={int(r["vehicle_id"]):r for r in result_fleet.get("routes",[])}
     run_start=start
     if run:

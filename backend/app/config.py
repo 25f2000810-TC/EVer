@@ -25,7 +25,7 @@ def cors_origins():
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-evision-secret-change-me")
+JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-ever-secret-change-me")
 JWT_ALGORITHM = "HS256"
 TOKEN_MINUTES = 60 * 24
 FRONTEND_DIST = ROOT / "frontend" / "dist"

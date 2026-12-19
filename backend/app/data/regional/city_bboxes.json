@@ -1,0 +1,7 @@
+{
+  "note": "Coordinates require human review from an authoritative boundary source. Fetch scripts refuse to use missing bounds.",
+  "cities": {
+    "Madhya Pradesh": {"Indore": null, "Bhopal": null, "Jabalpur": null, "Gwalior": null, "Ujjain": null, "Sagar": null, "Rewa": null, "Satna": null},
+    "Maharashtra": {"Mumbai": null, "Pune": null, "Nagpur": null, "Nashik": null, "Chhatrapati Sambhajinagar": null, "Kolhapur": null, "Solapur": null, "Amravati": null}
+  }
+}

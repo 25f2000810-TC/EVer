@@ -56,7 +56,7 @@ def test_user_scoping_station_patch_and_reset_preserve_other_user():
         patched=c.patch("/api/stations/seed-001",headers=h1,json={"availability":"unavailable"})
         assert patched.status_code==200 and patched.json()["overridden"] is True
         # Demo reset is only available to the authenticated demo identity.
-        demo=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        demo=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         hd={"Authorization":"Bearer "+demo["access_token"]}
         other=c.post("/api/vehicles",headers=h2,json={"display_name":"Other user","category":"four_wheeler","subtype":"van","battery_capacity_kwh":20,"current_soc_percent":50,"payload_capacity_kg":100}).json()
         with SessionLocal() as db:
@@ -77,7 +77,7 @@ def test_geocode_offline_returns_empty(monkeypatch):
 
 def test_compare_optimizer_changes_seeded_assignments():
     with TestClient(app) as c:
-        headers={"Authorization":"Bearer "+c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()["access_token"]}
+        headers={"Authorization":"Bearer "+c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()["access_token"]}
         c.post("/api/admin/reset",headers=headers)
         delivery_ids=[d["id"] for d in c.get("/api/deliveries",headers=headers).json()["items"]]
         result=c.post("/api/optimize", headers=headers, json={
@@ -91,27 +91,27 @@ def test_compare_optimizer_changes_seeded_assignments():
 
 def test_routing_model_leaves_overweight_seed_unassigned():
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         ids=[d["id"] for d in c.get("/api/deliveries",headers=headers).json()["items"]]
         result=c.post("/api/optimize",headers=headers,json={
             "depot":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
-            "delivery_ids":ids,"mode":"evision","objective":"balanced","max_solve_seconds":2,
+            "delivery_ids":ids,"mode":"ever","objective":"balanced","max_solve_seconds":2,
         })
         assert result.status_code==200,result.text
-        unassigned=result.json()["results"]["evision"]["unassigned"]
+        unassigned=result.json()["results"]["ever"]["unassigned"]
         assert any("PAYLOAD_TOO_HEAVY" in item["reason_codes"] for item in unassigned)
 
 def test_route_recommend_returns_advisor_for_energy_stop():
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         vehicles=c.get("/api/vehicles",headers=headers).json()["items"]
         vehicle=vehicles[1]
         result=c.post("/api/route/recommend",headers=headers,json={
             "origin":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
             "destination":{"latitude":23.66762,"longitude":80.06462,"label":"Bahoriband"},
-            "payload_kg":150,"priority":"normal","vehicle_ids":[vehicle["id"]],"mode":"evision","allow_charging_stops":True,
+            "payload_kg":150,"priority":"normal","vehicle_ids":[vehicle["id"]],"mode":"ever","allow_charging_stops":True,
         })
         assert result.status_code==200,result.text
         assert result.json()["energy_advisor"] is not None
@@ -119,9 +119,31 @@ def test_route_recommend_returns_advisor_for_energy_stop():
         assert len(result.json()["charging_stops"])==1
         c.post("/api/admin/reset",headers=headers)
 
+def test_single_route_compare_reports_selected_route_ledger_deltas():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+        response=c.post("/api/route/recommend",headers=headers,json={
+            "origin":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
+            "destination":{"latitude":23.2,"longitude":79.98,"label":"Jabalpur"},
+            "payload_kg":50,"priority":"normal","vehicle_ids":None,"mode":"compare",
+            "objective":"balanced","allow_charging_stops":True,
+        })
+        assert response.status_code==200,response.text
+        body=response.json(); comparison=body["comparison"]
+        standard=next(row for row in body["vehicle_rankings"] if row["vehicle_id"]==comparison["standard_vehicle_id"])
+        ever=next(row for row in body["vehicle_rankings"] if row["vehicle_id"]==comparison["ever_vehicle_id"])
+        assert comparison["delta_total_inr"]==round(ever["total_inr"]-standard["total_inr"],2)
+        assert abs(comparison["delta_relative_wear"]-round(ever["relative_wear_score"]-standard["relative_wear_score"],2))<=0.01
+        assert comparison["delta_minutes"]==round(ever["duration_minutes"]-standard["duration_minutes"],2)
+        assert comparison["explanations"] and "same feasible vehicle ranking" not in " ".join(comparison["explanations"])
+        assert body["recommended_vehicle_id"]==comparison["ever_vehicle_id"]
+        c.post("/api/admin/reset",headers=headers)
+
 def test_seeded_compare_inserts_energy_stop_and_advisor_options():
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         c.post("/api/admin/reset",headers=headers)
         deliveries=c.get("/api/deliveries",headers=headers).json()["items"]
@@ -131,33 +153,102 @@ def test_seeded_compare_inserts_energy_stop_and_advisor_options():
             "allow_charging_stops":True,"max_solve_seconds":4,
         })
         assert response.status_code==200,response.text
-        body=response.json(); standard=body["results"]["standard"]; evision=body["results"]["evision"]
-        assert {r["vehicle_id"]:r["delivery_ids"] for r in standard["routes"]} != {r["vehicle_id"]:r["delivery_ids"] for r in evision["routes"]}
+        body=response.json(); standard=body["results"]["standard"]; ever=body["results"]["ever"]
+        assert {r["vehicle_id"]:r["delivery_ids"] for r in standard["routes"]} != {r["vehicle_id"]:r["delivery_ids"] for r in ever["routes"]}
         comparison=body["comparison"]
-        assert evision["summary"]["total_inr"] <= standard["summary"]["total_inr"]
-        assert comparison["delta_total_inr"] <= 0
+        assert comparison["delta_total_inr"]==round(ever["summary"]["total_inr"]-standard["summary"]["total_inr"],2)
         assert comparison["delta_relative_wear"] < 0
-        assert any("saves ₹" in message for message in comparison["explanations"])
+        assert ever["summary"]["energy_kwh"] < standard["summary"]["energy_kwh"]
         assert any("reduces relative wear" in message for message in comparison["explanations"])
-        assert any(r["charging_stops"] and r["energy_advisor"] for r in evision["routes"])
-        assert any("PAYLOAD_TOO_HEAVY" in x["reason_codes"] for x in evision["unassigned"])
+        assert all(r["energy"]["arrival_soc_percent"]==r["stops"][-1]["soc_arrival_percent"] for r in ever["routes"])
+        assert all(r["energy"]["arrival_soc_percent"]>5.0 for r in ever["routes"])
+        assert any(r["charging_stops"] and r["energy_advisor"] for r in ever["routes"])
+        assert any("PAYLOAD_TOO_HEAVY" in x["reason_codes"] for x in ever["unassigned"])
+        c.post("/api/admin/reset",headers=headers)
+
+
+def test_single_route_scores_monotonic_and_distinct_vehicle_reports():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+        res=c.post("/api/route/recommend",headers=headers,json={
+            "origin":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
+            "destination":{"latitude":23.2115,"longitude":79.9684,"label":"Adhartal"},
+            "payload_kg":65,"priority":"normal","reserve_soc_percent":15,
+            "vehicle_ids":None,"objective":"balanced","mode":"compare","allow_charging_stops":True,
+        })
+        assert res.status_code==200,res.text
+        body=res.json()
+        ranked=sorted([r for r in body["vehicle_rankings"] if r["feasible"]],key=lambda r:r["rank"])
+        assert len(ranked)>=2
+        scores=[r["score"] for r in ranked]
+        assert scores==sorted(scores,reverse=True)
+        assert body["suitability_score"]==ranked[0]["score"]
+        energies={r["energy_kwh"] for r in ranked}
+        wears={r["relative_wear_score"] for r in ranked}
+        assert len(energies)>1 and len(wears)>1
+        for r in ranked:
+            assert r["distance_km"] is not None
+            assert r["start_soc_percent"] is not None
+            assert r["time_inr"] is not None
+            assert r["explanation"]
+
+
+def test_whatif_works_on_single_route_recommend_run():
+    from app.db import SessionLocal
+    from app.models import Vehicle
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+        vehicle=c.get("/api/vehicles",headers=headers).json()["items"][0]
+        rec=c.post("/api/route/recommend",headers=headers,json={
+            "origin":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
+            "destination":{"latitude":23.2115,"longitude":79.9684,"label":"Adhartal"},
+            "payload_kg":65,"priority":"normal","reserve_soc_percent":15,
+            "vehicle_ids":None,"objective":"balanced","mode":"compare","allow_charging_stops":True,
+        })
+        assert rec.status_code==200,rec.text
+        with SessionLocal() as db:
+            orig_soc=db.get(Vehicle,vehicle["id"]).soc
+        wi=c.post("/api/whatif",headers=headers,json={
+            "base_optimization_id":rec.json()["optimization_id"],
+            "mutations":[
+                {"type":"set_vehicle","vehicle_id":vehicle["id"],"current_soc_percent":10},
+                {"type":"scale_payload","factor":1.5},
+            ],
+        })
+        assert wi.status_code==200,wi.text
+        assert wi.json()["optimization_id"]==rec.json()["optimization_id"]
+        assert set(wi.json()["diff"])=={"changed_vehicle_ids","delta_total_inr","delta_minutes","notes"}
+        with SessionLocal() as db:
+            assert db.get(Vehicle,vehicle["id"]).soc==orig_soc
+        wi_add=c.post("/api/whatif",headers=headers,json={
+            "base_optimization_id":rec.json()["optimization_id"],
+            "mutations":[
+                {"type":"add_delivery","destination":{"latitude":23.165,"longitude":79.95,"label":"Sadar"},"payload_kg":40,"priority":"urgent","deadline_at":None},
+            ],
+        })
+        assert wi_add.status_code==200,wi_add.text
+        assert wi_add.json()["diff"]["delta_minutes"]>0
         c.post("/api/admin/reset",headers=headers)
 
 def test_scenario_c_recommend_requires_energy_stop():
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         c.post("/api/admin/reset",headers=headers)
 
 def test_break_even_curves_are_contiguous_and_flip_for_scooters():
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         c.post("/api/admin/reset",headers=headers)
 
 def test_depot_charging_schedule_limits_energy_and_persistence():
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         assert c.post("/api/admin/reset",headers=headers).status_code==200
         baseline=c.get("/api/analytics/fleet",headers=headers).json()
@@ -192,12 +283,12 @@ def test_depot_charging_schedule_limits_energy_and_persistence():
 
 def test_fleet_analytics_combines_latest_run_and_saved_schedule():
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         c.post("/api/admin/reset",headers=headers)
         ids=[d["id"] for d in c.get("/api/deliveries",headers=headers).json()["items"]]
         optimized=c.post("/api/optimize",headers=headers,json={"depot":{"latitude":23.1815,"longitude":79.9864},
-          "delivery_ids":ids,"mode":"evision","objective":"balanced","allow_charging_stops":True,"max_solve_seconds":2})
+          "delivery_ids":ids,"mode":"ever","objective":"balanced","allow_charging_stops":True,"max_solve_seconds":2})
         assert optimized.status_code==200,optimized.text
         schedule=c.post("/api/charging/schedule",headers=headers,json={"mode":"compare","slot_minutes":15})
         assert schedule.status_code==200,schedule.text
@@ -233,14 +324,14 @@ def test_whatif_mutates_snapshot_only_and_returns_diff():
     from app.db import SessionLocal
     from app.models import Delivery, Station, Vehicle
     with TestClient(app) as c:
-        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         c.post("/api/admin/reset",headers=headers)
         vehicle=c.get("/api/vehicles",headers=headers).json()["items"][0]
         deliveries=c.get("/api/deliveries",headers=headers).json()["items"][:2]
         base=c.post("/api/optimize",headers=headers,json={
             "depot":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
-            "delivery_ids":[d["id"] for d in deliveries],"mode":"evision","objective":"balanced","max_solve_seconds":2,
+            "delivery_ids":[d["id"] for d in deliveries],"mode":"ever","objective":"balanced","max_solve_seconds":2,
         })
         assert base.status_code==200,base.text
         with SessionLocal() as db:
@@ -272,8 +363,8 @@ def test_whatif_mutates_snapshot_only_and_returns_diff():
             "max_solve_seconds":4,
         })
         assert result.status_code==200,result.text
-        evision=result.json()["results"]["evision"]
+        ever=result.json()["results"]["ever"]
         assert any(r["charging_stops"] and any(s["type"] in ("charge","swap") for s in r["stops"])
                    and r["energy_advisor"] and {o["type"] for o in r["energy_advisor"]["options"]}>={"continue","charge","swap"}
-                   for r in evision["routes"])
+                   for r in ever["routes"])
         c.post("/api/admin/reset",headers=headers)

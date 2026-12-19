@@ -10,9 +10,9 @@ def build_analytics(user:User,db):
     vehicles=db.query(Vehicle).filter(Vehicle.user_id==user.id).order_by(Vehicle.id).all()
     deliveries=db.query(Delivery).filter(Delivery.user_id==user.id).all()
     runs=db.query(OptimizationRun).filter(OptimizationRun.user_id==user.id).order_by(OptimizationRun.id.desc()).all()
-    run=next((row for row in runs if (row.result_json or {}).get("results",{}).get("evision")),None)
+    run=next((row for row in runs if (row.result_json or {}).get("results",{}).get("ever")),None)
     schedule=db.query(ChargingSchedule).filter(ChargingSchedule.user_id==user.id).order_by(ChargingSchedule.id.desc()).first()
-    result=((run.result_json or {}).get("results",{}).get("evision") if run else None) or {}
+    result=((run.result_json or {}).get("results",{}).get("ever") if run else None) or {}
     routes=result.get("routes",[]); summary=result.get("summary",{}); by_id={v.id:v for v in vehicles}
     total_kwh=sum(float(r.get("energy",{}).get("estimated_kwh",0)) for r in routes)
     total_km=sum(float(r.get("route",{}).get("distance_km",0)) for r in routes)
