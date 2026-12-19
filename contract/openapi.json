@@ -1091,6 +1091,93 @@
         ]
       }
     },
+    "/api/charging/schedule": {
+      "post": {
+        "summary": "Create Charging Schedule",
+        "operationId": "create_charging_schedule_api_charging_schedule_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargingScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargingScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/charging/schedule/{schedule_id}": {
+      "get": {
+        "summary": "Get Charging Schedule",
+        "operationId": "get_charging_schedule_api_charging_schedule__schedule_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Schedule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargingScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "Health",
@@ -1460,8 +1547,97 @@
         ],
         "title": "AdvisorOption"
       },
+      "AnalyticsBasis": {
+        "properties": {
+          "optimization_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimization Id"
+          },
+          "schedule_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "optimization_id",
+          "schedule_id"
+        ],
+        "title": "AnalyticsBasis"
+      },
+      "AnalyticsBucket": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "count"
+        ],
+        "title": "AnalyticsBucket"
+      },
       "AnalyticsFleetResponse": {
         "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "data_source": {
+            "type": "string",
+            "enum": [
+              "live",
+              "cached",
+              "demo"
+            ],
+            "title": "Data Source"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/AnalyticsBasis"
+          },
+          "fleet": {
+            "$ref": "#/components/schemas/FleetAnalyticsBlock"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/EnergyAnalyticsBlock"
+          },
+          "battery_utilization": {
+            "$ref": "#/components/schemas/BatteryUtilizationBlock"
+          },
+          "charging_efficiency": {
+            "$ref": "#/components/schemas/ChargingEfficiencyBlock"
+          },
+          "infrastructure": {
+            "$ref": "#/components/schemas/InfrastructureBlock"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
           "vehicles_count": {
             "type": "integer",
             "title": "Vehicles Count"
@@ -1518,7 +1694,14 @@
             "title": "Inr Per Delivery"
           },
           "co2_g": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Co2 G"
           },
           "assumptions_version": {
@@ -1528,6 +1711,15 @@
         },
         "type": "object",
         "required": [
+          "as_of",
+          "data_source",
+          "basis",
+          "fleet",
+          "energy",
+          "battery_utilization",
+          "charging_efficiency",
+          "infrastructure",
+          "warnings",
           "vehicles_count",
           "deliveries_count",
           "available_vehicles",
@@ -1611,6 +1803,166 @@
           "is_heuristic"
         ],
         "title": "BatteryLifeBlock"
+      },
+      "BatteryUtilizationBlock": {
+        "properties": {
+          "is_heuristic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Heuristic"
+          },
+          "by_vehicle": {
+            "items": {
+              "$ref": "#/components/schemas/BatteryVehicleMetric"
+            },
+            "type": "array",
+            "title": "By Vehicle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_heuristic",
+          "by_vehicle"
+        ],
+        "title": "BatteryUtilizationBlock"
+      },
+      "BatteryVehicleMetric": {
+        "properties": {
+          "vehicle_id": {
+            "type": "integer",
+            "title": "Vehicle Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "usable_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usable Kwh"
+          },
+          "kwh_used": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh Used"
+          },
+          "usable_capacity_used_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usable Capacity Used Percent"
+          },
+          "route_dod_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Dod Percent"
+          },
+          "soc_start_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soc Start Percent"
+          },
+          "soc_end_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soc End Percent"
+          },
+          "soh_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soh Percent"
+          },
+          "relative_wear_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Wear Score"
+          },
+          "wear_cost_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wear Cost Inr"
+          },
+          "equivalent_cycles": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equivalent Cycles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "display_name",
+          "usable_kwh",
+          "kwh_used",
+          "usable_capacity_used_percent",
+          "route_dod_percent",
+          "soc_start_percent",
+          "soc_end_percent",
+          "soh_percent",
+          "relative_wear_score",
+          "wear_cost_inr",
+          "equivalent_cycles"
+        ],
+        "title": "BatteryVehicleMetric"
       },
       "BreakevenResponse": {
         "properties": {
@@ -1710,6 +2062,11 @@
           "osrm": {
             "type": "boolean",
             "title": "Osrm"
+          },
+          "charging_schedule": {
+            "type": "boolean",
+            "title": "Charging Schedule",
+            "default": false
           }
         },
         "type": "object",
@@ -1991,6 +2348,397 @@
         ],
         "title": "CatalogVehicleOut"
       },
+      "ChargingEfficiencyBlock": {
+        "properties": {
+          "energy_by_method": {
+            "$ref": "#/components/schemas/EnergyMethodBlock"
+          },
+          "effective_inr_per_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Inr Per Kwh"
+          },
+          "offpeak_share_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offpeak Share Percent"
+          },
+          "charger_utilization_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charger Utilization Percent"
+          },
+          "peak_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Kw"
+          },
+          "uncoordinated_peak_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uncoordinated Peak Kw"
+          },
+          "cost_saved_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Saved Inr"
+          },
+          "queue_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Minutes"
+          },
+          "charging_idle_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charging Idle Minutes"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "energy_by_method",
+          "effective_inr_per_kwh",
+          "offpeak_share_percent",
+          "charger_utilization_percent",
+          "peak_kw",
+          "uncoordinated_peak_kw",
+          "cost_saved_inr",
+          "queue_minutes",
+          "charging_idle_minutes",
+          "definition"
+        ],
+        "title": "ChargingEfficiencyBlock"
+      },
+      "ChargingLoadSlot": {
+        "properties": {
+          "slot_start_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Slot Start At"
+          },
+          "total_kw": {
+            "type": "number",
+            "title": "Total Kw"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "offpeak",
+              "standard",
+              "peak"
+            ],
+            "title": "Band"
+          },
+          "limit_kw": {
+            "type": "number",
+            "title": "Limit Kw"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot_start_at",
+          "total_kw",
+          "band",
+          "limit_kw"
+        ],
+        "title": "ChargingLoadSlot"
+      },
+      "ChargingScheduleRequest": {
+        "properties": {
+          "optimization_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimization Id"
+          },
+          "window_start_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start At"
+          },
+          "window_end_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End At"
+          },
+          "charger_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charger Count"
+          },
+          "charger_kw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charger Kw"
+          },
+          "site_power_limit_kw": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Power Limit Kw"
+          },
+          "target_soc_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Soc Percent"
+          },
+          "slot_minutes": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 5.0,
+            "title": "Slot Minutes",
+            "default": 15
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "uncoordinated",
+              "coordinated",
+              "compare"
+            ],
+            "title": "Mode",
+            "default": "compare"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ChargingScheduleRequest"
+      },
+      "ChargingScheduleResponse": {
+        "properties": {
+          "schedule_id": {
+            "type": "integer",
+            "title": "Schedule Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "partial"
+            ],
+            "title": "Status"
+          },
+          "data_source": {
+            "type": "string",
+            "enum": [
+              "live",
+              "cached",
+              "demo"
+            ],
+            "title": "Data Source"
+          },
+          "assumptions_version": {
+            "type": "string",
+            "title": "Assumptions Version"
+          },
+          "results": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScheduleResult"
+            },
+            "type": "object",
+            "title": "Results"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schedule_id",
+          "status",
+          "data_source",
+          "assumptions_version",
+          "results",
+          "comparison",
+          "warnings"
+        ],
+        "title": "ChargingScheduleResponse"
+      },
+      "ChargingSessionOut": {
+        "properties": {
+          "vehicle_id": {
+            "type": "integer",
+            "title": "Vehicle Id"
+          },
+          "charger_index": {
+            "type": "integer",
+            "title": "Charger Index"
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start At"
+          },
+          "end_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End At"
+          },
+          "energy_kwh": {
+            "type": "number",
+            "title": "Energy Kwh"
+          },
+          "start_soc_percent": {
+            "type": "number",
+            "title": "Start Soc Percent"
+          },
+          "end_soc_percent": {
+            "type": "number",
+            "title": "End Soc Percent"
+          },
+          "cost_inr": {
+            "type": "number",
+            "title": "Cost Inr"
+          },
+          "co2_g": {
+            "type": "number",
+            "title": "Co2 G"
+          },
+          "ready_by_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ready By At"
+          },
+          "met_deadline": {
+            "type": "boolean",
+            "title": "Met Deadline"
+          },
+          "queued_minutes": {
+            "type": "number",
+            "title": "Queued Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "charger_index",
+          "start_at",
+          "end_at",
+          "energy_kwh",
+          "start_soc_percent",
+          "end_soc_percent",
+          "cost_inr",
+          "co2_g",
+          "ready_by_at",
+          "met_deadline",
+          "queued_minutes"
+        ],
+        "title": "ChargingSessionOut"
+      },
       "ChargingStop": {
         "properties": {
           "station_id": {
@@ -2143,14 +2891,93 @@
         ],
         "title": "ChargingStop"
       },
+      "ChargingSummary": {
+        "properties": {
+          "total_kwh": {
+            "type": "number",
+            "title": "Total Kwh"
+          },
+          "total_cost_inr": {
+            "type": "number",
+            "title": "Total Cost Inr"
+          },
+          "effective_inr_per_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Inr Per Kwh"
+          },
+          "peak_kw": {
+            "type": "number",
+            "title": "Peak Kw"
+          },
+          "peak_limit_kw": {
+            "type": "number",
+            "title": "Peak Limit Kw"
+          },
+          "offpeak_share_percent": {
+            "type": "number",
+            "title": "Offpeak Share Percent"
+          },
+          "charger_utilization_percent": {
+            "type": "number",
+            "title": "Charger Utilization Percent"
+          },
+          "vehicles_ready_percent": {
+            "type": "number",
+            "title": "Vehicles Ready Percent"
+          },
+          "total_queue_minutes": {
+            "type": "number",
+            "title": "Total Queue Minutes"
+          },
+          "co2_g": {
+            "type": "number",
+            "title": "Co2 G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_kwh",
+          "total_cost_inr",
+          "effective_inr_per_kwh",
+          "peak_kw",
+          "peak_limit_kw",
+          "offpeak_share_percent",
+          "charger_utilization_percent",
+          "vehicles_ready_percent",
+          "total_queue_minutes",
+          "co2_g"
+        ],
+        "title": "ChargingSummary"
+      },
       "ChargingSwapShare": {
         "properties": {
           "charge": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Charge"
           },
           "swap": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Swap"
           }
         },
@@ -2303,6 +3130,50 @@
         ],
         "title": "DeliveryOut"
       },
+      "DepotInfrastructureMetric": {
+        "properties": {
+          "peak_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Kw"
+          },
+          "limit_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Kw"
+          },
+          "utilization_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilization Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "peak_kw",
+          "limit_kw",
+          "utilization_percent"
+        ],
+        "title": "DepotInfrastructureMetric"
+      },
       "EnergyAdvisor": {
         "properties": {
           "required": {
@@ -2345,6 +3216,82 @@
           "assumptions_version"
         ],
         "title": "EnergyAdvisor"
+      },
+      "EnergyAnalyticsBlock": {
+        "properties": {
+          "total_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Kwh"
+          },
+          "total_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Km"
+          },
+          "kwh_per_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh Per Km"
+          },
+          "kwh_per_delivery": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh Per Delivery"
+          },
+          "co2_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2 G"
+          },
+          "by_vehicle": {
+            "items": {
+              "$ref": "#/components/schemas/EnergyVehicleMetric"
+            },
+            "type": "array",
+            "title": "By Vehicle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_kwh",
+          "total_km",
+          "kwh_per_km",
+          "kwh_per_delivery",
+          "co2_g",
+          "by_vehicle"
+        ],
+        "title": "EnergyAnalyticsBlock"
       },
       "EnergyBlock": {
         "properties": {
@@ -2397,7 +3344,14 @@
             "title": "Display Name"
           },
           "estimated_kwh": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Estimated Kwh"
           }
         },
@@ -2408,6 +3362,107 @@
           "estimated_kwh"
         ],
         "title": "EnergyByVehicle"
+      },
+      "EnergyMethodBlock": {
+        "properties": {
+          "depot_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depot Kwh"
+          },
+          "en_route_charge_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "En Route Charge Kwh"
+          },
+          "swap_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swap Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "depot_kwh",
+          "en_route_charge_kwh",
+          "swap_kwh"
+        ],
+        "title": "EnergyMethodBlock"
+      },
+      "EnergyVehicleMetric": {
+        "properties": {
+          "vehicle_id": {
+            "type": "integer",
+            "title": "Vehicle Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "km": {
+            "type": "number",
+            "title": "Km"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "kwh_per_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh Per Km"
+          },
+          "deliveries": {
+            "type": "integer",
+            "title": "Deliveries"
+          },
+          "share_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "display_name",
+          "km",
+          "kwh",
+          "kwh_per_km",
+          "deliveries",
+          "share_percent"
+        ],
+        "title": "EnergyVehicleMetric"
       },
       "ErrorBody": {
         "properties": {
@@ -2468,6 +3523,69 @@
           "error"
         ],
         "title": "ErrorEnvelope"
+      },
+      "FleetAnalyticsBlock": {
+        "properties": {
+          "vehicles_total": {
+            "type": "integer",
+            "title": "Vehicles Total"
+          },
+          "vehicles_available": {
+            "type": "integer",
+            "title": "Vehicles Available"
+          },
+          "avg_soc_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Soc Percent"
+          },
+          "avg_soh_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Soh Percent"
+          },
+          "vehicles_below_reserve": {
+            "type": "integer",
+            "title": "Vehicles Below Reserve"
+          },
+          "soc_buckets": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsBucket"
+            },
+            "type": "array",
+            "title": "Soc Buckets"
+          },
+          "soh_buckets": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsBucket"
+            },
+            "type": "array",
+            "title": "Soh Buckets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicles_total",
+          "vehicles_available",
+          "avg_soc_percent",
+          "avg_soh_percent",
+          "vehicles_below_reserve",
+          "soc_buckets",
+          "soh_buckets"
+        ],
+        "title": "FleetAnalyticsBlock"
       },
       "FleetResult": {
         "properties": {
@@ -2682,6 +3800,66 @@
           "config_version"
         ],
         "title": "HealthResponse"
+      },
+      "InfrastructureBlock": {
+        "properties": {
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/InfrastructureStationMetric"
+            },
+            "type": "array",
+            "title": "Stations"
+          },
+          "depot": {
+            "$ref": "#/components/schemas/DepotInfrastructureMetric"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stations",
+          "depot"
+        ],
+        "title": "InfrastructureBlock"
+      },
+      "InfrastructureStationMetric": {
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "vehicles_routed": {
+            "type": "integer",
+            "title": "Vehicles Routed"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station_id",
+          "name",
+          "type",
+          "vehicles_routed",
+          "kwh"
+        ],
+        "title": "InfrastructureStationMetric"
       },
       "IngestRequest": {
         "properties": {
@@ -3958,7 +5136,8 @@
               "A",
               "B",
               "C",
-              "D"
+              "D",
+              "E"
             ],
             "title": "Id"
           },
@@ -4040,6 +5219,18 @@
               }
             ],
             "title": "Vehicle Ids"
+          },
+          "charging_schedule_request": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charging Schedule Request"
           }
         },
         "type": "object",
@@ -4065,6 +5256,78 @@
           "items"
         ],
         "title": "ScenariosResponse"
+      },
+      "ScheduleComparison": {
+        "properties": {
+          "delta_cost_inr": {
+            "type": "number",
+            "title": "Delta Cost Inr"
+          },
+          "delta_peak_kw": {
+            "type": "number",
+            "title": "Delta Peak Kw"
+          },
+          "delta_offpeak_share_percent": {
+            "type": "number",
+            "title": "Delta Offpeak Share Percent"
+          },
+          "peak_limit_exceeded_uncoordinated": {
+            "type": "boolean",
+            "title": "Peak Limit Exceeded Uncoordinated"
+          },
+          "explanations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Explanations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "delta_cost_inr",
+          "delta_peak_kw",
+          "delta_offpeak_share_percent",
+          "peak_limit_exceeded_uncoordinated",
+          "explanations"
+        ],
+        "title": "ScheduleComparison"
+      },
+      "ScheduleResult": {
+        "properties": {
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/ChargingSessionOut"
+            },
+            "type": "array",
+            "title": "Sessions"
+          },
+          "load_profile": {
+            "items": {
+              "$ref": "#/components/schemas/ChargingLoadSlot"
+            },
+            "type": "array",
+            "title": "Load Profile"
+          },
+          "unscheduled": {
+            "items": {
+              "$ref": "#/components/schemas/UnscheduledVehicle"
+            },
+            "type": "array",
+            "title": "Unscheduled"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ChargingSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessions",
+          "load_profile",
+          "unscheduled",
+          "summary"
+        ],
+        "title": "ScheduleResult"
       },
       "StationListOut": {
         "properties": {
@@ -4664,6 +5927,24 @@
           "reasons"
         ],
         "title": "UnassignedItem"
+      },
+      "UnscheduledVehicle": {
+        "properties": {
+          "vehicle_id": {
+            "type": "integer",
+            "title": "Vehicle Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "reason"
+        ],
+        "title": "UnscheduledVehicle"
       },
       "UserOut": {
         "properties": {

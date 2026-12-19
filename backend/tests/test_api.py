@@ -148,6 +148,62 @@ def test_break_even_curves_are_contiguous_and_flip_for_scooters():
         login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
         headers={"Authorization":"Bearer "+login["access_token"]}
         c.post("/api/admin/reset",headers=headers)
+
+def test_depot_charging_schedule_limits_energy_and_persistence():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        assert c.post("/api/admin/reset",headers=headers).status_code==200
+        baseline=c.get("/api/analytics/fleet",headers=headers).json()
+        assert baseline["basis"]=={"optimization_id":None,"schedule_id":None}
+        assert baseline["energy"]["total_kwh"] is None
+        assert baseline["battery_utilization"]["by_vehicle"]==[]
+        response=c.post("/api/charging/schedule",headers=headers,json={
+            "optimization_id":None,"window_start_at":"2027-01-01T18:00:00+05:30","window_end_at":"2027-01-02T06:00:00+05:30",
+            "mode":"compare","slot_minutes":15,
+        })
+        assert response.status_code==200,response.text
+        body=response.json(); uncoord=body["results"]["uncoordinated"]; coord=body["results"]["coordinated"]
+        assert body["comparison"]["delta_cost_inr"]<0
+        assert body["comparison"]["delta_peak_kw"]<0
+        assert uncoord["summary"]["peak_kw"]>uncoord["summary"]["peak_limit_kw"]
+        assert coord["summary"]["peak_kw"]<=coord["summary"]["peak_limit_kw"]
+        assert all(x["met_deadline"] for x in coord["sessions"])
+        assert all(x["total_kw"]<=x["limit_kw"] for x in coord["load_profile"])
+        for charger in {x["charger_index"] for x in coord["sessions"]}:
+            sessions=sorted((x for x in coord["sessions"] if x["charger_index"]==charger),key=lambda x:x["start_at"])
+            assert all(a["end_at"]<=b["start_at"] for a,b in zip(sessions,sessions[1:]))
+        vehicles={x["id"]:x for x in c.get("/api/vehicles",headers=headers).json()["items"]}
+        for session in coord["sessions"]:
+            v=vehicles[session["vehicle_id"]]; usable=v["battery_capacity_kwh"]*v["soh_percent"]/100
+            expected=(session["end_soc_percent"]-session["start_soc_percent"])*usable/100
+            assert abs(session["energy_kwh"]-expected)<=max(.01,expected*.01)
+        saved=c.get(f"/api/charging/schedule/{body['schedule_id']}",headers=headers)
+        assert saved.status_code==200 and saved.json()==body
+        assert c.get("/api/health").json()["capabilities"]["charging_schedule"] is True
+        assert c.post("/api/admin/reset",headers=headers).status_code==200
+        assert c.get(f"/api/charging/schedule/{body['schedule_id']}",headers=headers).status_code==404
+
+def test_fleet_analytics_combines_latest_run_and_saved_schedule():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@evision.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers)
+        ids=[d["id"] for d in c.get("/api/deliveries",headers=headers).json()["items"]]
+        optimized=c.post("/api/optimize",headers=headers,json={"depot":{"latitude":23.1815,"longitude":79.9864},
+          "delivery_ids":ids,"mode":"evision","objective":"balanced","allow_charging_stops":True,"max_solve_seconds":2})
+        assert optimized.status_code==200,optimized.text
+        schedule=c.post("/api/charging/schedule",headers=headers,json={"mode":"compare","slot_minutes":15})
+        assert schedule.status_code==200,schedule.text
+        response=c.get("/api/analytics/fleet",headers=headers)
+        assert response.status_code==200,response.text
+        data=response.json()
+        assert data["basis"]=={"optimization_id":optimized.json()["optimization_id"],"schedule_id":schedule.json()["schedule_id"]}
+        assert data["energy"]["total_kwh"] is not None and data["energy"]["by_vehicle"]
+        assert data["battery_utilization"]["by_vehicle"]
+        assert data["charging_efficiency"]["energy_by_method"]["depot_kwh"] is not None
+        assert "charging idle minutes" in data["charging_efficiency"]["definition"]
+        c.post("/api/admin/reset",headers=headers)
         vehicles=c.get("/api/vehicles",headers=headers).json()["items"]
         for vehicle in vehicles[:3]:
             response=c.get("/api/advisor/breakeven",headers=headers,params={"vehicle_id":vehicle["id"],"km_min":40,"km_max":200})

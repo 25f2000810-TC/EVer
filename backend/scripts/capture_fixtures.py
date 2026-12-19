@@ -102,8 +102,6 @@ def main():
 
             save_fixture("geocode.success", client.get("/api/geocode", params={"q": "Jabalpur Railway Station"}), 200)
 
-            save_fixture("analytics_fleet.success", client.get("/api/analytics/fleet", headers=headers), 200)
-
             # Capture an advisor-bearing route using scenario C and the reset seed.
             scenario_c=next(item for item in client.get("/api/scenarios",headers=headers).json()["items"] if item["id"]=="C")
             save_fixture("route_recommend_live", client.post("/api/route/recommend", headers=headers, json=scenario_c["route_request"]), 200)
@@ -116,6 +114,13 @@ def main():
             })
             save_fixture("optimize_compare", optimized, 200)
             save_fixture("optimize_get.success", client.get(f"/api/optimize/{optimized.json()['optimization_id']}", headers=headers), 200)
+            scenario_e=next(item for item in client.get("/api/scenarios",headers=headers).json()["items"] if item["id"]=="E")
+            schedule=client.post("/api/charging/schedule",headers=headers,json=scenario_e["charging_schedule_request"])
+            save_fixture("charging_schedule",schedule,200)
+            save_fixture("charging_schedule_get",client.get(f"/api/charging/schedule/{schedule.json()['schedule_id']}",headers=headers),200)
+            analytics=client.get("/api/analytics/fleet",headers=headers)
+            save_fixture("analytics_fleet",analytics,200)
+            save_fixture("analytics_fleet.success",analytics,200)
             save_fixture("whatif", client.post("/api/whatif", headers=headers, json={
                 "base_optimization_id": optimized.json()["optimization_id"],
                 "mutations": [{"type":"scale_payload","factor":1.05}],

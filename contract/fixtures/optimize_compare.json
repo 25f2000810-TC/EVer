@@ -9,11 +9,11 @@
         "vehicles_used": 2,
         "deliveries_assigned": 6,
         "distance_km": 82.09,
-        "energy_kwh": 16.34,
+        "energy_kwh": 17.56,
         "duration_minutes": 223.91,
-        "relative_wear_score": 32.11,
-        "total_inr": 835.42,
-        "co2_g": 11435.31
+        "relative_wear_score": 37.18,
+        "total_inr": 885.8,
+        "co2_g": 12294.25
       },
       "routes": [
         {
@@ -133,9 +133,9 @@
         {
           "vehicle_id": 5,
           "delivery_ids": [
-            7,
+            2,
             3,
-            2
+            7
           ],
           "route": {
             "distance_km": 62.281,
@@ -148,16 +148,16 @@
                   23.1815
                 ],
                 [
-                  79.9444,
-                  23.2515
+                  79.862,
+                  23.362
                 ],
                 [
                   79.864,
                   23.364
                 ],
                 [
-                  79.862,
-                  23.362
+                  79.9444,
+                  23.2515
                 ],
                 [
                   79.9864,
@@ -169,26 +169,26 @@
             "distance_source": "estimated"
           },
           "energy": {
-            "estimated_kwh": 12.178,
-            "start_soc_percent": 85.0,
-            "arrival_soc_percent": 32.96,
+            "estimated_kwh": 13.406,
+            "start_soc_percent": 84.0,
+            "arrival_soc_percent": 26.71,
             "reserve_soc_percent": 15.0,
             "reserve_satisfied": true
           },
           "battery_life": {
-            "relative_wear_score": 27.433,
-            "wear_cost_inr": 219.47,
+            "relative_wear_score": 32.503,
+            "wear_cost_inr": 260.02,
             "explanation": "Relative wear is a heuristic proxy.",
             "is_heuristic": true
           },
           "energy_advisor": null,
           "ledger": {
-            "energy_inr": 97.43,
-            "wear_inr": 219.47,
+            "energy_inr": 107.24,
+            "wear_inr": 260.02,
             "time_inr": 314.92,
             "late_penalty_inr": 0.0,
-            "total_inr": 631.81,
-            "co2_g": 8524.92,
+            "total_inr": 682.19,
+            "co2_g": 9383.86,
             "assumptions_version": "demo-0.1"
           },
           "charging_stops": [],
@@ -199,35 +199,35 @@
               "latitude": 23.1815,
               "longitude": 79.9864,
               "eta_minutes": 0.0,
-              "soc_arrival_percent": 85.0,
-              "soc_departure_percent": 85.0
-            },
-            {
-              "type": "delivery",
-              "ref_id": "7",
-              "latitude": 23.2515,
-              "longitude": 79.9444,
-              "eta_minutes": 32.8,
-              "soc_arrival_percent": 74.0,
-              "soc_departure_percent": 74.0
-            },
-            {
-              "type": "delivery",
-              "ref_id": "3",
-              "latitude": 23.364,
-              "longitude": 79.864,
-              "eta_minutes": 82.4,
-              "soc_arrival_percent": 58.08,
-              "soc_departure_percent": 58.08
+              "soc_arrival_percent": 84.0,
+              "soc_departure_percent": 84.0
             },
             {
               "type": "delivery",
               "ref_id": "2",
               "latitude": 23.362,
               "longitude": 79.862,
-              "eta_minutes": 91.3,
-              "soc_arrival_percent": 57.77,
-              "soc_departure_percent": 57.77
+              "eta_minutes": 74.2,
+              "soc_arrival_percent": 54.6,
+              "soc_departure_percent": 54.6
+            },
+            {
+              "type": "delivery",
+              "ref_id": "3",
+              "latitude": 23.364,
+              "longitude": 79.864,
+              "eta_minutes": 83.0,
+              "soc_arrival_percent": 54.23,
+              "soc_departure_percent": 54.23
+            },
+            {
+              "type": "delivery",
+              "ref_id": "7",
+              "latitude": 23.2515,
+              "longitude": 79.9444,
+              "eta_minutes": 132.7,
+              "soc_arrival_percent": 36.0,
+              "soc_departure_percent": 36.0
             },
             {
               "type": "depot",
@@ -235,7 +235,7 @@
               "latitude": 23.1815,
               "longitude": 79.9864,
               "eta_minutes": 157.5,
-              "soc_arrival_percent": 32.96,
+              "soc_arrival_percent": 26.71,
               "soc_departure_percent": null
             }
           ],
@@ -269,40 +269,31 @@
     "evision": {
       "summary": {
         "vehicles_used": 2,
-        "deliveries_assigned": 6,
-        "distance_km": 122.95,
-        "energy_kwh": 24.5,
-        "duration_minutes": 813.46,
-        "relative_wear_score": 51.07,
-        "total_inr": 2231.46,
-        "co2_g": 17149.4
+        "deliveries_assigned": 5,
+        "distance_km": 82.09,
+        "energy_kwh": 17.61,
+        "duration_minutes": 215.91,
+        "relative_wear_score": 27.48,
+        "total_inr": 792.57,
+        "co2_g": 12326.57
       },
       "routes": [
         {
           "vehicle_id": 4,
           "delivery_ids": [
-            4,
-            7,
             2,
-            3
+            3,
+            7
           ],
           "route": {
-            "distance_km": 103.144,
-            "duration_minutes": 755.01,
+            "distance_km": 62.281,
+            "duration_minutes": 157.46,
             "geometry": {
               "type": "LineString",
               "coordinates": [
                 [
                   79.9864,
                   23.1815
-                ],
-                [
-                  79.9624,
-                  23.2215
-                ],
-                [
-                  79.9444,
-                  23.2515
                 ],
                 [
                   79.862,
@@ -313,8 +304,8 @@
                   23.364
                 ],
                 [
-                  80.035,
-                  23.48
+                  79.9444,
+                  23.2515
                 ],
                 [
                   79.9864,
@@ -326,38 +317,38 @@
             "distance_source": "estimated"
           },
           "energy": {
-            "estimated_kwh": 20.473,
+            "estimated_kwh": 13.583,
             "start_soc_percent": 50.0,
-            "arrival_soc_percent": 80.0,
+            "arrival_soc_percent": 9.57,
             "reserve_soc_percent": 15.0,
             "reserve_satisfied": true
           },
           "battery_life": {
-            "relative_wear_score": 44.914,
-            "wear_cost_inr": 359.31,
+            "relative_wear_score": 21.33,
+            "wear_cost_inr": 170.64,
             "explanation": "Relative wear is a heuristic proxy.",
             "is_heuristic": true
           },
           "energy_advisor": {
             "required": true,
-            "chosen": "charge",
+            "chosen": null,
             "options": [
               {
                 "type": "continue",
                 "station_id": null,
                 "feasible": false,
-                "reject_reason_code": "BELOW_RESERVE",
-                "reject_reason": "Continuing would breach the reserve.",
+                "reject_reason_code": "STRANDING_RISK_TOO_HIGH",
+                "reject_reason": "Estimated stranding risk exceeds the threshold.",
                 "detour_km": 0.0,
                 "added_time_minutes": 0.0,
-                "energy_kwh": 6.011,
-                "energy_inr": 48.09,
-                "wear_inr": 56.56,
-                "time_inr": 132.8,
+                "energy_kwh": 13.583,
+                "energy_inr": 108.67,
+                "wear_inr": 170.64,
+                "time_inr": 49.52,
                 "late_penalty_inr": 0.0,
-                "total_inr": 237.44,
-                "co2_g": 4207.92,
-                "stranding_risk": 0.0
+                "total_inr": 328.82,
+                "co2_g": 9508.27,
+                "stranding_risk": 0.228
               },
               {
                 "type": "swap",
@@ -367,13 +358,13 @@
                 "reject_reason": "Vehicle is not compatible with battery swap stations.",
                 "detour_km": 0.0,
                 "added_time_minutes": 3.0,
-                "energy_kwh": 27.667,
-                "energy_inr": 940.66,
-                "wear_inr": 689.23,
+                "energy_kwh": 15.12,
+                "energy_inr": 514.08,
+                "wear_inr": 204.12,
                 "time_inr": 6.0,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1635.89,
-                "co2_g": 19366.56,
+                "total_inr": 724.2,
+                "co2_g": 10584.0,
                 "stranding_risk": 0.0
               },
               {
@@ -382,15 +373,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 13.655,
-                "added_time_minutes": 98.28,
-                "energy_kwh": 20.247,
-                "energy_inr": 161.98,
-                "wear_inr": 351.38,
-                "time_inr": 138.05,
+                "detour_km": 31.993,
+                "added_time_minutes": 160.19,
+                "energy_kwh": 26.88,
+                "energy_inr": 215.04,
+                "wear_inr": 645.12,
+                "time_inr": 183.27,
                 "late_penalty_inr": 0.0,
-                "total_inr": 651.4,
-                "co2_g": 14172.82,
+                "total_inr": 1043.43,
+                "co2_g": 18816.0,
                 "stranding_risk": 0.0
               },
               {
@@ -399,15 +390,15 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
-                "detour_km": 2.501,
-                "added_time_minutes": 523.61,
-                "energy_kwh": 22.803,
-                "energy_inr": 205.23,
-                "wear_inr": 449.08,
-                "time_inr": 1036.5,
+                "detour_km": 2.601,
+                "added_time_minutes": 277.17,
+                "energy_kwh": 11.95,
+                "energy_inr": 107.55,
+                "wear_inr": 139.53,
+                "time_inr": 543.19,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1690.82,
-                "co2_g": 15962.16,
+                "total_inr": 790.27,
+                "co2_g": 8365.11,
                 "stranding_risk": 0.0
               },
               {
@@ -416,15 +407,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.026,
-                "added_time_minutes": 150.15,
-                "energy_kwh": 22.014,
-                "energy_inr": 220.14,
-                "wear_inr": 417.0,
-                "time_inr": 300.19,
+                "detour_km": 0.012,
+                "added_time_minutes": 94.25,
+                "energy_kwh": 13.82,
+                "energy_inr": 138.2,
+                "wear_inr": 175.52,
+                "time_inr": 188.46,
                 "late_penalty_inr": 0.0,
-                "total_inr": 937.34,
-                "co2_g": 15409.99,
+                "total_inr": 502.18,
+                "co2_g": 9674.17,
                 "stranding_risk": 0.0
               },
               {
@@ -433,15 +424,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 6.343,
-                "added_time_minutes": 255.67,
-                "energy_kwh": 23.24,
-                "energy_inr": 162.68,
-                "wear_inr": 467.61,
-                "time_inr": 484.16,
+                "detour_km": 6.357,
+                "added_time_minutes": 157.58,
+                "energy_kwh": 13.82,
+                "energy_inr": 96.74,
+                "wear_inr": 175.52,
+                "time_inr": 287.92,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1114.45,
-                "co2_g": 16267.79,
+                "total_inr": 560.19,
+                "co2_g": 9674.24,
                 "stranding_risk": 0.0
               },
               {
@@ -450,33 +441,33 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Vehicle is not compatible with battery swap stations.",
-                "detour_km": 5.877,
-                "added_time_minutes": 15.59,
-                "energy_kwh": 25.476,
-                "energy_inr": 866.19,
-                "wear_inr": 571.62,
+                "detour_km": 15.323,
+                "added_time_minutes": 35.84,
+                "energy_kwh": 31.92,
+                "energy_inr": 1085.28,
+                "wear_inr": 967.18,
                 "time_inr": 6.0,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1443.82,
-                "co2_g": 17833.35,
+                "total_inr": 2058.46,
+                "co2_g": 22344.0,
                 "stranding_risk": 0.0
               },
               {
                 "type": "charge",
                 "station_id": "seed-007",
-                "feasible": true,
-                "reject_reason_code": null,
-                "reject_reason": null,
-                "detour_km": 40.85,
-                "added_time_minutes": 589.52,
-                "energy_kwh": 22.087,
-                "energy_inr": 198.79,
-                "wear_inr": 419.9,
-                "time_inr": 1003.97,
+                "feasible": false,
+                "reject_reason_code": "NO_COMPATIBLE_STATION",
+                "reject_reason": "Vehicle cannot reach this station above the hard battery floor.",
+                "detour_km": 67.224,
+                "added_time_minutes": 754.96,
+                "energy_kwh": 26.88,
+                "energy_inr": 241.92,
+                "wear_inr": 645.12,
+                "time_inr": 1221.82,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1622.66,
-                "co2_g": 15461.16,
-                "stranding_risk": 0.0
+                "total_inr": 2108.86,
+                "co2_g": 18816.0,
+                "stranding_risk": 1.0
               },
               {
                 "type": "charge",
@@ -484,15 +475,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 1.583,
-                "added_time_minutes": 157.94,
-                "energy_kwh": 22.667,
-                "energy_inr": 226.67,
-                "wear_inr": 443.44,
-                "time_inr": 309.1,
+                "detour_km": 1.695,
+                "added_time_minutes": 83.36,
+                "energy_kwh": 11.693,
+                "energy_inr": 116.93,
+                "wear_inr": 135.01,
+                "time_inr": 159.45,
                 "late_penalty_inr": 0.0,
-                "total_inr": 979.22,
-                "co2_g": 15867.21,
+                "total_inr": 411.39,
+                "co2_g": 8184.97,
                 "stranding_risk": 0.0
               },
               {
@@ -501,15 +492,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.018,
-                "added_time_minutes": 227.94,
-                "energy_kwh": 21.878,
-                "energy_inr": 153.15,
-                "wear_inr": 411.65,
-                "time_inr": 455.79,
+                "detour_km": 0.005,
+                "added_time_minutes": 152.47,
+                "energy_kwh": 14.636,
+                "energy_inr": 102.45,
+                "wear_inr": 193.1,
+                "time_inr": 304.91,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1020.59,
-                "co2_g": 15314.69,
+                "total_inr": 600.46,
+                "co2_g": 10245.01,
                 "stranding_risk": 0.0
               },
               {
@@ -518,15 +509,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 4.953,
-                "added_time_minutes": 89.38,
-                "energy_kwh": 23.104,
-                "energy_inr": 184.83,
-                "wear_inr": 461.78,
-                "time_inr": 157.53,
+                "detour_km": 4.971,
+                "added_time_minutes": 55.01,
+                "energy_kwh": 13.01,
+                "energy_inr": 104.08,
+                "wear_inr": 159.23,
+                "time_inr": 88.71,
                 "late_penalty_inr": 0.0,
-                "total_inr": 804.14,
-                "co2_g": 16172.61,
+                "total_inr": 352.02,
+                "co2_g": 9107.33,
                 "stranding_risk": 0.0
               },
               {
@@ -535,15 +526,15 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Vehicle is not compatible with battery swap stations.",
-                "detour_km": 26.711,
-                "added_time_minutes": 60.24,
-                "energy_kwh": 26.087,
-                "energy_inr": 886.95,
-                "wear_inr": 602.78,
+                "detour_km": 49.903,
+                "added_time_minutes": 109.93,
+                "energy_kwh": 31.92,
+                "energy_inr": 1085.28,
+                "wear_inr": 967.18,
                 "time_inr": 6.0,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1495.73,
-                "co2_g": 18260.68,
+                "total_inr": 2058.46,
+                "co2_g": 22344.0,
                 "stranding_risk": 0.0
               },
               {
@@ -552,15 +543,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.347,
-                "added_time_minutes": 152.03,
-                "energy_kwh": 22.188,
-                "energy_inr": 221.88,
-                "wear_inr": 423.93,
-                "time_inr": 302.57,
+                "detour_km": 0.333,
+                "added_time_minutes": 90.32,
+                "energy_kwh": 13.143,
+                "energy_inr": 131.43,
+                "wear_inr": 161.81,
+                "time_inr": 179.22,
                 "late_penalty_inr": 0.0,
-                "total_inr": 948.39,
-                "co2_g": 15531.89,
+                "total_inr": 472.46,
+                "co2_g": 9199.84,
                 "stranding_risk": 0.0
               },
               {
@@ -569,15 +560,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 1.002,
-                "added_time_minutes": 236.85,
-                "energy_kwh": 22.532,
-                "energy_inr": 157.72,
-                "wear_inr": 437.85,
-                "time_inr": 469.41,
+                "detour_km": 1.128,
+                "added_time_minutes": 125.66,
+                "energy_kwh": 11.832,
+                "energy_inr": 82.82,
+                "wear_inr": 137.43,
+                "time_inr": 246.49,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1064.99,
-                "co2_g": 15772.27,
+                "total_inr": 466.75,
+                "co2_g": 8282.09,
                 "stranding_risk": 0.0
               },
               {
@@ -586,15 +577,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.012,
-                "added_time_minutes": 74.15,
-                "energy_kwh": 21.742,
-                "energy_inr": 173.94,
-                "wear_inr": 406.34,
-                "time_inr": 148.24,
+                "detour_km": 0.002,
+                "added_time_minutes": 52.69,
+                "energy_kwh": 15.454,
+                "energy_inr": 123.63,
+                "wear_inr": 211.99,
+                "time_inr": 105.37,
                 "late_penalty_inr": 0.0,
-                "total_inr": 728.52,
-                "co2_g": 15219.39,
+                "total_inr": 440.99,
+                "co2_g": 10817.99,
                 "stranding_risk": 0.0
               },
               {
@@ -603,15 +594,15 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
-                "detour_km": 3.573,
-                "added_time_minutes": 529.65,
-                "energy_kwh": 22.968,
-                "energy_inr": 206.71,
-                "wear_inr": 456.01,
-                "time_inr": 1043.99,
+                "detour_km": 3.595,
+                "added_time_minutes": 285.27,
+                "energy_kwh": 12.213,
+                "energy_inr": 109.91,
+                "wear_inr": 144.24,
+                "time_inr": 555.12,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1706.71,
-                "co2_g": 16077.43,
+                "total_inr": 809.28,
+                "co2_g": 8548.88,
                 "stranding_risk": 0.0
               },
               {
@@ -620,16 +611,16 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Vehicle is not compatible with battery swap stations.",
-                "detour_km": 56.394,
-                "added_time_minutes": 123.84,
-                "energy_kwh": 28.441,
-                "energy_inr": 966.99,
-                "wear_inr": 734.78,
+                "detour_km": 84.635,
+                "added_time_minutes": 184.36,
+                "energy_kwh": 31.92,
+                "energy_inr": 1085.28,
+                "wear_inr": 967.18,
                 "time_inr": 6.0,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1707.77,
-                "co2_g": 19908.54,
-                "stranding_risk": 0.0
+                "total_inr": 2058.46,
+                "co2_g": 22344.0,
+                "stranding_risk": 1.0
               },
               {
                 "type": "charge",
@@ -637,15 +628,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.264,
-                "added_time_minutes": 230.28,
-                "energy_kwh": 22.052,
-                "energy_inr": 154.37,
-                "wear_inr": 418.51,
-                "time_inr": 459.42,
+                "detour_km": 0.25,
+                "added_time_minutes": 145.02,
+                "energy_kwh": 13.87,
+                "energy_inr": 97.09,
+                "wear_inr": 176.56,
+                "time_inr": 288.96,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1032.29,
-                "co2_g": 15436.52,
+                "total_inr": 562.62,
+                "co2_g": 9709.14,
                 "stranding_risk": 0.0
               },
               {
@@ -654,15 +645,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.696,
-                "added_time_minutes": 77.84,
-                "energy_kwh": 22.396,
-                "energy_inr": 179.17,
-                "wear_inr": 432.32,
-                "time_inr": 152.7,
+                "detour_km": 0.837,
+                "added_time_minutes": 43.7,
+                "energy_kwh": 12.293,
+                "energy_inr": 98.34,
+                "wear_inr": 145.71,
+                "time_inr": 83.82,
                 "late_penalty_inr": 0.0,
-                "total_inr": 764.19,
-                "co2_g": 15677.36,
+                "total_inr": 327.87,
+                "co2_g": 8605.18,
                 "stranding_risk": 0.0
               },
               {
@@ -671,15 +662,15 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
-                "detour_km": 0.009,
-                "added_time_minutes": 491.06,
-                "energy_kwh": 21.606,
-                "energy_inr": 194.45,
-                "wear_inr": 401.09,
-                "time_inr": 982.08,
+                "detour_km": 0.0,
+                "added_time_minutes": 369.88,
+                "energy_kwh": 16.275,
+                "energy_inr": 146.47,
+                "wear_inr": 232.25,
+                "time_inr": 739.76,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1577.62,
-                "co2_g": 15124.1,
+                "total_inr": 1118.48,
+                "co2_g": 11392.26,
                 "stranding_risk": 0.0
               },
               {
@@ -688,15 +679,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 2.222,
-                "added_time_minutes": 160.43,
-                "energy_kwh": 22.832,
-                "energy_inr": 228.32,
-                "wear_inr": 450.29,
-                "time_inr": 311.34,
+                "detour_km": 2.249,
+                "added_time_minutes": 82.88,
+                "energy_kwh": 11.448,
+                "energy_inr": 114.48,
+                "wear_inr": 130.81,
+                "time_inr": 156.11,
                 "late_penalty_inr": 0.0,
-                "total_inr": 989.95,
-                "co2_g": 15982.27,
+                "total_inr": 401.41,
+                "co2_g": 8013.84,
                 "stranding_risk": 0.0
               },
               {
@@ -705,15 +696,15 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Vehicle is not compatible with battery swap stations.",
-                "detour_km": 0.004,
-                "added_time_minutes": 3.01,
-                "energy_kwh": 27.122,
-                "energy_inr": 922.16,
-                "wear_inr": 658.48,
+                "detour_km": 0.018,
+                "added_time_minutes": 3.04,
+                "energy_kwh": 18.422,
+                "energy_inr": 626.36,
+                "wear_inr": 292.08,
                 "time_inr": 6.0,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1586.64,
-                "co2_g": 18985.63,
+                "total_inr": 924.44,
+                "co2_g": 12895.6,
                 "stranding_risk": 0.0
               },
               {
@@ -722,15 +713,15 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.209,
-                "added_time_minutes": 75.16,
-                "energy_kwh": 21.916,
-                "energy_inr": 175.33,
-                "wear_inr": 413.13,
-                "time_inr": 149.43,
+                "detour_km": 0.195,
+                "added_time_minutes": 50.3,
+                "energy_kwh": 14.631,
+                "energy_inr": 117.05,
+                "wear_inr": 193.0,
+                "time_inr": 99.76,
                 "late_penalty_inr": 0.0,
-                "total_inr": 737.88,
-                "co2_g": 15341.15,
+                "total_inr": 409.81,
+                "co2_g": 10241.93,
                 "stranding_risk": 0.0
               },
               {
@@ -739,15 +730,15 @@
                 "feasible": false,
                 "reject_reason_code": "NO_COMPATIBLE_STATION",
                 "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
-                "detour_km": 0.534,
-                "added_time_minutes": 507.07,
-                "energy_kwh": 22.261,
-                "energy_inr": 200.35,
-                "wear_inr": 426.83,
-                "time_inr": 1011.85,
+                "detour_km": 0.694,
+                "added_time_minutes": 295.22,
+                "energy_kwh": 12.924,
+                "energy_inr": 116.32,
+                "wear_inr": 157.56,
+                "time_inr": 587.47,
                 "late_penalty_inr": 0.0,
-                "total_inr": 1639.03,
-                "co2_g": 15582.47,
+                "total_inr": 861.36,
+                "co2_g": 9047.11,
                 "stranding_risk": 0.0
               },
               {
@@ -756,50 +747,30 @@
                 "feasible": false,
                 "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
                 "reject_reason": "Station connector is incompatible with this vehicle.",
-                "detour_km": 0.006,
-                "added_time_minutes": 146.4,
-                "energy_kwh": 21.47,
-                "energy_inr": 214.7,
-                "wear_inr": 395.88,
-                "time_inr": 292.77,
+                "detour_km": 0.0,
+                "added_time_minutes": 116.57,
+                "energy_kwh": 17.096,
+                "energy_inr": 170.96,
+                "wear_inr": 253.94,
+                "time_inr": 233.13,
                 "late_penalty_inr": 0.0,
-                "total_inr": 903.35,
-                "co2_g": 15028.82,
+                "total_inr": 658.03,
+                "co2_g": 11967.38,
                 "stranding_risk": 0.0
               }
             ],
             "assumptions_version": "demo-0.1"
           },
           "ledger": {
-            "energy_inr": 163.78,
-            "wear_inr": 359.31,
-            "time_inr": 1510.02,
+            "energy_inr": 108.67,
+            "wear_inr": 170.64,
+            "time_inr": 314.92,
             "late_penalty_inr": 0.0,
-            "total_inr": 2033.11,
-            "co2_g": 14331.1,
+            "total_inr": 594.22,
+            "co2_g": 9508.27,
             "assumptions_version": "demo-0.1"
           },
-          "charging_stops": [
-            {
-              "station_id": "seed-007",
-              "name": "Demo Charger 7",
-              "latitude": 23.48,
-              "longitude": 80.035,
-              "type": "charger",
-              "operator": "Demo Charge",
-              "connector_types": [
-                "ccs2"
-              ],
-              "connector_compatible": true,
-              "availability": "available",
-              "availability_as_of": "2026-12-19T00:00:00Z",
-              "source": "seed",
-              "detour_km": 40.85,
-              "estimated_charge_minutes": 501.98,
-              "soc_arrival_percent": 14.26,
-              "soc_departure_percent": 80.0
-            }
-          ],
+          "charging_stops": [],
           "stops": [
             {
               "type": "depot",
@@ -812,56 +783,38 @@
             },
             {
               "type": "delivery",
-              "ref_id": "4",
-              "latitude": 23.2215,
-              "longitude": 79.9624,
-              "eta_minutes": 22.1,
-              "soc_arrival_percent": 45.44,
-              "soc_departure_percent": 45.44
-            },
-            {
-              "type": "delivery",
-              "ref_id": "7",
-              "latitude": 23.2515,
-              "longitude": 79.9444,
-              "eta_minutes": 40.8,
-              "soc_arrival_percent": 42.13,
-              "soc_departure_percent": 42.13
-            },
-            {
-              "type": "delivery",
               "ref_id": "2",
               "latitude": 23.362,
               "longitude": 79.862,
-              "eta_minutes": 90.2,
-              "soc_arrival_percent": 30.78,
-              "soc_departure_percent": 30.78
+              "eta_minutes": 74.2,
+              "soc_arrival_percent": 29.34,
+              "soc_departure_percent": 29.34
             },
             {
               "type": "delivery",
               "ref_id": "3",
               "latitude": 23.364,
               "longitude": 79.864,
-              "eta_minutes": 99.1,
-              "soc_arrival_percent": 30.55,
-              "soc_departure_percent": 30.55
+              "eta_minutes": 83.0,
+              "soc_arrival_percent": 29.08,
+              "soc_departure_percent": 29.08
             },
             {
-              "type": "charge",
-              "ref_id": "seed-007",
-              "latitude": 23.48,
-              "longitude": 80.035,
-              "eta_minutes": 159.54,
-              "soc_arrival_percent": 14.26,
-              "soc_departure_percent": 80.0
+              "type": "delivery",
+              "ref_id": "7",
+              "latitude": 23.2515,
+              "longitude": 79.9444,
+              "eta_minutes": 132.7,
+              "soc_arrival_percent": 16.25,
+              "soc_departure_percent": 16.25
             },
             {
               "type": "depot",
               "ref_id": null,
               "latitude": 23.1815,
               "longitude": 79.9864,
-              "eta_minutes": 755.02,
-              "soc_arrival_percent": 78.4,
+              "eta_minutes": 157.5,
+              "soc_arrival_percent": 9.57,
               "soc_departure_percent": null
             }
           ],
@@ -905,8 +858,8 @@
           },
           "energy": {
             "estimated_kwh": 4.026,
-            "start_soc_percent": 85.0,
-            "arrival_soc_percent": 67.79,
+            "start_soc_percent": 84.0,
+            "arrival_soc_percent": 66.79,
             "reserve_soc_percent": 15.0,
             "reserve_satisfied": true
           },
@@ -934,8 +887,8 @@
               "latitude": 23.1815,
               "longitude": 79.9864,
               "eta_minutes": 0.0,
-              "soc_arrival_percent": 85.0,
-              "soc_departure_percent": 85.0
+              "soc_arrival_percent": 84.0,
+              "soc_departure_percent": 84.0
             },
             {
               "type": "delivery",
@@ -943,8 +896,8 @@
               "latitude": 23.2315,
               "longitude": 79.9564,
               "eta_minutes": 25.7,
-              "soc_arrival_percent": 77.22,
-              "soc_departure_percent": 77.22
+              "soc_arrival_percent": 76.22,
+              "soc_departure_percent": 76.22
             },
             {
               "type": "delivery",
@@ -952,8 +905,8 @@
               "latitude": 23.2415,
               "longitude": 79.9504,
               "eta_minutes": 37.2,
-              "soc_arrival_percent": 75.75,
-              "soc_departure_percent": 75.75
+              "soc_arrival_percent": 74.75,
+              "soc_departure_percent": 74.75
             },
             {
               "type": "depot",
@@ -961,7 +914,7 @@
               "latitude": 23.1815,
               "longitude": 79.9864,
               "eta_minutes": 58.4,
-              "soc_arrival_percent": 67.79,
+              "soc_arrival_percent": 66.79,
               "soc_departure_percent": null
             }
           ],
@@ -982,6 +935,15 @@
           ]
         },
         {
+          "delivery_id": 4,
+          "reason_codes": [
+            "NO_COMPATIBLE_STATION"
+          ],
+          "reasons": [
+            "No feasible charge or swap option can preserve the reserve."
+          ]
+        },
+        {
           "delivery_id": 8,
           "reason_codes": [
             "PAYLOAD_TOO_HEAVY"
@@ -994,15 +956,16 @@
     }
   },
   "comparison": {
-    "delta_total_inr": 1396.04,
-    "delta_relative_wear": 18.96,
-    "delta_minutes": 589.55,
+    "delta_total_inr": -93.23,
+    "delta_relative_wear": -9.7,
+    "delta_minutes": -8.0,
     "changed_vehicle_ids": [
       4,
       5
     ],
     "explanations": [
       "Both modes report the same energy, wear, time, and late-penalty ledger; EVision weights battery wear more heavily during assignment.",
+      "EV-04 Electric Van (SoH 96%) received less load under EVision (555 kg vs 650 kg); its wear cost/kWh is 0% higher than the lowest-wear vehicle.",
       "EV-05 Delivery Van (SoH 78%) received less load under EVision (520 kg vs 555 kg); its wear cost/kWh is 34% higher than the lowest-wear vehicle."
     ]
   },

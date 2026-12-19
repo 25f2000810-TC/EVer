@@ -366,11 +366,26 @@ Response = `OptimizeResponse` (or `RouteRecommendResponse` for a single-route ba
 ### 3.11 Analytics and admin
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/analytics/fleet` | counts, average SoC/SoH, energy by vehicle, charge-vs-swap share, ₹ per delivery, CO₂ |
+| GET | `/api/analytics/fleet` | fleet, energy, battery utilization, charging efficiency and infrastructure metrics from the latest stored EVision run and schedule |
 | POST | `/api/admin/reset` | restore only the demo user's data and seeded stations/catalog; never delete or modify other users' data |
 | POST | `/api/admin/ingest` | `{ sources: string[], region: { city?: string; state?: string; bbox?: number[] } }` — see `data-sources.md` |
 | GET | `/api/admin/ingest/status` | latest run per source |
 | GET / PUT | `/api/config` | cost assumptions (`config_version` changes on update) |
+
+The fleet analytics response adds `as_of`, `data_source`, `basis: { optimization_id, schedule_id }`, `fleet`, `energy`, `battery_utilization`, `charging_efficiency`, `infrastructure`, and `warnings`, retaining the original dashboard fields for compatibility. Route-derived metric fields are null when no optimization is stored; `basis` IDs are null when their corresponding source records do not exist. Buckets are `[0,20)`, `[20,40)`, `[40,60)`, `[60,80)`, and `[80,100]` percent. `equivalent_cycles` is route kWh divided by usable battery kWh. `charging_efficiency.definition` names the schedule cost-per-kWh, off-peak energy share, charger-minutes utilization, session-duration charging idle proxy, and peak-load-to-site-limit calculations.
+
+### 3.12 Depot charging schedule
+`POST /api/charging/schedule` (bearer token required) accepts:
+```ts
+{ optimization_id: number | null; window_start_at: string | null; window_end_at: string | null;
+  charger_count: number | null; charger_kw: number | null; site_power_limit_kw: number | null;
+  target_soc_percent: number | null; slot_minutes: number; mode: "uncoordinated" | "coordinated" | "compare" }
+```
+Defaults are 18:00 today to 06:00 the next day in `+05:30`, 15-minute slots, and demo charger/site values from `cost_config.json`. With an optimization ID, the planner uses each EVision route's end SoC and route energy as the next-day energy estimate; without one it uses current SoC and 60% of usable capacity. Null target SoC is a clamped heuristic. Swap-only and maintenance vehicles appear in `unscheduled` with a skip reason.
+
+Response: `{ schedule_id, status: "success" | "partial", data_source, assumptions_version, results, comparison, warnings }`. Each `ScheduleResult` has `sessions`, `load_profile`, `unscheduled`, and `summary`. Coordinated planning uses a tariff-aware greedy slot search with a one-slot improvement pass and a just-in-time heuristic. `GET /api/charging/schedule/{id}` returns the saved response for its owner. `/api/health.capabilities.charging_schedule` is true.
+
+Scenario E in protected `GET /api/scenarios` includes a `charging_schedule_request` for the overnight compare flow. Depot charger count, charger power, site power limit, cost and tariff parameters are placeholders in `backend/app/data/cost_config.json`.
 
 Only committed seed JSON is used for station and vehicle catalog data in this phase. Do not implement OCM, Overpass, or manufacturer ingestion; `POST /api/admin/ingest` and `GET /api/admin/ingest/status` return the standard error envelope with HTTP 501, and health capabilities must report only implemented features.
 

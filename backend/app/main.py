@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api import admin, auth, data, fleet, planning
+from .api import admin, auth, data, fleet, planning, charging
 from .config import FRONTEND_DIST, cors_origins
 from .db import Base, SessionLocal, engine
 from .security import ApiError
@@ -94,6 +94,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(fleet.router, prefix="/api")
 app.include_router(data.router, prefix="/api")
 app.include_router(planning.router, prefix="/api")
+app.include_router(charging.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 
 

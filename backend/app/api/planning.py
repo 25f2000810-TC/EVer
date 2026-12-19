@@ -496,6 +496,7 @@ def scenarios(user: User=Depends(current_user), db: Session=Depends(get_db)):
       {"id":"A","name":"Standard vs EVision fleet","description":"Compare assignments, route costs and battery wear across the seeded fleet.","optimize_request":base},
       {"id":"B","name":"Station outage","description":"PATCH station seed-006 (Demo Swap 6) unavailable, then re-run fleet optimization.","optimize_request":base,"station_id":"seed-006","station_name":"Demo Swap 6"},
       {"id":"C","name":"Bahoriband long-haul","description":"150 kg one-way scooter route from the depot to Bahoriband; EV-02 should require an energy stop while a charged van can complete directly.","route_request":route,"van_vehicle_id":van.id if van else None},
-      {"id":"D","name":"Swap versus charge break-even","description":"Compare daily per-kilometer charging and swapping costs with shift slack.","vehicle_ids":[v.id for v in vehicles if v.display_name.startswith(("EV-01","EV-02","EV-03","EV-04"))]}
+      {"id":"D","name":"Swap versus charge break-even","description":"Compare daily per-kilometer charging and swapping costs with shift slack.","vehicle_ids":[v.id for v in vehicles if v.display_name.startswith(("EV-01","EV-02","EV-03","EV-04"))]},
+      {"id":"E","name":"Night charging","description":"Compare uncoordinated plug-in charging with coordinated just-in-time depot charging for the demo overnight window.","charging_schedule_request":{"optimization_id":None,"mode":"compare"}}
     ]}
 

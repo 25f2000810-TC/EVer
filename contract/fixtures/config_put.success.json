@@ -51,6 +51,12 @@
     "pack_cost_inr_per_kwh": true,
     "tariffs": true,
     "swap_price_inr_per_kwh": true,
-    "idle_cost_inr_per_min": true
-  }
+    "idle_cost_inr_per_min": true,
+    "depot_charger_count": true,
+    "depot_charger_kw": true,
+    "site_power_limit_kw": true
+  },
+  "depot_charger_count": 3,
+  "depot_charger_kw": 7.4,
+  "site_power_limit_kw": 9.0
 }

@@ -66,7 +66,7 @@
       "tariff_inr_per_kwh": 9.0,
       "swap_price_inr_per_kwh": null,
       "swap_networks": [],
-      "availability": "unknown",
+      "availability": "available",
       "availability_as_of": null,
       "source": "seed",
       "sources": [
@@ -74,7 +74,7 @@
       ],
       "data_confidence": "low",
       "last_verified_at": "2026-12-19T00:00:00Z",
-      "attribution": "Demo seed data",
+      "attribution": "Demo seed planning assumption: availability marked available for route demonstration.",
       "city": "Jabalpur",
       "state": "Madhya Pradesh"
     },

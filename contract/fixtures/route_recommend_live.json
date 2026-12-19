@@ -332,14 +332,14 @@
       "swap_price_inr_per_kwh": null,
       "swap_networks": [],
       "availability": "unavailable",
-      "availability_as_of": "2026-12-19T11:16:18.316422Z",
+      "availability_as_of": "2026-12-19T11:48:27.353427Z",
       "source": "seed",
       "sources": [
         "seed"
       ],
       "data_confidence": "low",
       "last_verified_at": "2026-12-19T00:00:00Z",
-      "attribution": "Demo seed data",
+      "attribution": "Demo seed planning assumption: availability marked available for route demonstration.",
       "city": "Jabalpur",
       "state": "Madhya Pradesh",
       "connector_compatible": false

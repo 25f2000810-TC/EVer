@@ -524,7 +524,7 @@ class BreakevenResponse(BaseModel):
 
 
 class ScenarioOut(BaseModel):
-    id: Literal["A", "B", "C", "D"]
+    id: Literal["A", "B", "C", "D", "E"]
     name: str
     description: str
     route_request: dict[str, Any] | None = None
@@ -533,10 +533,89 @@ class ScenarioOut(BaseModel):
     station_name: str | None = None
     van_vehicle_id: int | None = None
     vehicle_ids: list[int] | None = None
+    charging_schedule_request: dict[str, Any] | None = None
 
 
 class ScenariosResponse(BaseModel):
     items: list[ScenarioOut]
+
+
+class ChargingScheduleRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    optimization_id: int | None = None
+    window_start_at: datetime | None = None
+    window_end_at: datetime | None = None
+    charger_count: int | None = Field(default=None, ge=1, le=100)
+    charger_kw: float | None = Field(default=None, gt=0)
+    site_power_limit_kw: float | None = Field(default=None, gt=0)
+    target_soc_percent: float | None = Field(default=None, ge=0, le=100)
+    slot_minutes: int = Field(default=15, ge=5, le=60)
+    mode: Literal["uncoordinated", "coordinated", "compare"] = "compare"
+
+
+class ChargingSessionOut(BaseModel):
+    vehicle_id: int
+    charger_index: int
+    start_at: datetime
+    end_at: datetime
+    energy_kwh: float
+    start_soc_percent: float
+    end_soc_percent: float
+    cost_inr: float
+    co2_g: float
+    ready_by_at: datetime
+    met_deadline: bool
+    queued_minutes: float
+
+
+class ChargingLoadSlot(BaseModel):
+    slot_start_at: datetime
+    total_kw: float
+    band: Literal["offpeak", "standard", "peak"]
+    limit_kw: float
+
+
+class UnscheduledVehicle(BaseModel):
+    vehicle_id: int
+    reason: str
+
+
+class ChargingSummary(BaseModel):
+    total_kwh: float
+    total_cost_inr: float
+    effective_inr_per_kwh: float | None
+    peak_kw: float
+    peak_limit_kw: float
+    offpeak_share_percent: float
+    charger_utilization_percent: float
+    vehicles_ready_percent: float
+    total_queue_minutes: float
+    co2_g: float
+
+
+class ScheduleResult(BaseModel):
+    sessions: list[ChargingSessionOut]
+    load_profile: list[ChargingLoadSlot]
+    unscheduled: list[UnscheduledVehicle]
+    summary: ChargingSummary
+
+
+class ScheduleComparison(BaseModel):
+    delta_cost_inr: float
+    delta_peak_kw: float
+    delta_offpeak_share_percent: float
+    peak_limit_exceeded_uncoordinated: bool
+    explanations: list[str]
+
+
+class ChargingScheduleResponse(BaseModel):
+    schedule_id: int
+    status: Literal["success", "partial"]
+    data_source: DataSource
+    assumptions_version: str
+    results: dict[str, ScheduleResult]
+    comparison: ScheduleComparison | None
+    warnings: list[str]
 
 
 class WhatIfSetVehicle(BaseModel):
@@ -587,15 +666,122 @@ class WhatIfResponse(OptimizeResponse):
 class EnergyByVehicle(BaseModel):
     vehicle_id: int
     display_name: str
-    estimated_kwh: float
+    estimated_kwh: float | None
 
 
 class ChargingSwapShare(BaseModel):
-    charge: float
-    swap: float
+    charge: float | None
+    swap: float | None
+
+
+class AnalyticsBasis(BaseModel):
+    optimization_id: int | None
+    schedule_id: int | None
+
+
+class AnalyticsBucket(BaseModel):
+    label: str
+    count: int
+
+
+class FleetAnalyticsBlock(BaseModel):
+    vehicles_total: int
+    vehicles_available: int
+    avg_soc_percent: float | None
+    avg_soh_percent: float | None
+    vehicles_below_reserve: int
+    soc_buckets: list[AnalyticsBucket]
+    soh_buckets: list[AnalyticsBucket]
+
+
+class EnergyVehicleMetric(BaseModel):
+    vehicle_id: int
+    display_name: str
+    km: float
+    kwh: float
+    kwh_per_km: float | None
+    deliveries: int
+    share_percent: float | None
+
+
+class EnergyAnalyticsBlock(BaseModel):
+    total_kwh: float | None
+    total_km: float | None
+    kwh_per_km: float | None
+    kwh_per_delivery: float | None
+    co2_g: float | None
+    by_vehicle: list[EnergyVehicleMetric]
+
+
+class BatteryVehicleMetric(BaseModel):
+    vehicle_id: int
+    display_name: str
+    usable_kwh: float | None
+    kwh_used: float | None
+    usable_capacity_used_percent: float | None
+    route_dod_percent: float | None
+    soc_start_percent: float | None
+    soc_end_percent: float | None
+    soh_percent: float | None
+    relative_wear_score: float | None
+    wear_cost_inr: float | None
+    equivalent_cycles: float | None
+
+
+class BatteryUtilizationBlock(BaseModel):
+    is_heuristic: Literal[True]
+    by_vehicle: list[BatteryVehicleMetric]
+
+
+class EnergyMethodBlock(BaseModel):
+    depot_kwh: float | None
+    en_route_charge_kwh: float | None
+    swap_kwh: float | None
+
+
+class ChargingEfficiencyBlock(BaseModel):
+    energy_by_method: EnergyMethodBlock
+    effective_inr_per_kwh: float | None
+    offpeak_share_percent: float | None
+    charger_utilization_percent: float | None
+    peak_kw: float | None
+    uncoordinated_peak_kw: float | None
+    cost_saved_inr: float | None
+    queue_minutes: float | None
+    charging_idle_minutes: float | None
+    definition: str
+
+
+class InfrastructureStationMetric(BaseModel):
+    station_id: str
+    name: str
+    type: str | None
+    vehicles_routed: int
+    kwh: float
+
+
+class DepotInfrastructureMetric(BaseModel):
+    peak_kw: float | None
+    limit_kw: float | None
+    utilization_percent: float | None
+
+
+class InfrastructureBlock(BaseModel):
+    stations: list[InfrastructureStationMetric]
+    depot: DepotInfrastructureMetric
 
 
 class AnalyticsFleetResponse(BaseModel):
+    as_of: datetime
+    data_source: DataSource
+    basis: AnalyticsBasis
+    fleet: FleetAnalyticsBlock
+    energy: EnergyAnalyticsBlock
+    battery_utilization: BatteryUtilizationBlock
+    charging_efficiency: ChargingEfficiencyBlock
+    infrastructure: InfrastructureBlock
+    warnings: list[str]
+    # Retained for compatibility with the original dashboard payload.
     vehicles_count: int
     deliveries_count: int
     available_vehicles: int
@@ -604,7 +790,7 @@ class AnalyticsFleetResponse(BaseModel):
     energy_by_vehicle: list[EnergyByVehicle]
     charging_vs_swap_share: ChargingSwapShare
     inr_per_delivery: float | None
-    co2_g: float
+    co2_g: float | None
     assumptions_version: str
 
 
@@ -641,6 +827,7 @@ class Capabilities(BaseModel):
     whatif: bool
     breakeven: bool
     osrm: bool
+    charging_schedule: bool = False
 
 
 class HealthData(BaseModel):
