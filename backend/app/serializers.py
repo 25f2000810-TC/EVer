@@ -28,6 +28,7 @@ def to_user(user) -> dict:
         "email": user.email,
         "onboarding_completed": bool(user.onboarding_completed),
         "is_demo": bool(user.is_demo),
+        "role": user.role,
     }
 
 

@@ -4,6 +4,7 @@
     "full_name": "Fixture User",
     "email": "fixture.user@example.com",
     "onboarding_completed": false,
-    "is_demo": false
+    "is_demo": false,
+    "role": "user"
   }
 }

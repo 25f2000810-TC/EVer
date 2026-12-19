@@ -1,25 +1,29 @@
 from fastapi import APIRouter, Depends
+import json
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from ..config import load_config, save_config
+from ..config import DATA_DIR, load_config, save_config, settings
 from ..db import get_db
-from ..models import ChargingSchedule, Delivery, OptimizationRun, Station, User, Vehicle, VehicleCatalog
+from ..models import ChargingSchedule, Delivery, OptimizationRun, User, Vehicle
 from ..schemas import (
     AdminResetResponse, AnalyticsFleetResponse, ConfigModel, ErrorEnvelope, HealthResponse,
     IngestRequest, IngestStatusResponse,
+    ReadinessResponse,
 )
 from ..security import ApiError, current_user
 from ..serializers import dt, pct, rnd
 from ..services import seed_all
-from ..services.osrm import cache_populated, osrm_reachable
+from ..services.osrm import cache_populated
 
 router = APIRouter()
 
 
 @router.get("/health", response_model=HealthResponse)
-def health(db: Session = Depends(get_db)):
-    stations = db.query(Station).all()
-    catalog = db.query(VehicleCatalog).all()
+def health():
+    station_seed = json.loads((DATA_DIR / "stations_seed.json").read_text(encoding="utf-8"))
+    catalog_seed = json.loads((DATA_DIR / "ev_catalog.json").read_text(encoding="utf-8"))
     cfg = load_config()
     return {
         "status": "ok",
@@ -32,18 +36,27 @@ def health(db: Session = Depends(get_db)):
             "fleet_optimize": True,
             "whatif": True,
             "breakeven": True,
-            "osrm": bool(cache_populated() or osrm_reachable()),
+            "osrm": bool(cache_populated()),
             "charging_schedule": True,
             "regional_data": True,
         },
         "data": {
-            "stations_count": len(stations),
+            "stations_count": len(station_seed),
             "stations_last_ingested_at": None,
-            "catalog_count": len(catalog),
+            "catalog_count": len(catalog_seed),
             "catalog_last_ingested_at": None,
         },
         "config_version": str(cfg.get("config_version", "demo-0.1")),
     }
+
+
+@router.get("/ready", response_model=ReadinessResponse, responses={503: {"model": ErrorEnvelope}})
+def readiness(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise ApiError(503, "UPSTREAM_UNAVAILABLE", "Database is unavailable.")
+    return {"status": "ready", "database": "ok"}
 
 
 @router.get("/analytics/fleet", response_model=AnalyticsFleetResponse)
@@ -52,23 +65,48 @@ def analytics_fleet(user: User = Depends(current_user), db: Session = Depends(ge
     return build_analytics(user, db)
 
 
-@router.post("/admin/reset", response_model=AdminResetResponse)
+@router.post(
+    "/admin/reset",
+    response_model=AdminResetResponse,
+    responses={403: {"model": ErrorEnvelope}},
+)
 def admin_reset(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    if not user.is_demo:
-        raise ApiError(403, "FORBIDDEN", "Demo reset is only available to the demo user.")
+    if settings.app_env == "production" and user.role != "admin":
+        raise ApiError(403, "FORBIDDEN", "Demo reset requires an admin account in production.")
+    if not user.is_demo and user.role != "admin":
+        raise ApiError(403, "FORBIDDEN", "Demo reset is only available to the demo user or an admin.")
     db.query(ChargingSchedule).filter(ChargingSchedule.user_id == user.id).delete(synchronize_session=False)
     db.commit()
     return seed_all(db, reset=True)
 
 
-@router.post("/admin/ingest", responses={501: {"model": ErrorEnvelope, "description": "Live ingestion is not implemented in this phase."}})
+@router.post(
+    "/admin/ingest",
+    responses={
+        403: {"model": ErrorEnvelope},
+        501: {"model": ErrorEnvelope, "description": "Live ingestion is not implemented in this phase."},
+    },
+)
 def admin_ingest(payload: IngestRequest, user: User = Depends(current_user)):
+    _require_admin_in_production(user)
     raise ApiError(501, "UPSTREAM_UNAVAILABLE", "Live ingestion is not implemented in this phase; seed JSON data is used.")
 
 
-@router.get("/admin/ingest/status", responses={501: {"model": ErrorEnvelope, "description": "Ingestion status is not implemented in this phase."}})
+@router.get(
+    "/admin/ingest/status",
+    responses={
+        403: {"model": ErrorEnvelope},
+        501: {"model": ErrorEnvelope, "description": "Ingestion status is not implemented in this phase."},
+    },
+)
 def admin_ingest_status(user: User = Depends(current_user)):
+    _require_admin_in_production(user)
     raise ApiError(501, "UPSTREAM_UNAVAILABLE", "Ingestion status is not implemented in this phase; seed JSON data is used.")
+
+
+def _require_admin_in_production(user: User) -> None:
+    if settings.app_env == "production" and user.role != "admin":
+        raise ApiError(403, "FORBIDDEN", "This endpoint requires an admin account in production.")
 
 
 def _bump_version(version: str) -> str:

@@ -23,6 +23,7 @@
   "advisor_option_type": ["continue", "charge", "swap"],
   "delivery_status": ["pending", "assigned", "done"],
   "fleet_role": ["owner", "fleet_manager", "dispatcher", "other"],
+  "user_role": ["user", "admin"],
   "reason_code": ["PAYLOAD_TOO_HEAVY", "NO_BATTERY_RANGE", "DEADLINE_MISSED", "NO_COMPATIBLE_STATION", "VEHICLE_UNAVAILABLE", "CONNECTOR_INCOMPATIBLE", "BELOW_RESERVE", "STRANDING_RISK_TOO_HIGH"],
   "error_code": ["UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "VALIDATION_ERROR", "RATE_LIMITED", "UPSTREAM_UNAVAILABLE", "INTERNAL"]
 }

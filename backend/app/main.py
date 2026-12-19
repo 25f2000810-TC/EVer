@@ -1,4 +1,7 @@
 import uuid
+import json
+import logging
+import time
 from contextlib import asynccontextmanager
 
 import httpx  # noqa: F401  (reserved for optional geocoding/OSRM clients in later phases)
@@ -37,6 +40,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="EVer API", version="1.0.0", lifespan=lifespan)
+request_logger = logging.getLogger("ever.requests")
 
 app.add_middleware(
     CORSMiddleware,
@@ -50,9 +54,22 @@ app.add_middleware(
 @app.middleware("http")
 async def add_version_and_request_id(request: Request, call_next):
     request.state.request_id = uuid.uuid4().hex[:8]
-    response = await call_next(request)
-    response.headers["X-API-Version"] = "1.0"
-    return response
+    started = time.perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-API-Version"] = "1.0"
+        response.headers["X-Request-ID"] = request.state.request_id
+        return response
+    finally:
+        request_logger.info(json.dumps({
+            "request_id": request.state.request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": status_code,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        }))
 
 
 def _envelope(request: Request, status_code: int, code: str, message: str, fields: dict | None = None) -> JSONResponse:
@@ -60,6 +77,7 @@ def _envelope(request: Request, status_code: int, code: str, message: str, field
     return JSONResponse(
         status_code=status_code,
         content={"error": {"code": code, "message": message, "fields": fields, "request_id": request_id}},
+        headers={"X-Request-ID": request_id},
     )
 
 

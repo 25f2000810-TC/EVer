@@ -149,13 +149,21 @@ def seed_demo_vehicles_and_deliveries(db: Session, user: User, reset: bool = Fal
 def ensure_demo_user(db: Session, reset: bool = False) -> User:
     user = db.query(User).filter(User.email == DEMO_EMAIL).first()
     if user is None:
-        user = User(full_name=DEMO_NAME, email=DEMO_EMAIL, password_hash=hash_password(DEMO_PASSWORD), is_demo=True, onboarding_completed=True)
+        user = User(
+            full_name=DEMO_NAME,
+            email=DEMO_EMAIL,
+            password_hash=hash_password(DEMO_PASSWORD),
+            is_demo=True,
+            role="user",
+            onboarding_completed=True,
+        )
         db.add(user)
         db.flush()
     if reset:
         user.full_name = DEMO_NAME
         user.onboarding_completed = True
         user.is_demo = True
+    user.role = "admin" if settings.app_env != "production" else "user"
     profile = db.get(Profile, user.id)
     if profile is None:
         profile = Profile(

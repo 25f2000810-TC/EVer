@@ -2,7 +2,7 @@ import json
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 ENUMS = json.loads((Path(__file__).resolve().parents[2] / "contract" / "enums.json").read_text(encoding="utf-8"))
 
@@ -29,6 +29,7 @@ MatrixSource = Literal["osrm", "cache", "haversine"]
 AdvisorOptionType = Literal["continue", "charge", "swap"]
 DeliveryStatus = Literal["pending", "assigned", "done"]
 FleetRole = Literal["owner", "fleet_manager", "dispatcher", "other"]
+UserRole = Literal["user", "admin"]
 ReasonCode = Literal[
     "PAYLOAD_TOO_HEAVY", "NO_BATTERY_RANGE", "DEADLINE_MISSED", "NO_COMPATIBLE_STATION",
     "VEHICLE_UNAVAILABLE", "CONNECTOR_INCOMPATIBLE", "BELOW_RESERVE", "STRANDING_RISK_TOO_HIGH",
@@ -57,6 +58,7 @@ class UserOut(BaseModel):
     email: str
     onboarding_completed: bool
     is_demo: bool
+    role: UserRole
 
 
 class RegisterRequest(BaseModel):
@@ -65,11 +67,27 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be at most 72 UTF-8 bytes.")
+        if not any(char.isalpha() for char in value) or not any(char.isdigit() for char in value):
+            raise ValueError("Password must contain at least one letter and one number.")
+        return value
+
 
 class LoginRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be at most 72 UTF-8 bytes.")
+        return value
 
 
 class AuthResponse(BaseModel):
@@ -882,6 +900,11 @@ class HealthResponse(BaseModel):
     config_version: str
 
 
+class ReadinessResponse(BaseModel):
+    status: Literal["ready"]
+    database: Literal["ok"]
+
+
 class ErrorBody(BaseModel):
     code: ErrorCode
     message: str
@@ -962,6 +985,7 @@ def assert_contract_enums():
         "advisor_option_type": ("AdvisorOptionType", s.AdvisorOptionType),
         "delivery_status": ("DeliveryStatus", s.DeliveryStatus),
         "fleet_role": ("FleetRole", s.FleetRole),
+        "user_role": ("UserRole", s.UserRole),
     }
     from typing import get_args
     for contract_name, (_, alias) in mappings.items():

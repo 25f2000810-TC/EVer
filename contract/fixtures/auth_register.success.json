@@ -4,8 +4,9 @@
     "full_name": "Fixture User",
     "email": "fixture.user@example.com",
     "onboarding_completed": false,
-    "is_demo": false
+    "is_demo": false,
+    "role": "user"
   },
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzk3NzcwMzI0fQ.Kfv6szMnwpARLF4CKcgcm7bpTKxVT8fJs15x73qPXLM",
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzk3Nzk2ODE3fQ.6oM2Nugv1WgWyj86iojYIGtpL3KCKdpKpk7Sigk-vjA",
   "token_type": "bearer"
 }

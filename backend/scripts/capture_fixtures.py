@@ -36,6 +36,7 @@ def main():
         with TestClient(app) as client:
             # Keep the two existing root fixtures untouched; phase fixtures below are
             # captured from actual implemented endpoint responses.
+            save_fixture("ready.success", client.get("/api/ready"), 200)
 
             register = client.post("/api/auth/register", json={
                 "full_name": "Fixture User",

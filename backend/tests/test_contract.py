@@ -15,6 +15,7 @@ DOC = json.loads((CONTRACT / "openapi.json").read_text(encoding="utf-8"))
 
 FIXTURE_ENDPOINTS = {
     "health.success": ("get", "/api/health", 200),
+    "ready.success": ("get", "/api/ready", 200),
     "auth_register.success": ("post", "/api/auth/register", 201),
     "auth_login.success": ("post", "/api/auth/login", 200),
     "auth_me.success": ("get", "/api/auth/me", 200),

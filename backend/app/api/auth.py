@@ -1,10 +1,27 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import Profile, User
-from ..schemas import AuthMeResponse, AuthResponse, LoginRequest, ProfileOut, ProfileUpdate, RegisterRequest
-from ..security import ApiError, create_token, current_user, hash_password, verify_password
+from ..schemas import (
+    AuthMeResponse,
+    AuthResponse,
+    ErrorEnvelope,
+    LoginRequest,
+    ProfileOut,
+    ProfileUpdate,
+    RegisterRequest,
+)
+from ..security import (
+    ApiError,
+    check_login_rate_limit,
+    clear_login_failures,
+    create_token,
+    current_user,
+    hash_password,
+    record_login_failure,
+    verify_password,
+)
 from ..serializers import to_profile, to_user
 
 router = APIRouter()
@@ -21,6 +38,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         password_hash=hash_password(payload.password),
         is_demo=False,
         onboarding_completed=False,
+        role="user",
     )
     db.add(user)
     db.flush()
@@ -30,11 +48,21 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     return {"user": to_user(user), "access_token": create_token(user.id), "token_type": "bearer"}
 
 
-@router.post("/auth/login", response_model=AuthResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == payload.email.lower()).first()
+@router.post(
+    "/auth/login",
+    response_model=AuthResponse,
+    responses={401: {"model": ErrorEnvelope}, 429: {"model": ErrorEnvelope}},
+)
+def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    email = payload.email.lower()
+    client_host = request.client.host if request.client else "unknown"
+    rate_key = f"{client_host}:{email}"
+    check_login_rate_limit(rate_key)
+    user = db.query(User).filter(User.email == email).first()
     if user is None or not verify_password(payload.password, user.password_hash):
+        record_login_failure(rate_key)
         raise ApiError(401, "UNAUTHENTICATED", "Invalid email or password.")
+    clear_login_failures(rate_key)
     return {"user": to_user(user), "access_token": create_token(user.id), "token_type": "bearer"}
 
 

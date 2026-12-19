@@ -1,4 +1,7 @@
 from datetime import datetime, timedelta, timezone
+from collections import defaultdict, deque
+from threading import Lock
+import time
 import bcrypt
 import jwt
 from fastapi import Depends
@@ -8,8 +11,13 @@ from sqlalchemy.orm import Session
 from .config import JWT_ALGORITHM, JWT_SECRET, TOKEN_MINUTES
 from .db import get_db
 from .models import User
+from .config import settings
 
 bearer_scheme = HTTPBearer(auto_error=False)
+_LOGIN_WINDOW_SECONDS = 60.0
+_LOGIN_MAX_FAILURES = 5
+_login_failures: dict[str, deque[float]] = defaultdict(deque)
+_login_failures_lock = Lock()
 
 
 class ApiError(Exception):
@@ -29,6 +37,30 @@ def verify_password(password: str, password_hash: str) -> bool:
         return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
     except (ValueError, TypeError):
         return False
+
+
+def check_login_rate_limit(client_key: str) -> None:
+    if settings.app_env == "test":
+        return
+    now = time.monotonic()
+    with _login_failures_lock:
+        failures = _login_failures[client_key]
+        while failures and now - failures[0] >= _LOGIN_WINDOW_SECONDS:
+            failures.popleft()
+        if len(failures) >= _LOGIN_MAX_FAILURES:
+            raise ApiError(429, "RATE_LIMITED", "Too many failed login attempts. Try again shortly.")
+
+
+def record_login_failure(client_key: str) -> None:
+    if settings.app_env == "test":
+        return
+    with _login_failures_lock:
+        _login_failures[client_key].append(time.monotonic())
+
+
+def clear_login_failures(client_key: str) -> None:
+    with _login_failures_lock:
+        _login_failures.pop(client_key, None)
 
 
 def create_token(user_id: int) -> str:
