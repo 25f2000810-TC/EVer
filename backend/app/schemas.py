@@ -868,7 +868,7 @@ class InfrastructureBlock(BaseModel):
 class AnalyticsFleetResponse(BaseModel):
     as_of: datetime
     data_source: DataSource
-    basis: AnalyticsBasis
+    basis: AnalyticsBasis | None
     fleet: FleetAnalyticsBlock
     energy: EnergyAnalyticsBlock
     battery_utilization: BatteryUtilizationBlock

@@ -2657,7 +2657,14 @@
             "title": "Data Source"
           },
           "basis": {
-            "$ref": "#/components/schemas/AnalyticsBasis"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalyticsBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "fleet": {
             "$ref": "#/components/schemas/FleetAnalyticsBlock"
