@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useApp } from '@/app/providers';
 import { TopNav } from '@/components/layout/TopNav';
-import { DemoDataBadge } from '@/components/common/Badges';
 
 const signupSchema = z
   .object({
@@ -23,7 +22,7 @@ const signupSchema = z
 type SignupValues = z.infer<typeof signupSchema>;
 
 export function SignupPage() {
-  const { register: registerUser, login, runtime } = useApp();
+  const { register: registerUser } = useApp();
   const navigate = useNavigate();
   const [showPw, setShowPw] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -54,18 +53,6 @@ export function SignupPage() {
     }
   };
 
-  const handleDemo = async () => {
-    setFormError(null);
-    try {
-      const user = await login('demo@ever.app', 'demo1234');
-      navigate(user.onboarding_completed ? '/overview' : '/onboarding', {
-        replace: true,
-      });
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Demo login failed.');
-    }
-  };
-
   return (
     <div className="flex min-h-screen flex-col bg-[#080e1a] text-slate-100">
       <TopNav variant="public" />
@@ -78,11 +65,6 @@ export function SignupPage() {
                 Set up your fleet profile and register EVs
               </p>
             </div>
-            <DemoDataBadge source={runtime.useMocks ? 'demo' : 'live'} compact />
-          </div>
-
-          <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-[11px] text-amber-200">
-            <strong>Demo-grade authentication:</strong> prototype account flow scoped to this session.
           </div>
 
           {formError && (
@@ -181,14 +163,6 @@ export function SignupPage() {
               Create account &amp; continue
             </button>
           </form>
-
-          <button
-            type="button"
-            onClick={() => void handleDemo()}
-            className="mt-3 w-full rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
-          >
-            Use demo account instead
-          </button>
 
           <p className="mt-5 text-center text-xs text-slate-400">
             Already registered?{' '}

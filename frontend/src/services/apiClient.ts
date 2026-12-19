@@ -1,13 +1,12 @@
 // Central HTTP client for all backend calls.
-// - Reads VITE_API_BASE_URL and VITE_USE_MOCKS from src/utils/env.ts
+// - Reads VITE_API_BASE_URL from src/utils/env.ts
 // - Attaches Authorization: Bearer <token>
 // - Parses ErrorEnvelope {"error":{"code","message","fields","request_id"}}
-// - Checks GET /api/health on startup when mocks are off
+// - Checks GET /api/health on startup and reports offline when it fails
 
 import type { ErrorEnvelope, HealthResponse } from '@/types/api';
 import type { ErrorCode } from '@/types/enums';
-import { API_BASE_URL, ENV_USE_MOCKS } from '@/utils/env';
-import { FIXTURE_HEALTH } from '@/data/fixtures';
+import { API_BASE_URL } from '@/utils/env';
 
 const TOKEN_SESSION_KEY = 'ever_access_token';
 let inMemoryToken: string | null = null;
@@ -70,17 +69,15 @@ export function registerUnauthorizedHandler(handler: UnauthHandler): void {
 export type CapabilityKey = keyof HealthResponse['capabilities'];
 
 export type RuntimeModeState = {
-  useMocks: boolean;
-  reason: 'env' | 'health_failed' | 'live';
-  health: HealthResponse;
+  online: boolean;
+  health: HealthResponse | null;
   checked: boolean;
 };
 
 let runtimeState: RuntimeModeState = {
-  useMocks: ENV_USE_MOCKS,
-  reason: ENV_USE_MOCKS ? 'env' : 'live',
-  health: FIXTURE_HEALTH,
-  checked: ENV_USE_MOCKS,
+  online: false,
+  health: null,
+  checked: false,
 };
 
 const listeners = new Set<(state: RuntimeModeState) => void>();
@@ -103,23 +100,7 @@ export function getRuntimeMode(): RuntimeModeState {
   return runtimeState;
 }
 
-export function shouldMockFeature(feature?: CapabilityKey): boolean {
-  if (runtimeState.useMocks) return true;
-  if (!feature) return false;
-  return !runtimeState.health.capabilities[feature];
-}
-
 export async function checkHealthOnStartup(): Promise<RuntimeModeState> {
-  if (ENV_USE_MOCKS) {
-    updateRuntimeState({
-      useMocks: true,
-      reason: 'env',
-      health: FIXTURE_HEALTH,
-      checked: true,
-    });
-    return runtimeState;
-  }
-
   try {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 3500);
@@ -132,16 +113,14 @@ export async function checkHealthOnStartup(): Promise<RuntimeModeState> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as HealthResponse;
     updateRuntimeState({
-      useMocks: false,
-      reason: 'live',
+      online: true,
       health: data,
       checked: true,
     });
   } catch {
     updateRuntimeState({
-      useMocks: true,
-      reason: 'health_failed',
-      health: FIXTURE_HEALTH,
+      online: false,
+      health: null,
       checked: true,
     });
   }
@@ -246,6 +225,3 @@ function defaultMessageForStatus(status: number): string {
       return 'Something went wrong while contacting the server.';
   }
 }
-
-export const mockDelay = (ms = 260) =>
-  new Promise<void>((resolve) => window.setTimeout(resolve, ms));

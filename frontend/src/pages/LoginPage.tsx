@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useApp } from '@/app/providers';
 import { TopNav } from '@/components/layout/TopNav';
-import { DemoDataBadge } from '@/components/common/Badges';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Enter a valid email address'),
@@ -16,16 +15,14 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
-  const { login, runtime } = useApp();
+  const { login } = useApp();
   const navigate = useNavigate();
   const [showPw, setShowPw] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [demoLoading, setDemoLoading] = useState(false);
 
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -46,25 +43,6 @@ export function LoginPage() {
     }
   };
 
-  const handleDemoAccount = async () => {
-    setFormError(null);
-    setValue('email', 'demo@ever.app');
-    setValue('password', 'demo1234');
-    setDemoLoading(true);
-    try {
-      const user = await login('demo@ever.app', 'demo1234');
-      navigate(user.onboarding_completed ? '/overview' : '/onboarding', {
-        replace: true,
-      });
-    } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : 'Demo login unavailable.',
-      );
-    } finally {
-      setDemoLoading(false);
-    }
-  };
-
   return (
     <div className="flex min-h-screen flex-col bg-[#080e1a] text-slate-100">
       <TopNav variant="public" />
@@ -77,11 +55,6 @@ export function LoginPage() {
                 Access your fleet garage and route optimizer
               </p>
             </div>
-            <DemoDataBadge source={runtime.useMocks ? 'demo' : 'live'} compact />
-          </div>
-
-          <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-[11px] text-amber-200">
-            <strong>Demo-grade authentication:</strong> prototype JWT/session flow. Passwords are never stored in browser storage. Tokens are kept in memory and sessionStorage only.
           </div>
 
           {formError && (
@@ -105,7 +78,7 @@ export function LoginPage() {
                 id="login-email"
                 type="email"
                 autoComplete="email"
-                placeholder="demo@ever.app"
+                placeholder="you@company.com"
                 {...register('email')}
                 className="w-full rounded-lg border border-slate-700 bg-[#0b1322] px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
               />
@@ -150,7 +123,7 @@ export function LoginPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting || demoLoading}
+              disabled={isSubmitting}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -158,24 +131,8 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="my-4 flex items-center gap-3 text-[11px] text-slate-500">
-            <span className="h-px flex-1 bg-slate-800" />
-            <span>or</span>
-            <span className="h-px flex-1 bg-slate-800" />
-          </div>
-
-          <button
-            type="button"
-            disabled={demoLoading || isSubmitting}
-            onClick={() => void handleDemoAccount()}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold text-cyan-200 transition-colors hover:bg-cyan-500/20 disabled:opacity-50"
-          >
-            {demoLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Use demo account (demo@ever.app)
-          </button>
-
           <p className="mt-5 text-center text-xs text-slate-400">
-            Forgot password? Contact your prototype administrator or use the demo account above.
+            Forgot password? Contact your fleet administrator.
           </p>
           <p className="mt-2 text-center text-xs text-slate-400">
             New to EVer?{' '}

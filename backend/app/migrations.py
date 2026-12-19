@@ -10,6 +10,9 @@ from .db import engine
 
 def upgrade_schema() -> None:
     config = Config(str(ROOT / "alembic.ini"))
+    # Resolve paths from the repository root so the app works from any directory.
+    config.set_main_option("script_location", str(ROOT / "backend" / "migrations"))
+    config.set_main_option("prepend_sys_path", str(ROOT / "backend"))
     inspector = inspect(engine)
 
     # Existing installs were created before Alembic. Treat their current schema as

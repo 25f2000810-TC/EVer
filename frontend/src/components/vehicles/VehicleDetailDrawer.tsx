@@ -94,7 +94,7 @@ export function VehicleDetailDrawer({
             <p className="mt-3 text-[11px] leading-relaxed text-amber-300/90">
               Battery health and range figures are marked as{' '}
               <strong>{humanizeEnum(vehicle.data_quality)}</strong> (no live BMS
-              telemetry connected in this prototype).
+              telemetry connected).
             </p>
           )}
 

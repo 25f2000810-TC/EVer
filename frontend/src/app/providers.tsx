@@ -25,7 +25,6 @@ import {
 import { authService } from '@/services/authService';
 import { profileService } from '@/services/profileService';
 import { vehicleService } from '@/services/vehicleService';
-import { advisorService } from '@/services/advisorService';
 
 type AppContextValue = {
   runtime: RuntimeModeState;
@@ -46,7 +45,6 @@ type AppContextValue = {
   logout: () => Promise<void>;
   setUserLocal: (user: User) => void;
   setProfileLocal: (profile: Profile) => void;
-  resetDemoData: () => Promise<void>;
   toast: { message: string; tone: 'info' | 'success' | 'error' } | null;
   showToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
   dismissToast: () => void;
@@ -180,14 +178,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setLastOptimizeResult(null);
   }, []);
 
-  const resetDemoData = useCallback(async () => {
-    await advisorService.resetDemo();
-    setLastRouteResult(null);
-    setLastOptimizeResult(null);
-    await Promise.all([refreshProfile(), refreshVehicles()]);
-    showToast('Demo data restored to default fixtures.', 'success');
-  }, [refreshProfile, refreshVehicles, showToast]);
-
   const value = useMemo<AppContextValue>(
     () => ({
       runtime,
@@ -208,7 +198,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
       logout,
       setUserLocal: setUser,
       setProfileLocal: setProfile,
-      resetDemoData,
       toast,
       showToast,
       dismissToast,
@@ -228,7 +217,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
-      resetDemoData,
       toast,
       showToast,
       dismissToast,

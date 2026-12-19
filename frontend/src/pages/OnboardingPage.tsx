@@ -7,7 +7,7 @@ import { Check, Loader2, Plus } from 'lucide-react';
 import type { LatLng, VehicleCreateRequest } from '@/types/api';
 import { FLEET_ROLE } from '@/types/enums';
 import { useApp } from '@/app/providers';
-import { DEMO_PLACES } from '@/data/fixtures';
+import { PLACE_PRESETS } from '@/utils/places';
 import { profileService } from '@/services/profileService';
 import { vehicleService } from '@/services/vehicleService';
 import { humanizeEnum } from '@/utils/format';
@@ -35,7 +35,7 @@ export function OnboardingPage() {
   } = useApp();
   const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2>(1);
-  const [depot, setDepot] = useState<LatLng>(DEMO_PLACES[0]);
+  const [depot, setDepot] = useState<LatLng>(PLACE_PRESETS[0]);
   const [modalOpen, setModalOpen] = useState(false);
   const [finishing, setFinishing] = useState(false);
 

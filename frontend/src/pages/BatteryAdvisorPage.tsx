@@ -15,7 +15,6 @@ import { BatteryCharging } from 'lucide-react';
 import type { BreakevenResponse } from '@/types/api';
 import { useApp } from '@/app/providers';
 import { advisorService } from '@/services/advisorService';
-import { shouldMockFeature } from '@/services/apiClient';
 import {
   fmtCo2,
   fmtInr,
@@ -24,7 +23,6 @@ import {
 } from '@/utils/format';
 import { AppShell } from '@/components/layout/AppShell';
 import {
-  DemoDataBadge,
   HeuristicWearNote,
   LedgerAssumptionsTooltip,
 } from '@/components/common/Badges';
@@ -157,8 +155,6 @@ export function BatteryAdvisorPage() {
     } finally { setRunningScenario(false); }
   };
 
-  const isMocked = shouldMockFeature('breakeven');
-
   return (
     <AppShell>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -168,7 +164,6 @@ export function BatteryAdvisorPage() {
             <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
               Battery Advisor
             </h1>
-            <DemoDataBadge source={isMocked ? 'demo' : 'live'} compact />
           </div>
           <p className="mt-0.5 text-xs text-slate-400">
             Plug-in charge vs battery swap break-even analysis and route cost ledger
@@ -193,7 +188,7 @@ export function BatteryAdvisorPage() {
             className="w-full rounded-lg border border-slate-700 bg-[#0b1322] px-3 py-2 text-xs text-white"
           >
             {vehicles.length === 0 ? (
-              <option value={1}>EV-01 City Scooter (demo fallback)</option>
+              <option value={1}>No vehicles in garage</option>
             ) : (
               vehicles.map((v) => (
                 <option key={v.id} value={v.id}>

@@ -543,7 +543,7 @@ export function RouteMap({
                       )}
                       <p>
                         Availability: <strong>{formatAvailability(st.availability)}</strong>
-                        {isOverridden ? ' (demo override)' : ''}
+                        {isOverridden ? ' (override)' : ''}
                       </p>
                       <p>Confidence: {humanizeEnum(st.data_confidence)}</p>
                     </div>

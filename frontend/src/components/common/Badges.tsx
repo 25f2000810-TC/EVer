@@ -113,14 +113,14 @@ export function LedgerAssumptionsTooltip({ version }: { version: string }) {
   return (
     <span
       className="group relative inline-flex cursor-help items-center gap-1 text-[11px] text-slate-400"
-      title={`Based on prototype assumptions (${version})`}
+      title={`Based on model assumptions (${version})`}
     >
       <Info className="h-3.5 w-3.5" aria-hidden="true" />
       <span className="underline decoration-dotted underline-offset-2">
         {version}
       </span>
       <span className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 hidden w-56 rounded-md border border-slate-700 bg-[#0b1220] px-2.5 py-1.5 text-[11px] text-slate-200 shadow-lg group-hover:block">
-        Based on prototype assumptions ({version})
+        Based on model assumptions ({version})
       </span>
     </span>
   );

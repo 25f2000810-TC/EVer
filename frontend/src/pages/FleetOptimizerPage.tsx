@@ -22,7 +22,7 @@ import {
   type Priority,
 } from '@/types/enums';
 import { useApp } from '@/app/providers';
-import { DEMO_PLACES } from '@/data/fixtures';
+import { PLACE_PRESETS } from '@/utils/places';
 import { deliveryService } from '@/services/deliveryService';
 import { stationService } from '@/services/stationService';
 import { optimizationService } from '@/services/optimizationService';
@@ -65,7 +65,7 @@ export function FleetOptimizerPage() {
     showToast,
   } = useApp();
 
-  const [depot, setDepot] = useState<LatLng>(profile?.depot ?? DEMO_PLACES[0]);
+  const [depot, setDepot] = useState<LatLng>(profile?.depot ?? PLACE_PRESETS[0]);
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [deliveriesLoading, setDeliveriesLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -76,7 +76,7 @@ export function FleetOptimizerPage() {
   const [allowStops, setAllowStops] = useState(true);
 
   // Add delivery form
-  const [newDest, setNewDest] = useState<LatLng>(DEMO_PLACES[6]);
+  const [newDest, setNewDest] = useState<LatLng>(PLACE_PRESETS[6]);
   const [newPayload, setNewPayload] = useState('50');
   const [newPriority, setNewPriority] = useState<Priority>('normal');
   const [newServiceMin, setNewServiceMin] = useState('8');
@@ -238,7 +238,7 @@ export function FleetOptimizerPage() {
       setNeedsReoptimize(true);
       markStale();
       showToast(
-        `${station.name} set to ${nextAvail === 'unavailable' ? 'Unavailable' : 'Unknown'} (demo override).`,
+        `${station.name} set to ${nextAvail === 'unavailable' ? 'Unavailable' : 'Unknown'} (station override).`,
         'info',
       );
     } catch (err) {
@@ -627,12 +627,12 @@ export function FleetOptimizerPage() {
               <select
                 value={newDest.label ?? ''}
                 onChange={(e) => {
-                  const found = DEMO_PLACES.find((p) => p.label === e.target.value);
+                  const found = PLACE_PRESETS.find((p) => p.label === e.target.value);
                   if (found) setNewDest(found);
                 }}
                 className="rounded-lg border border-slate-700 bg-[#0b1322] px-2.5 py-2 text-xs text-white sm:col-span-5"
               >
-                {DEMO_PLACES.map((p) => (
+                {PLACE_PRESETS.map((p) => (
                   <option key={p.label} value={p.label}>
                     {p.label}
                   </option>

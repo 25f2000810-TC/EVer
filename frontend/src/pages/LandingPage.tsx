@@ -4,7 +4,6 @@ import { ArrowRight, BatteryCharging, MapPin, ShieldAlert, TrendingUp } from 'lu
 import { useApp } from '@/app/providers';
 import { TopNav } from '@/components/layout/TopNav';
 import { IntroScreen } from '@/components/intro/IntroScreen';
-import { VehicleIllustration } from '@/components/vehicles/VehicleIllustration';
 
 const INTRO_SEEN_KEY = 'ever_intro_seen_session';
 
@@ -41,7 +40,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
             <div className="lg:col-span-6">
               <p className="font-mono text-xs text-cyan-300">
-                TECHNEX-26 · PS ID: R2 · Prototype platform
+                BatteryLife-aware EV fleet operations
               </p>
               <h1 className="mt-4 max-w-xl text-[clamp(2.25rem,4vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-white [text-wrap:balance]">
                 Make every EV fleet decision count.
@@ -67,71 +66,53 @@ export function LandingPage() {
                 </a>
               </div>
               <p className="mt-5 text-xs text-slate-400">
-                Mixed 2W &amp; 4W fleet support · Demo data included · No API keys required to preview
+                Mixed 2W &amp; 4W fleet support · Live fleet data · Battery-health-aware dispatch
               </p>
             </div>
 
-            {/* Clean dashboard preview composition */}
+            {/* What the workspace evaluates */}
             <div className="lg:col-span-6">
               <div className="rounded-2xl border border-slate-800 bg-[#0f172a] p-5">
                 <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
                   <div>
                     <p className="text-xs font-semibold text-white">
-                      Sample Route Assignment Preview
+                      What EVer evaluates for each route
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      Illustrative prototype snapshot · Jabalpur depot
+                      Every result comes from your fleet data on the backend.
                     </p>
                   </div>
-                  <span className="font-mono text-[11px] text-amber-300">
-                    Demo data
-                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-cyan-500/35 bg-[#102036] p-3.5">
-                    <p className="text-[11px] font-medium text-cyan-300">
-                      Recommended EV
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-white">
-                      EV-03 Cargo EV
-                    </p>
-                    <div className="my-2 flex justify-center rounded-lg bg-[#0b1322] py-2">
-                      <VehicleIllustration
-                        subtype="cargo_two_wheeler"
-                        category="two_wheeler"
-                        className="h-12 w-24"
-                      />
-                    </div>
-                    <p className="font-mono text-[11px] text-slate-300">
-                      SoC 91% · SoH 91% · 180 kg cap
-                    </p>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <div className="rounded-xl border border-slate-800 bg-[#0b1322] p-3">
-                      <p className="text-[11px] text-slate-400">Energy &amp; reserve</p>
-                      <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-white">
-                        1.30 kWh · 60% arrival SoC
+                  {[
+                    {
+                      title: 'Vehicle fit',
+                      body: 'Payload capacity, connector type, and availability across 2W and 4W EVs.',
+                    },
+                    {
+                      title: 'Energy & reserve',
+                      body: 'Estimated trip energy and arrival state of charge against your reserve target.',
+                    },
+                    {
+                      title: 'Charge vs swap',
+                      body: 'Side-by-side cost, time, and stranding risk for plug-in charging and battery swap stops.',
+                    },
+                    {
+                      title: 'Relative wear',
+                      body: 'A heuristic wear score for ranking vehicles. It is not measured degradation.',
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="rounded-xl border border-slate-800 bg-[#0b1322] p-3.5"
+                    >
+                      <p className="text-sm font-semibold text-white">{item.title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                        {item.body}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-[#0b1322] p-3">
-                      <p className="text-[11px] text-slate-400">
-                        Energy advisor action
-                      </p>
-                      <p className="mt-0.5 text-sm font-semibold text-emerald-300">
-                        Continue (reserve satisfied)
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-amber-500/25 bg-amber-950/15 p-3">
-                      <p className="text-[11px] text-amber-200">
-                        Relative wear score (heuristic)
-                      </p>
-                      <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-amber-100">
-                        1.60 · not measured degradation
-                      </p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -236,10 +217,10 @@ export function LandingPage() {
                 Why EVer
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                Built as a focused dispatch prototype that keeps every assumption
+                Built as a focused dispatch platform that keeps every assumption
                 visible: no fabricated live telemetry, no hidden score math on the
-                frontend, and clear labels when demo fixtures or straight-line
-                estimates are in use.
+                frontend, and clear labels when straight-line distance estimates
+                are in use.
               </p>
               <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-950/15 p-5">
                 <p className="font-mono text-[11px] text-amber-300">
@@ -252,7 +233,7 @@ export function LandingPage() {
                   EVer integrates an estimated relative battery-wear score into
                   route comparison and vehicle ranking workflows.{' '}
                   <strong>
-                    This prototype score is a relative optimization heuristic — not
+                    This score is a relative optimization heuristic — not
                     a measured battery degradation percentage or a substitute for
                     BMS telemetry.
                   </strong>
@@ -336,10 +317,10 @@ export function LandingPage() {
             <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-800 bg-[#0f172a] p-6 sm:flex-row sm:items-center sm:p-8">
               <div>
                 <h2 className="text-xl font-bold text-white">
-                  Explore the EVer prototype
+                  Explore EVer
                 </h2>
                 <p className="mt-1 text-xs text-slate-400">
-                  Try the full journey in demo mode with pre-loaded vehicles, stations, and deliveries.
+                  Create an account to add your fleet, deliveries, and stations.
                 </p>
               </div>
               <div className="flex shrink-0 gap-3">
@@ -347,7 +328,7 @@ export function LandingPage() {
                   to="/login"
                   className="rounded-lg bg-cyan-500 px-5 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-400"
                 >
-                  Open demo workspace
+                  Open workspace
                 </Link>
               </div>
             </div>
@@ -357,9 +338,9 @@ export function LandingPage() {
 
       <footer className="border-t border-slate-800/80 bg-[#060b14] py-6 text-xs text-slate-400">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-          <span>EVer · TECHNEX-26 · PS ID: R2</span>
+          <span>EVer</span>
           <span>
-            Prototype disclaimer: sample data, cost ledgers, and relative wear scores are illustrative heuristics, not measured commercial guarantees.
+            Disclaimer: cost ledgers and relative wear scores are estimates and heuristics, not measured commercial guarantees.
           </span>
         </div>
       </footer>

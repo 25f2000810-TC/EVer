@@ -122,10 +122,16 @@ def test_error_envelope_on_unknown_api_path(client):
     nested = Draft202012Validator(_deref({"$ref": "#/components/schemas/ErrorEnvelope"}))
     assert list(nested.iter_errors(body)) == []
 
-def test_root_redirects_to_docs(client):
+def test_root_serves_spa_or_redirects_to_docs(client):
+    from app.main import FRONTEND_DIST
+
     response=client.get("/",follow_redirects=False)
-    assert response.status_code in (302,307)
-    assert response.headers["location"]=="/docs"
+    if (FRONTEND_DIST / "index.html").is_file():
+        assert response.status_code==200
+        assert "id=\"root\"" in response.text
+    else:
+        assert response.status_code in (302,307)
+        assert response.headers["location"]=="/docs"
 
 
 def test_error_envelope_on_unauthenticated(client):

@@ -130,9 +130,6 @@ export function IntroScreen({ onComplete }: { onComplete: () => void }) {
         </svg>
 
         <div className="intro-wordmark -mt-4 text-center">
-          <p className="font-mono text-xs tracking-widest text-cyan-300/90">
-            TECHNEX-26 · PS ID: R2
-          </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">
             EVer
           </h1>

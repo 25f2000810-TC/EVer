@@ -4,7 +4,6 @@ import {
   ChevronDown,
   LogOut,
   Menu,
-  RotateCcw,
   User as UserIcon,
   X,
 } from 'lucide-react';
@@ -12,28 +11,15 @@ import { useApp } from '@/app/providers';
 import { DemoDataBadge } from '@/components/common/Badges';
 
 export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
-  const { user, profile, runtime, logout, resetDemoData, showToast } = useApp();
+  const { user, profile, runtime, logout } = useApp();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [resetting, setResetting] = useState(false);
 
   const handleSignOut = async () => {
     setMenuOpen(false);
     await logout();
     navigate('/login');
-  };
-
-  const handleReset = async () => {
-    setResetting(true);
-    setMenuOpen(false);
-    try {
-      await resetDemoData();
-    } catch {
-      showToast('Failed to reset demo data.', 'error');
-    } finally {
-      setResetting(false);
-    }
   };
 
   return (
@@ -60,12 +46,6 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
             </span>
             <span>EVer</span>
           </Link>
-          <span className="hidden text-slate-700 sm:inline" aria-hidden="true">
-            |
-          </span>
-          <span className="hidden whitespace-nowrap font-mono text-[11px] text-slate-400 sm:inline">
-            PS ID: R2
-          </span>
         </div>
 
         {variant === 'public' ? (
@@ -146,7 +126,7 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
                 to="/charging"
                 className={({ isActive }) => `whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-cyan-500/12 text-cyan-300' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'}`}
               >Charging Planner</NavLink>
-              {runtime.health.capabilities.regional_data !== false && <NavLink to="/ecosystem" className={({ isActive }) => `whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-emerald-300/12 text-emerald-200' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'}`}>Ecosystem</NavLink>}
+              {runtime.health?.capabilities.regional_data !== false && <NavLink to="/ecosystem" className={({ isActive }) => `whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-emerald-300/12 text-emerald-200' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'}`}>Ecosystem</NavLink>}
               <NavLink
                 to="/battery-advisor"
                 className={({ isActive }) =>
@@ -162,7 +142,7 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
             </nav>
 
             <div className="flex shrink-0 items-center gap-3">
-              <DemoDataBadge source={runtime.useMocks ? 'demo' : 'live'} compact />
+              {runtime.online && <DemoDataBadge source="live" compact />}
 
               <div className="relative hidden lg:block">
                 <button
@@ -192,19 +172,7 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
                         <p className="truncate text-[11px] text-slate-400">
                           {profile?.organization_name ?? user?.email}
                         </p>
-                        <p className="mt-1 font-mono text-[10px] text-slate-500">
-                          PS ID: R2 · Demo-grade auth
-                        </p>
                       </div>
-                      <button
-                        type="button"
-                        disabled={resetting}
-                        onClick={handleReset}
-                        className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition-colors hover:bg-slate-800 disabled:opacity-50"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                        Reset demo
-                      </button>
                       <button
                         type="button"
                         onClick={handleSignOut}
@@ -234,7 +202,7 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
       {variant === 'app' && mobileOpen && (
         <div className="border-t border-slate-800 bg-[#0b1220] px-4 py-3 lg:hidden">
           <p className="mb-2 font-mono text-[11px] text-slate-400">
-            PS ID: R2 · {user?.email}
+            {user?.email}
           </p>
           <div className="flex flex-col gap-1">
             <NavLink
@@ -253,7 +221,7 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
               Fleet Optimizer
             </NavLink>
             <NavLink to="/charging" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800">Charging Planner</NavLink>
-            {runtime.health.capabilities.regional_data !== false && <NavLink to="/ecosystem" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800">Ecosystem</NavLink>}
+            {runtime.health?.capabilities.regional_data !== false && <NavLink to="/ecosystem" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800">Ecosystem</NavLink>}
             <NavLink
               to="/battery-advisor"
               onClick={() => setMobileOpen(false)}
@@ -262,17 +230,6 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
               Battery Advisor
             </NavLink>
             <div className="my-1 border-t border-slate-800" />
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                void handleReset();
-              }}
-              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-amber-300 hover:bg-slate-800"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Reset demo
-            </button>
             <button
               type="button"
               onClick={() => {

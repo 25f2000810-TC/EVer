@@ -612,7 +612,7 @@ export function VehicleFormModal({
                 </label>
                 <input
                   {...register('swap_network')}
-                  placeholder="e.g. Demo Network"
+                  placeholder="e.g. Battery swap network"
                   className="w-full rounded-lg border border-slate-700 bg-[#0b1322] px-3 py-2 text-sm text-white"
                 />
               </div>

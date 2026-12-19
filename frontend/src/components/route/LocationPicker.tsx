@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { MapPin, Search } from 'lucide-react';
 import type { GeocodeItem, LatLng } from '@/types/api';
 import { geocodeService } from '@/services/geocodeService';
-import { DEMO_PLACES } from '@/data/fixtures';
+import { PLACE_PRESETS } from '@/utils/places';
 
 export function LocationPicker({
   label,
@@ -37,10 +37,10 @@ export function LocationPicker({
       setError(
         err instanceof Error
           ? err.message
-          : 'Geocoding unavailable. Pick a demo place or enter coordinates manually.',
+          : 'Geocoding unavailable. Pick a preset place or enter coordinates manually.',
       );
-      setResults(DEMO_PLACES);
-      setOpen(true);
+      setResults([]);
+      setOpen(false);
     } finally {
       setLoading(false);
     }
@@ -102,10 +102,10 @@ export function LocationPicker({
           </div>
 
           <select
-            aria-label={`${label} demo place preset`}
+            aria-label={`${label} place preset`}
             value=""
             onChange={(e) => {
-              const p = DEMO_PLACES.find((x) => x.label === e.target.value);
+              const p = PLACE_PRESETS.find((x) => x.label === e.target.value);
               if (p) {
                 onChange({
                   label: p.label,
@@ -117,8 +117,8 @@ export function LocationPicker({
             }}
             className="mt-1.5 w-full rounded-lg border border-slate-800 bg-[#0b1322] px-2.5 py-1.5 text-[11px] text-slate-300"
           >
-            <option value="">Quick select demo place...</option>
-            {DEMO_PLACES.map((p) => (
+            <option value="">Quick select preset place...</option>
+            {PLACE_PRESETS.map((p) => (
               <option key={p.label} value={p.label}>
                 {p.label} ({p.latitude.toFixed(4)}, {p.longitude.toFixed(4)})
               </option>

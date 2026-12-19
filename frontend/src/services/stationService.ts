@@ -1,7 +1,6 @@
 import type { Station, StationListResponse } from '@/types/api';
 import type { StationAvailability } from '@/types/enums';
-import { mockStore } from '@/data/mockStore';
-import { ApiError, apiRequest, mockDelay, shouldMockFeature } from './apiClient';
+import { apiRequest } from './apiClient';
 
 export const stationService = {
   async list(params?: {
@@ -19,15 +18,6 @@ export const stationService = {
     min_power_kw?: number;
     compatible_with_vehicle_id?: number;
   }): Promise<StationListResponse> {
-    if (shouldMockFeature('route_recommend')) {
-      await mockDelay(180);
-      const items = mockStore.getStations(params);
-      return {
-        items: params?.limit ? items.slice(0, params.limit) : items,
-        count: items.length,
-        data_as_of: '2026-12-19T00:00:00Z',
-      };
-    }
     const qs = new URLSearchParams();
     if (params?.lat !== undefined) qs.set('lat', String(params.lat));
     if (params?.lon !== undefined) qs.set('lon', String(params.lon));
@@ -50,12 +40,6 @@ export const stationService = {
     id: string,
     availability: StationAvailability,
   ): Promise<Station> {
-    if (shouldMockFeature('fleet_optimize')) {
-      await mockDelay(200);
-      const updated = mockStore.overrideStation(id, availability);
-      if (!updated) throw new ApiError(404, 'NOT_FOUND', 'Station not found.');
-      return updated;
-    }
     return apiRequest<Station>(`/api/stations/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       body: { availability },

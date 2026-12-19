@@ -27,7 +27,7 @@ import {
   type RecommendMode,
 } from '@/types/enums';
 import { useApp } from '@/app/providers';
-import { DEMO_PLACES } from '@/data/fixtures';
+import { PLACE_PRESETS } from '@/utils/places';
 import { vehicleService } from '@/services/vehicleService';
 import { stationService } from '@/services/stationService';
 import { optimizationService } from '@/services/optimizationService';
@@ -95,8 +95,8 @@ export function DashboardPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Route planner inputs
-  const [origin, setOrigin] = useState<LatLng>(profile?.depot ?? DEMO_PLACES[0]);
-  const [destination, setDestination] = useState<LatLng>(DEMO_PLACES[3]);
+  const [origin, setOrigin] = useState<LatLng>(profile?.depot ?? PLACE_PRESETS[0]);
+  const [destination, setDestination] = useState<LatLng>(PLACE_PRESETS[3]);
   const [payloadKg, setPayloadKg] = useState<string>('65');
   const [priority, setPriority] = useState<Priority>('normal');
   const [deadlineAt, setDeadlineAt] = useState<string>('');
@@ -912,13 +912,7 @@ export function DashboardPage() {
                 origin={origin}
                 destination={destination}
                 route={activeReport?.route ?? lastRouteResult?.route ?? null}
-                alternativeRoutes={
-                  lastRouteResult?.data_source === 'demo'
-                    ? optimizationService.getMockAlternatives(
-                        lastRouteResult.optimization_id,
-                      )
-                    : []
-                }
+                alternativeRoutes={[]}
                 chargingStops={activeReport?.charging_stops ?? []}
                 stations={mapStations}
                 heightClass={activeReport?.route ? 'h-[380px]' : 'h-[320px]'}

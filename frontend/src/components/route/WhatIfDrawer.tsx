@@ -6,9 +6,8 @@ import type {
   WhatIfMutation,
   WhatIfResponse,
 } from '@/types/api';
-import { DEMO_PLACES } from '@/data/fixtures';
+import { PLACE_PRESETS } from '@/utils/places';
 import { optimizationService } from '@/services/optimizationService';
-import { shouldMockFeature } from '@/services/apiClient';
 import { fmtSigned, fmtSignedInr } from '@/utils/format';
 import { DemoDataBadge } from '@/components/common/Badges';
 
@@ -60,8 +59,6 @@ export function WhatIfDrawer({
 
   if (!open) return null;
 
-  const isMocked = shouldMockFeature('whatif');
-
   const handleVehicleChange = (nextId: number) => {
     setSelectedVehicleId(nextId);
     const v = vehicles.find((item) => item.id === nextId);
@@ -99,7 +96,7 @@ export function WhatIfDrawer({
     if (addUrgent) {
       mutations.push({
         type: 'add_delivery',
-        destination: DEMO_PLACES[4],
+        destination: PLACE_PRESETS[4],
         payload_kg: 40,
         priority: 'urgent',
         deadline_at: null,
@@ -139,7 +136,6 @@ export function WhatIfDrawer({
             <div className="flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-cyan-400" aria-hidden="true" />
               <h2 className="text-base font-semibold text-white">What-if scenario</h2>
-              {isMocked && <DemoDataBadge source="demo" compact />}
             </div>
             <p className="mt-0.5 text-[11px] text-slate-400">
               Runs on a temporary copy of run #{baseOptimizationId}. Live fleet data is not changed.
