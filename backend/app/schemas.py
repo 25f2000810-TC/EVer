@@ -1,0 +1,684 @@
+import json
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Literal
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+ENUMS = json.loads((Path(__file__).resolve().parents[2] / "contract" / "enums.json").read_text(encoding="utf-8"))
+
+VehicleCategory = Literal["two_wheeler", "four_wheeler"]
+VehicleSubtype = Literal["scooter", "motorcycle", "cargo_two_wheeler", "car", "van", "other"]
+VehicleAvailability = Literal["available", "in_use", "charging", "maintenance"]
+ChargingMethod = Literal["plug_in", "swap", "other"]
+DataQuality = Literal["verified", "estimated", "user_provided"]
+StationAvailability = Literal["available", "unavailable", "unknown"]
+StationType = Literal["charger", "swap"]
+ConnectorType = Literal["type2", "ccs2", "chademo", "gbt", "bharat_ac001", "bharat_dc001", "leccs", "ac_15a_socket", "proprietary", "other", "unknown"]
+StationSource = Literal["ocm", "osm", "govt_dataset", "manual", "seed"]
+DataConfidence = Literal["high", "medium", "low"]
+Priority = Literal["normal", "high", "urgent"]
+Objective = Literal["balanced", "distance", "time", "energy", "battery_wear"]
+OptimizeMode = Literal["standard", "evision", "compare"]
+RecommendMode = Literal["evision", "compare"]
+ResultStatus = Literal["success", "partial", "infeasible"]
+DataSource = Literal["live", "cached", "demo"]
+GeometrySource = Literal["osrm", "cache", "straight_line", "none"]
+DistanceSource = Literal["osrm", "cache", "estimated"]
+MatrixSource = Literal["osrm", "cache", "haversine"]
+AdvisorOptionType = Literal["continue", "charge", "swap"]
+DeliveryStatus = Literal["pending", "assigned", "done"]
+FleetRole = Literal["owner", "fleet_manager", "dispatcher", "other"]
+ReasonCode = Literal[
+    "PAYLOAD_TOO_HEAVY", "NO_BATTERY_RANGE", "DEADLINE_MISSED", "NO_COMPATIBLE_STATION",
+    "VEHICLE_UNAVAILABLE", "CONNECTOR_INCOMPATIBLE", "BELOW_RESERVE", "STRANDING_RISK_TOO_HIGH",
+]
+ErrorCode = Literal[
+    "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "VALIDATION_ERROR",
+    "RATE_LIMITED", "UPSTREAM_UNAVAILABLE", "INTERNAL",
+]
+
+
+class LatLngInput(BaseModel):
+    latitude: float
+    longitude: float
+    label: str | None = None
+
+
+class LatLng(BaseModel):
+    latitude: float
+    longitude: float
+    label: str | None
+
+
+class UserOut(BaseModel):
+    id: int
+    full_name: str
+    email: str
+    onboarding_completed: bool
+    is_demo: bool
+
+
+class RegisterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    full_name: str = Field(min_length=1, max_length=200)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class AuthResponse(BaseModel):
+    user: UserOut
+    access_token: str
+    token_type: Literal["bearer"]
+
+
+class AuthMeResponse(BaseModel):
+    user: UserOut
+
+
+class ProfileOut(BaseModel):
+    user_id: int
+    organization_name: str | None
+    phone: str | None
+    city: str | None
+    fleet_role: FleetRole | None
+    depot: LatLng | None
+    onboarding_completed: bool
+
+
+class ProfileUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    organization_name: str | None = None
+    phone: str | None = None
+    city: str | None = None
+    fleet_role: FleetRole | None = None
+    depot: LatLngInput | None = None
+    onboarding_completed: bool | None = None
+
+
+class VehicleCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    display_name: str = Field(min_length=1, max_length=120)
+    registration_no: str | None = None
+    manufacturer: str | None = None
+    model: str | None = None
+    category: VehicleCategory
+    subtype: VehicleSubtype | None = None
+    battery_capacity_kwh: float = Field(gt=0)
+    current_soc_percent: float = Field(ge=0, le=100)
+    soh_percent: float | None = Field(default=None, ge=0, le=100)
+    range_km: float | None = Field(default=None, gt=0)
+    consumption_kwh_per_km: float | None = Field(default=None, gt=0)
+    payload_capacity_kg: float = Field(gt=0)
+    charging_method: ChargingMethod | None = None
+    connector_type: ConnectorType | None = None
+    charging_power_kw: float | None = Field(default=None, gt=0)
+    swap_compatible: bool = False
+    swap_network: str | None = None
+    availability: VehicleAvailability = "available"
+    data_quality: DataQuality = "user_provided"
+    catalog_id: str | None = None
+    source_url: str | None = None
+
+
+class VehiclePatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    display_name: str | None = Field(default=None, min_length=1, max_length=120)
+    registration_no: str | None = None
+    manufacturer: str | None = None
+    model: str | None = None
+    category: VehicleCategory | None = None
+    subtype: VehicleSubtype | None = None
+    battery_capacity_kwh: float | None = Field(default=None, gt=0)
+    current_soc_percent: float | None = Field(default=None, ge=0, le=100)
+    soh_percent: float | None = Field(default=None, ge=0, le=100)
+    range_km: float | None = Field(default=None, gt=0)
+    consumption_kwh_per_km: float | None = Field(default=None, gt=0)
+    payload_capacity_kg: float | None = Field(default=None, gt=0)
+    charging_method: ChargingMethod | None = None
+    connector_type: ConnectorType | None = None
+    charging_power_kw: float | None = Field(default=None, gt=0)
+    swap_compatible: bool | None = None
+    swap_network: str | None = None
+    availability: VehicleAvailability | None = None
+    data_quality: DataQuality | None = None
+    catalog_id: str | None = None
+    source_url: str | None = None
+
+
+class VehicleOut(BaseModel):
+    id: int
+    display_name: str
+    registration_no: str | None
+    manufacturer: str | None
+    model: str | None
+    category: VehicleCategory
+    subtype: VehicleSubtype | None
+    battery_capacity_kwh: float
+    current_soc_percent: float
+    soh_percent: float | None
+    range_km: float | None
+    consumption_kwh_per_km: float | None
+    payload_capacity_kg: float
+    charging_method: ChargingMethod | None
+    connector_type: ConnectorType | None
+    charging_power_kw: float | None
+    swap_compatible: bool
+    swap_network: str | None
+    availability: VehicleAvailability
+    data_quality: DataQuality
+    catalog_id: str | None
+    source_url: str | None
+
+
+class VehicleListOut(BaseModel):
+    items: list[VehicleOut]
+    count: int
+
+
+class CatalogConflictValue(BaseModel):
+    source: str
+    value: float | str
+
+
+class CatalogConflict(BaseModel):
+    field: str
+    values: list[CatalogConflictValue]
+
+
+class CatalogVehicleOut(BaseModel):
+    id: str
+    manufacturer: str
+    model: str
+    variant: str | None
+    category: VehicleCategory
+    subtype: VehicleSubtype | None
+    battery_capacity_kwh: float
+    certified_range_km: float | None
+    consumption_kwh_per_km: float | None
+    consumption_basis: Literal["manufacturer", "derived_from_certified_range"] | None
+    charging_method: ChargingMethod | None
+    connector_type: ConnectorType | None
+    charging_power_kw: float | None
+    payload_capacity_kg: float | None
+    verified: bool
+    source_url: str
+    retrieved_at: datetime
+    conflicts: list[CatalogConflict]
+
+
+class CatalogListOut(BaseModel):
+    items: list[CatalogVehicleOut]
+    count: int
+
+
+class DeliveryCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    destination: LatLngInput
+    payload_kg: float = Field(gt=0)
+    priority: Priority = "normal"
+    deadline_at: datetime | None = None
+    service_minutes: int = Field(default=0, ge=0)
+
+
+class DeliveryOut(BaseModel):
+    id: int
+    destination: LatLng
+    payload_kg: float
+    priority: Priority
+    deadline_at: datetime | None
+    service_minutes: int
+    status: DeliveryStatus
+
+
+class DeliveryListOut(BaseModel):
+    items: list[DeliveryOut]
+    count: int
+
+
+class StationOut(BaseModel):
+    id: str
+    name: str
+    latitude: float
+    longitude: float
+    type: StationType
+    operator: str | None
+    connector_types: list[ConnectorType]
+    power_kw: float | None
+    tariff_inr_per_kwh: float | None
+    swap_price_inr_per_kwh: float | None
+    swap_networks: list[str]
+    availability: StationAvailability
+    availability_as_of: datetime | None
+    source: StationSource
+    sources: list[str]
+    data_confidence: DataConfidence
+    last_verified_at: datetime | None
+    attribution: str | None
+    city: str | None
+    state: str | None
+
+
+class StationOverrideOut(StationOut):
+    overridden: bool
+
+
+class StationListOut(BaseModel):
+    items: list[StationOut]
+    count: int
+    data_as_of: datetime | None
+
+
+class StationPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    availability: StationAvailability
+
+
+class GeocodeItem(BaseModel):
+    label: str
+    latitude: float
+    longitude: float
+    source: Literal["nominatim", "cache", "seed"]
+
+
+class GeocodeResponse(BaseModel):
+    items: list[GeocodeItem]
+
+
+class LineStringGeometry(BaseModel):
+    type: Literal["LineString"]
+    coordinates: list[list[float]]
+
+
+class RouteBlock(BaseModel):
+    distance_km: float
+    duration_minutes: float
+    geometry: LineStringGeometry | None
+    geometry_source: GeometrySource
+    distance_source: DistanceSource
+
+
+class EnergyBlock(BaseModel):
+    estimated_kwh: float
+    start_soc_percent: float
+    arrival_soc_percent: float | None
+    reserve_soc_percent: float
+    reserve_satisfied: bool
+
+
+class BatteryLifeBlock(BaseModel):
+    relative_wear_score: float
+    wear_cost_inr: float | None
+    explanation: str
+    is_heuristic: Literal[True]
+
+
+class Ledger(BaseModel):
+    energy_inr: float
+    wear_inr: float
+    time_inr: float
+    late_penalty_inr: float
+    total_inr: float
+    co2_g: float
+    assumptions_version: str
+
+
+class AdvisorOption(BaseModel):
+    type: AdvisorOptionType
+    station_id: str | None
+    feasible: bool
+    reject_reason_code: str | None
+    reject_reason: str | None
+    detour_km: float
+    added_time_minutes: float
+    energy_kwh: float
+    energy_inr: float
+    wear_inr: float
+    time_inr: float
+    late_penalty_inr: float
+    total_inr: float
+    co2_g: float
+    stranding_risk: float | None
+
+
+class EnergyAdvisor(BaseModel):
+    required: bool
+    chosen: AdvisorOptionType | None
+    options: list[AdvisorOption]
+    assumptions_version: str
+
+
+class ChargingStop(BaseModel):
+    station_id: str
+    name: str
+    latitude: float
+    longitude: float
+    type: StationType
+    operator: str | None
+    connector_types: list[str]
+    connector_compatible: bool | None
+    availability: StationAvailability
+    availability_as_of: datetime | None
+    source: StationSource
+    detour_km: float | None
+    estimated_charge_minutes: float | None
+    soc_arrival_percent: float | None
+    soc_departure_percent: float | None
+
+
+class NearbyStation(StationOut):
+    connector_compatible: bool | None
+
+
+class VehicleRanking(BaseModel):
+    vehicle_id: int
+    rank: int | None
+    score: float | None
+    feasible: bool
+    reason_codes: list[ReasonCode]
+    reasons: list[str]
+    total_inr: float | None
+    relative_wear_score: float | None
+
+
+class RecommendComparison(BaseModel):
+    standard_vehicle_id: int | None
+    evision_vehicle_id: int | None
+    changed: bool
+    delta_total_inr: float | None
+    delta_relative_wear: float | None
+    delta_minutes: float | None
+    explanations: list[str]
+
+
+class RouteRecommendRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    origin: LatLngInput
+    destination: LatLngInput
+    payload_kg: float | None = Field(default=None, gt=0)
+    priority: Priority = "normal"
+    deadline_at: datetime | None = None
+    reserve_soc_percent: float | None = Field(default=None, ge=0, le=100)
+    vehicle_ids: list[int] | None = None
+    objective: Objective = "balanced"
+    mode: RecommendMode = "evision"
+    allow_charging_stops: bool = True
+
+
+class RouteRecommendResponse(BaseModel):
+    optimization_id: int
+    status: ResultStatus
+    data_source: DataSource
+    recommended_vehicle_id: int | None
+    suitability_score: float | None
+    route: RouteBlock | None
+    energy: EnergyBlock | None
+    battery_life: BatteryLifeBlock | None
+    energy_advisor: EnergyAdvisor | None
+    ledger: Ledger | None
+    charging_stops: list[ChargingStop]
+    nearby_stations: list[NearbyStation]
+    vehicle_rankings: list[VehicleRanking]
+    explanation: list[str]
+    comparison: RecommendComparison | None
+    warnings: list[str]
+
+
+class OptimizeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    depot: LatLngInput
+    delivery_ids: list[int] = Field(min_length=1)
+    mode: OptimizeMode = "compare"
+    objective: Objective = "balanced"
+    reserve_soc_percent: float | None = Field(default=None, ge=0, le=100)
+    allow_charging_stops: bool = True
+    shift_start_at: datetime | None = None
+    max_solve_seconds: int | None = Field(default=8, ge=1, le=60)
+
+
+class StopOut(BaseModel):
+    type: Literal["depot", "delivery", "charge", "swap"]
+    ref_id: str | None
+    latitude: float
+    longitude: float
+    eta_minutes: float
+    soc_arrival_percent: float | None
+    soc_departure_percent: float | None
+
+
+class RouteResult(BaseModel):
+    vehicle_id: int
+    delivery_ids: list[int]
+    route: RouteBlock
+    energy: EnergyBlock
+    battery_life: BatteryLifeBlock
+    energy_advisor: EnergyAdvisor | None
+    ledger: Ledger
+    charging_stops: list[ChargingStop]
+    stops: list[StopOut]
+    suitability_score: float | None
+    explanation: list[str]
+
+
+class FleetSummary(BaseModel):
+    vehicles_used: int
+    deliveries_assigned: int
+    distance_km: float
+    energy_kwh: float
+    duration_minutes: float
+    relative_wear_score: float
+    total_inr: float
+    co2_g: float
+
+
+class UnassignedItem(BaseModel):
+    delivery_id: int
+    reason_codes: list[ReasonCode]
+    reasons: list[str]
+
+
+class FleetResult(BaseModel):
+    summary: FleetSummary
+    routes: list[RouteResult]
+    unassigned: list[UnassignedItem]
+
+
+class OptimizeComparison(BaseModel):
+    delta_total_inr: float
+    delta_relative_wear: float
+    delta_minutes: float
+    changed_vehicle_ids: list[int]
+    explanations: list[str]
+
+
+class OptimizeResponse(BaseModel):
+    optimization_id: int
+    status: ResultStatus
+    data_source: DataSource
+    matrix_source: MatrixSource
+    results: dict[str, FleetResult]
+    comparison: OptimizeComparison | None
+    warnings: list[str]
+
+
+class BreakevenResponse(BaseModel):
+    vehicle_id: int
+    km: list[float]
+    charge_inr_per_km: list[float]
+    swap_inr_per_km: list[float]
+    crossover_km: float | None
+    assumptions_version: str
+
+
+class WhatIfSetVehicle(BaseModel):
+    type: Literal["set_vehicle"]
+    vehicle_id: int
+    current_soc_percent: float | None = Field(default=None, ge=0, le=100)
+    soh_percent: float | None = Field(default=None, ge=0, le=100)
+
+
+class WhatIfStationUnavailable(BaseModel):
+    type: Literal["station_unavailable"]
+    station_id: str
+
+
+class WhatIfAddDelivery(BaseModel):
+    type: Literal["add_delivery"]
+    destination: LatLngInput
+    payload_kg: float = Field(gt=0)
+    priority: Priority = "normal"
+    deadline_at: datetime | None = None
+
+
+class WhatIfScalePayload(BaseModel):
+    type: Literal["scale_payload"]
+    factor: float = Field(gt=0)
+
+
+WhatIfMutation = WhatIfSetVehicle | WhatIfStationUnavailable | WhatIfAddDelivery | WhatIfScalePayload
+
+
+class WhatIfRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    base_optimization_id: int
+    mutations: list[WhatIfMutation]
+
+
+class WhatIfDiff(BaseModel):
+    changed_vehicle_ids: list[int]
+    delta_total_inr: float
+    delta_minutes: float
+    notes: list[str]
+
+
+class WhatIfResponse(OptimizeResponse):
+    diff: WhatIfDiff
+
+
+class EnergyByVehicle(BaseModel):
+    vehicle_id: int
+    display_name: str
+    estimated_kwh: float
+
+
+class ChargingSwapShare(BaseModel):
+    charge: float
+    swap: float
+
+
+class AnalyticsFleetResponse(BaseModel):
+    vehicles_count: int
+    deliveries_count: int
+    available_vehicles: int
+    average_soc_percent: float | None
+    average_soh_percent: float | None
+    energy_by_vehicle: list[EnergyByVehicle]
+    charging_vs_swap_share: ChargingSwapShare
+    inr_per_delivery: float | None
+    co2_g: float
+    assumptions_version: str
+
+
+class AdminResetResponse(BaseModel):
+    status: Literal["ok"]
+    vehicles_count: int
+    deliveries_count: int
+    stations_count: int
+    catalog_count: int
+    seeded_at: datetime
+
+
+class IngestRequest(BaseModel):
+    sources: list[str]
+    region: dict[str, Any] = Field(default_factory=dict)
+
+
+class IngestSourceStatus(BaseModel):
+    source: str
+    status: Literal["never_run", "not_implemented"]
+    last_run_at: datetime | None
+
+
+class IngestStatusResponse(BaseModel):
+    sources: list[IngestSourceStatus]
+
+
+class Capabilities(BaseModel):
+    auth: bool
+    catalog: bool
+    geocode: bool
+    route_recommend: bool
+    fleet_optimize: bool
+    whatif: bool
+    breakeven: bool
+    osrm: bool
+
+
+class HealthData(BaseModel):
+    stations_count: int
+    stations_last_ingested_at: datetime | None
+    catalog_count: int
+    catalog_last_ingested_at: datetime | None
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+    api_version: str
+    capabilities: Capabilities
+    data: HealthData
+    config_version: str
+
+
+class ErrorBody(BaseModel):
+    code: ErrorCode
+    message: str
+    fields: dict[str, str] | None
+    request_id: str
+
+
+class ErrorEnvelope(BaseModel):
+    error: ErrorBody
+
+
+class ConfigModel(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    config_version: str
+
+
+def assert_contract_enums():
+    from . import schemas as s
+    mappings = {
+        "vehicle_category": ("VehicleCategory", s.VehicleCategory),
+        "vehicle_subtype": ("VehicleSubtype", s.VehicleSubtype),
+        "vehicle_availability": ("VehicleAvailability", s.VehicleAvailability),
+        "station_availability": ("StationAvailability", s.StationAvailability),
+        "station_type": ("StationType", s.StationType),
+        "connector_type": ("ConnectorType", s.ConnectorType),
+        "charging_method": ("ChargingMethod", s.ChargingMethod),
+        "priority": ("Priority", s.Priority),
+        "objective": ("Objective", s.Objective),
+        "optimize_mode": ("OptimizeMode", s.OptimizeMode),
+        "recommend_mode": ("RecommendMode", s.RecommendMode),
+        "result_status": ("ResultStatus", s.ResultStatus),
+        "data_source": ("DataSource", s.DataSource),
+        "data_quality": ("DataQuality", s.DataQuality),
+        "data_confidence": ("DataConfidence", s.DataConfidence),
+        "station_source": ("StationSource", s.StationSource),
+        "geometry_source": ("GeometrySource", s.GeometrySource),
+        "distance_source": ("DistanceSource", s.DistanceSource),
+        "matrix_source": ("MatrixSource", s.MatrixSource),
+        "advisor_option_type": ("AdvisorOptionType", s.AdvisorOptionType),
+        "delivery_status": ("DeliveryStatus", s.DeliveryStatus),
+        "fleet_role": ("FleetRole", s.FleetRole),
+    }
+    from typing import get_args
+    for contract_name, (_, alias) in mappings.items():
+        assert list(get_args(alias)) == ENUMS[contract_name], f"contract enum mismatch: {contract_name}"
+    reason_values = [str(v) for v in ENUMS["reason_code"]]
+    assert list(get_args(s.ReasonCode)) == reason_values, "contract enum mismatch: reason_code"
+    assert list(get_args(s.ErrorCode)) == [str(v) for v in ENUMS["error_code"]], "contract enum mismatch: error_code"

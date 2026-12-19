@@ -1,0 +1,49 @@
+{
+  "config_version": "demo-0.1",
+  "reserve_soc": 0.15,
+  "hard_floor_soc": 0.05,
+  "charge_target_soc": 0.8,
+  "swap_soc_after": 0.95,
+  "charge_effective_power_factor": 0.8,
+  "swap_time_min": 3,
+  "tariff_inr_per_kwh": {
+    "offpeak": 6.0,
+    "standard": 8.0,
+    "peak": 10.0
+  },
+  "tariff_hours": {
+    "offpeak": [
+      22,
+      6
+    ],
+    "peak": [
+      18,
+      22
+    ]
+  },
+  "swap_price_inr_per_kwh": 34.0,
+  "pack_cost_inr_per_kwh": 12000,
+  "rated_equivalent_cycles": 1500,
+  "c_dist_inr_per_km": 1.0,
+  "c_time_inr_per_min": 2.0,
+  "idle_cost_inr_per_min": 2.0,
+  "late_penalty_inr_per_min": 10.0,
+  "wear": {
+    "a": 2.0,
+    "b": 3.0
+  },
+  "load_factor_k": 0.2,
+  "consumption_sigma": 0.15,
+  "stranding_risk_threshold": 0.05,
+  "risk_samples": 500,
+  "fixed_vehicle_cost_inr": 25,
+  "carbon_g_per_kwh": {
+    "default": 700
+  },
+  "circuity_factor": 1.3,
+  "speed_kmph": {
+    "2W": 25,
+    "cargo2W": 22,
+    "4W": 28
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "user_id": 1,
+  "organization_name": "Demo Fleet Co.",
+  "phone": null,
+  "city": "Jabalpur",
+  "fleet_role": "fleet_manager",
+  "depot": {
+    "latitude": 23.1815,
+    "longitude": 79.9864,
+    "label": "Demo Depot, Jabalpur"
+  },
+  "onboarding_completed": true
+}

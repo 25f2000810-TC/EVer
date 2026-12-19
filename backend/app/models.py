@@ -1,0 +1,128 @@
+from datetime import datetime, timezone
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from .db import Base
+
+def now_utc(): return datetime.now(timezone.utc)
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False)
+    profile: Mapped["Profile"] = relationship(back_populates="user", uselist=False, cascade="all, delete-orphan")
+
+class Profile(Base):
+    __tablename__ = "profiles"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    organization_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    fleet_role: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    depot_lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    depot_lon: Mapped[float | None] = mapped_column(Float, nullable=True)
+    depot_label: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    user: Mapped[User] = relationship(back_populates="profile")
+
+class Vehicle(Base):
+    __tablename__ = "vehicles"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    display_name: Mapped[str] = mapped_column(String(120))
+    registration_no: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    manufacturer: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    category: Mapped[str] = mapped_column(String(30))
+    subtype: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    battery_capacity_kwh: Mapped[float] = mapped_column(Float)
+    soc: Mapped[float] = mapped_column(Float)
+    soh: Mapped[float | None] = mapped_column(Float, nullable=True)
+    range_km: Mapped[float | None] = mapped_column(Float, nullable=True)
+    consumption_kwh_per_km: Mapped[float | None] = mapped_column(Float, nullable=True)
+    payload_capacity_kg: Mapped[float] = mapped_column(Float)
+    charging_method: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    connector_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    charging_power_kw: Mapped[float | None] = mapped_column(Float, nullable=True)
+    swap_compatible: Mapped[bool] = mapped_column(Boolean, default=False)
+    swap_network: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    availability: Mapped[str] = mapped_column(String(30), default="available")
+    data_quality: Mapped[str] = mapped_column(String(30), default="estimated")
+    catalog_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+class Delivery(Base):
+    __tablename__ = "deliveries"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    dest_lat: Mapped[float] = mapped_column(Float)
+    dest_lon: Mapped[float] = mapped_column(Float)
+    dest_label: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    payload_kg: Mapped[float] = mapped_column(Float)
+    priority: Mapped[str] = mapped_column(String(20))
+    deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    service_minutes: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    assigned_vehicle_id: Mapped[int | None] = mapped_column(ForeignKey("vehicles.id"), nullable=True)
+
+class Station(Base):
+    __tablename__ = "stations"
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    type: Mapped[str] = mapped_column(String(20))
+    operator: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    connector_types: Mapped[list] = mapped_column(JSON, default=list)
+    power_kw: Mapped[float | None] = mapped_column(Float, nullable=True)
+    tariff_inr_per_kwh: Mapped[float | None] = mapped_column(Float, nullable=True)
+    swap_price_inr_per_kwh: Mapped[float | None] = mapped_column(Float, nullable=True)
+    swap_networks: Mapped[list] = mapped_column(JSON, default=list)
+    availability: Mapped[str] = mapped_column(String(20), default="unknown")
+    availability_as_of: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    overridden: Mapped[bool] = mapped_column(Boolean, default=False)
+    source: Mapped[str] = mapped_column(String(30), default="seed")
+    sources: Mapped[list] = mapped_column(JSON, default=list)
+    data_confidence: Mapped[str] = mapped_column(String(20), default="low")
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
+    city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+class VehicleCatalog(Base):
+    __tablename__ = "vehicle_catalog"
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    manufacturer: Mapped[str] = mapped_column(String(100))
+    model: Mapped[str] = mapped_column(String(100))
+    variant: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    category: Mapped[str] = mapped_column(String(30))
+    subtype: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    battery_capacity_kwh: Mapped[float] = mapped_column(Float)
+    certified_range_km: Mapped[float | None] = mapped_column(Float, nullable=True)
+    consumption_kwh_per_km: Mapped[float | None] = mapped_column(Float, nullable=True)
+    consumption_basis: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    charging_method: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    connector_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    charging_power_kw: Mapped[float | None] = mapped_column(Float, nullable=True)
+    payload_capacity_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    source_url: Mapped[str] = mapped_column(Text)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    conflicts: Mapped[list] = mapped_column(JSON, default=list)
+
+class GeocodeCache(Base):
+    __tablename__ = "geocode_cache"
+    query: Mapped[str] = mapped_column(String(300), primary_key=True)
+    results: Mapped[list] = mapped_column(JSON)
+    source: Mapped[str] = mapped_column(String(30))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+
+class OptimizationRun(Base):
+    __tablename__ = "optimization_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    request_snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
+    result_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)

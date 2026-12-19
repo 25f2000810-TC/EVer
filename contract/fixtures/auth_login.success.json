@@ -1,0 +1,11 @@
+{
+  "user": {
+    "id": 2,
+    "full_name": "Fixture User",
+    "email": "fixture.user@example.com",
+    "onboarding_completed": false,
+    "is_demo": false
+  },
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzk3NzU4MjkwfQ.yJVAxVe9K9UZEld6c5hNl7VvLOXeaei3j5WXdT7pHsU",
+  "token_type": "bearer"
+}

@@ -1,0 +1,41 @@
+{
+  "vehicles_count": 5,
+  "deliveries_count": 8,
+  "available_vehicles": 5,
+  "average_soc_percent": 74.2,
+  "average_soh_percent": 88.6,
+  "energy_by_vehicle": [
+    {
+      "vehicle_id": 1,
+      "display_name": "EV-01 City Scooter",
+      "estimated_kwh": 0.0
+    },
+    {
+      "vehicle_id": 2,
+      "display_name": "EV-02 Urban Scooter",
+      "estimated_kwh": 0.0
+    },
+    {
+      "vehicle_id": 3,
+      "display_name": "EV-03 Cargo EV",
+      "estimated_kwh": 0.0
+    },
+    {
+      "vehicle_id": 4,
+      "display_name": "EV-04 Electric Van",
+      "estimated_kwh": 0.0
+    },
+    {
+      "vehicle_id": 5,
+      "display_name": "EV-05 Delivery Van",
+      "estimated_kwh": 0.0
+    }
+  ],
+  "charging_vs_swap_share": {
+    "charge": 0.0,
+    "swap": 0.0
+  },
+  "inr_per_delivery": null,
+  "co2_g": 0.0,
+  "assumptions_version": "demo-0.1"
+}

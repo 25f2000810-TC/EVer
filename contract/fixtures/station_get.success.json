@@ -1,0 +1,26 @@
+{
+  "id": "seed-001",
+  "name": "Demo Swap 1",
+  "latitude": 23.1815,
+  "longitude": 79.9864,
+  "type": "swap",
+  "operator": "Demo Network",
+  "connector_types": [],
+  "power_kw": null,
+  "tariff_inr_per_kwh": null,
+  "swap_price_inr_per_kwh": 34.0,
+  "swap_networks": [
+    "Demo Network"
+  ],
+  "availability": "unknown",
+  "availability_as_of": null,
+  "source": "seed",
+  "sources": [
+    "seed"
+  ],
+  "data_confidence": "high",
+  "last_verified_at": "2026-12-19T00:00:00Z",
+  "attribution": "Demo seed data",
+  "city": "Jabalpur",
+  "state": "Madhya Pradesh"
+}

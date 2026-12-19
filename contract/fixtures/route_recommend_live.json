@@ -1,0 +1,563 @@
+{
+  "optimization_id": 1,
+  "status": "success",
+  "data_source": "live",
+  "recommended_vehicle_id": 2,
+  "suitability_score": 68.44,
+  "route": {
+    "distance_km": 20.618,
+    "duration_minutes": 49.48,
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          79.9864,
+          23.1815
+        ],
+        [
+          79.9,
+          23.3
+        ]
+      ]
+    },
+    "geometry_source": "straight_line",
+    "distance_source": "estimated"
+  },
+  "energy": {
+    "estimated_kwh": 1.018,
+    "start_soc_percent": 40.0,
+    "arrival_soc_percent": 94.99,
+    "reserve_soc_percent": 15.0,
+    "reserve_satisfied": true
+  },
+  "battery_life": {
+    "relative_wear_score": 1.768,
+    "wear_cost_inr": 14.14,
+    "explanation": "Relative wear proxy based on route energy and battery health.",
+    "is_heuristic": true
+  },
+  "energy_advisor": {
+    "required": true,
+    "chosen": "swap",
+    "options": [
+      {
+        "type": "continue",
+        "station_id": null,
+        "feasible": false,
+        "reject_reason_code": "STRANDING_RISK_TOO_HIGH",
+        "reject_reason": "Estimated stranding risk exceeds the threshold.",
+        "detour_km": 0.0,
+        "added_time_minutes": 0.0,
+        "energy_kwh": 1.018,
+        "energy_inr": 8.14,
+        "wear_inr": 14.14,
+        "time_inr": 98.97,
+        "late_penalty_inr": 0.0,
+        "total_inr": 121.25,
+        "co2_g": 712.26,
+        "stranding_risk": 0.516
+      },
+      {
+        "type": "swap",
+        "station_id": "seed-001",
+        "feasible": false,
+        "reject_reason_code": "NO_COMPATIBLE_STATION",
+        "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
+        "detour_km": 0.0,
+        "added_time_minutes": 3.0,
+        "energy_kwh": 1.579,
+        "energy_inr": 53.67,
+        "wear_inr": 28.63,
+        "time_inr": 6.0,
+        "late_penalty_inr": 0.0,
+        "total_inr": 88.3,
+        "co2_g": 1104.95,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "swap",
+        "station_id": "seed-006",
+        "feasible": true,
+        "reject_reason_code": null,
+        "reject_reason": null,
+        "detour_km": 0.0,
+        "added_time_minutes": 3.0,
+        "energy_kwh": 1.613,
+        "energy_inr": 54.85,
+        "wear_inr": 29.78,
+        "time_inr": 6.0,
+        "late_penalty_inr": 0.0,
+        "total_inr": 90.63,
+        "co2_g": 1129.21,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "swap",
+        "station_id": "seed-011",
+        "feasible": false,
+        "reject_reason_code": "NO_COMPATIBLE_STATION",
+        "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
+        "detour_km": 0.0,
+        "added_time_minutes": 3.0,
+        "energy_kwh": 1.648,
+        "energy_inr": 56.03,
+        "wear_inr": 30.97,
+        "time_inr": 6.0,
+        "late_penalty_inr": 0.0,
+        "total_inr": 92.99,
+        "co2_g": 1153.47,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "swap",
+        "station_id": "seed-016",
+        "feasible": false,
+        "reject_reason_code": "NO_COMPATIBLE_STATION",
+        "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
+        "detour_km": 0.0,
+        "added_time_minutes": 3.0,
+        "energy_kwh": 1.682,
+        "energy_inr": 57.2,
+        "wear_inr": 32.18,
+        "time_inr": 6.0,
+        "late_penalty_inr": 0.0,
+        "total_inr": 95.39,
+        "co2_g": 1177.73,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "swap",
+        "station_id": "seed-021",
+        "feasible": false,
+        "reject_reason_code": "NO_COMPATIBLE_STATION",
+        "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
+        "detour_km": 0.0,
+        "added_time_minutes": 3.0,
+        "energy_kwh": 1.717,
+        "energy_inr": 58.38,
+        "wear_inr": 33.43,
+        "time_inr": 6.0,
+        "late_penalty_inr": 0.0,
+        "total_inr": 97.82,
+        "co2_g": 1201.99,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "charge",
+        "station_id": "seed-024",
+        "feasible": false,
+        "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
+        "reject_reason": "Station connector is incompatible with this vehicle.",
+        "detour_km": 0.026,
+        "added_time_minutes": 72.19,
+        "energy_kwh": 1.443,
+        "energy_inr": 14.43,
+        "wear_inr": 24.44,
+        "time_inr": 144.26,
+        "late_penalty_inr": 0.0,
+        "total_inr": 183.12,
+        "co2_g": 1009.79,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "charge",
+        "station_id": "seed-019",
+        "feasible": false,
+        "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
+        "reject_reason": "Station connector is incompatible with this vehicle.",
+        "detour_km": 0.029,
+        "added_time_minutes": 70.47,
+        "energy_kwh": 1.408,
+        "energy_inr": 12.67,
+        "wear_inr": 23.45,
+        "time_inr": 140.81,
+        "late_penalty_inr": 0.0,
+        "total_inr": 176.93,
+        "co2_g": 985.64,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "charge",
+        "station_id": "seed-014",
+        "feasible": false,
+        "reject_reason_code": "NO_COMPATIBLE_STATION",
+        "reject_reason": "Station availability is unknown or unavailable; planning requires confirmed availability.",
+        "detour_km": 0.033,
+        "added_time_minutes": 68.76,
+        "energy_kwh": 1.374,
+        "energy_inr": 10.99,
+        "wear_inr": 22.5,
+        "time_inr": 137.36,
+        "late_penalty_inr": 0.0,
+        "total_inr": 170.85,
+        "co2_g": 961.53,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "charge",
+        "station_id": "seed-009",
+        "feasible": false,
+        "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
+        "reject_reason": "Station connector is incompatible with this vehicle.",
+        "detour_km": 0.039,
+        "added_time_minutes": 67.06,
+        "energy_kwh": 1.339,
+        "energy_inr": 9.37,
+        "wear_inr": 21.57,
+        "time_inr": 133.93,
+        "late_penalty_inr": 0.0,
+        "total_inr": 164.87,
+        "co2_g": 937.48,
+        "stranding_risk": 0.0
+      },
+      {
+        "type": "charge",
+        "station_id": "seed-004",
+        "feasible": false,
+        "reject_reason_code": "CONNECTOR_INCOMPATIBLE",
+        "reject_reason": "Station connector is incompatible with this vehicle.",
+        "detour_km": 0.048,
+        "added_time_minutes": 65.37,
+        "energy_kwh": 1.305,
+        "energy_inr": 13.05,
+        "wear_inr": 20.67,
+        "time_inr": 130.5,
+        "late_penalty_inr": 0.0,
+        "total_inr": 164.23,
+        "co2_g": 913.51,
+        "stranding_risk": 0.0
+      }
+    ],
+    "assumptions_version": "demo-0.1"
+  },
+  "ledger": {
+    "energy_inr": 8.14,
+    "wear_inr": 14.14,
+    "time_inr": 98.97,
+    "late_penalty_inr": 0.0,
+    "total_inr": 121.25,
+    "co2_g": 712.26,
+    "assumptions_version": "demo-0.1"
+  },
+  "charging_stops": [
+    {
+      "station_id": "seed-006",
+      "name": "Demo Swap 6",
+      "latitude": 23.1855,
+      "longitude": 79.9834,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "connector_compatible": true,
+      "availability": "available",
+      "availability_as_of": "2026-12-19T09:18:10.445585Z",
+      "source": "seed",
+      "detour_km": 0.0,
+      "estimated_charge_minutes": 3.0,
+      "soc_arrival_percent": 38.79,
+      "soc_departure_percent": 94.99
+    }
+  ],
+  "nearby_stations": [
+    {
+      "id": "seed-001",
+      "name": "Demo Swap 1",
+      "latitude": 23.1815,
+      "longitude": 79.9864,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "power_kw": null,
+      "tariff_inr_per_kwh": null,
+      "swap_price_inr_per_kwh": 34.0,
+      "swap_networks": [
+        "Demo Network"
+      ],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": null
+    },
+    {
+      "id": "seed-002",
+      "name": "Demo Charger 2",
+      "latitude": 23.1915,
+      "longitude": 79.9914,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "type2"
+      ],
+      "power_kw": 22.0,
+      "tariff_inr_per_kwh": 8.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": true
+    },
+    {
+      "id": "seed-003",
+      "name": "Demo Charger 3",
+      "latitude": 23.1715,
+      "longitude": 79.9814,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "ccs2"
+      ],
+      "power_kw": 3.3,
+      "tariff_inr_per_kwh": 9.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unavailable",
+      "availability_as_of": "2026-12-19T09:18:10.402130Z",
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": false
+    },
+    {
+      "id": "seed-004",
+      "name": "Demo Charger 4",
+      "latitude": 23.2015,
+      "longitude": 79.9764,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_ac001"
+      ],
+      "power_kw": 11.0,
+      "tariff_inr_per_kwh": 10.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": false
+    },
+    {
+      "id": "seed-005",
+      "name": "Demo Charger 5",
+      "latitude": 23.1615,
+      "longitude": 79.9964,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_dc001"
+      ],
+      "power_kw": 7.2,
+      "tariff_inr_per_kwh": 7.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": false
+    },
+    {
+      "id": "seed-006",
+      "name": "Demo Swap 6",
+      "latitude": 23.1855,
+      "longitude": 79.9834,
+      "type": "swap",
+      "operator": "Demo Network",
+      "connector_types": [],
+      "power_kw": null,
+      "tariff_inr_per_kwh": null,
+      "swap_price_inr_per_kwh": 34.0,
+      "swap_networks": [
+        "Demo Network"
+      ],
+      "availability": "available",
+      "availability_as_of": "2026-12-19T09:18:10.445585Z",
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Prototype scenario assumption; not live availability.",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": null
+    },
+    {
+      "id": "seed-007",
+      "name": "Demo Charger 7",
+      "latitude": 23.1955,
+      "longitude": 79.9884,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "ccs2"
+      ],
+      "power_kw": 3.3,
+      "tariff_inr_per_kwh": 9.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": false
+    },
+    {
+      "id": "seed-008",
+      "name": "Demo Charger 8",
+      "latitude": 23.1755,
+      "longitude": 79.9784,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_ac001"
+      ],
+      "power_kw": 11.0,
+      "tariff_inr_per_kwh": 10.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "medium",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": false
+    },
+    {
+      "id": "seed-009",
+      "name": "Demo Charger 9",
+      "latitude": 23.2055,
+      "longitude": 79.9734,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "bharat_dc001"
+      ],
+      "power_kw": 7.2,
+      "tariff_inr_per_kwh": 7.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "low",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": false
+    },
+    {
+      "id": "seed-010",
+      "name": "Demo Charger 10",
+      "latitude": 23.1655,
+      "longitude": 79.9934,
+      "type": "charger",
+      "operator": "Demo Charge",
+      "connector_types": [
+        "type2"
+      ],
+      "power_kw": 22.0,
+      "tariff_inr_per_kwh": 8.0,
+      "swap_price_inr_per_kwh": null,
+      "swap_networks": [],
+      "availability": "unknown",
+      "availability_as_of": null,
+      "source": "seed",
+      "sources": [
+        "seed"
+      ],
+      "data_confidence": "high",
+      "last_verified_at": "2026-12-19T00:00:00Z",
+      "attribution": "Demo seed data",
+      "city": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "connector_compatible": true
+    }
+  ],
+  "vehicle_rankings": [
+    {
+      "vehicle_id": 2,
+      "rank": 1,
+      "score": 68.44,
+      "feasible": true,
+      "reason_codes": [],
+      "reasons": [],
+      "total_inr": 121.25,
+      "relative_wear_score": 1.768
+    }
+  ],
+  "explanation": [
+    "Vehicle starts at the origin; energy is estimated one-way from origin to destination.",
+    "Selected EV-02 Urban Scooter with suitability score 68.4."
+  ],
+  "comparison": {
+    "standard_vehicle_id": 2,
+    "evision_vehicle_id": 2,
+    "changed": false,
+    "delta_total_inr": 0.0,
+    "delta_relative_wear": 0.0,
+    "delta_minutes": 0.0,
+    "explanations": [
+      "Comparison uses the same feasible vehicle ranking in this prototype."
+    ]
+  },
+  "warnings": [
+    "Distance is an estimate using haversine distance \u00d7 1.3; geometry is straight-line."
+  ]
+}

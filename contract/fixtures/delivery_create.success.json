@@ -1,0 +1,13 @@
+{
+  "id": 9,
+  "destination": {
+    "latitude": 23.195,
+    "longitude": 79.99,
+    "label": "Fixture Stop"
+  },
+  "payload_kg": 20.0,
+  "priority": "normal",
+  "deadline_at": null,
+  "service_minutes": 3,
+  "status": "pending"
+}
