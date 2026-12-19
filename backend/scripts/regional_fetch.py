@@ -1,16 +1,13 @@
 import hashlib
 import json
-import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
-from dotenv import load_dotenv
 
 DATA = Path(__file__).resolve().parents[1] / "app" / "data"
 REGIONAL = DATA / "regional"
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 def cities_for(state):
     config = json.loads((REGIONAL / "city_bboxes.json").read_text(encoding="utf-8"))
@@ -44,7 +41,8 @@ def fetch_once(url, headers, params, target):
     if prior:
         print(f"Identical query already cached on an earlier date; skipped: {prior[0]}")
         return json.loads(prior[0].read_text(encoding="utf-8"))
-    if os.getenv("REGIONAL_TERMS_REVIEWED") != "1":
+    from app.config import settings
+    if not settings.regional_terms_reviewed:
         raise SystemExit("Review source terms and attribution, add the source to app/data/SOURCES.yaml, then set REGIONAL_TERMS_REVIEWED=1.")
     sources = (DATA / "SOURCES.yaml").read_text(encoding="utf-8")
     if "terms_url: null" in sources:

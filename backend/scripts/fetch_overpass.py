@@ -39,9 +39,8 @@ def main():
     parser.add_argument("--state", choices=("mp", "mh", "both"), required=True)
     parser.add_argument("--city")
     args = parser.parse_args()
-    import os
-    agent = os.getenv("INGEST_USER_AGENT")
-    if not agent: raise SystemExit("Set INGEST_USER_AGENT to your named ingest client before fetching.")
+    from app.config import settings
+    agent = settings.ingest_user_agent
     from .regional_fetch import cities_for
     states = {"mp": ["Madhya Pradesh"], "mh": ["Maharashtra"], "both": ["Madhya Pradesh", "Maharashtra"]}[args.state]
     configured = cities_for(args.state)

@@ -3,6 +3,11 @@ venv/
 __pycache__/
 *.pyc
 .env
+backend/.env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
 *.db
 *.sqlite
 *.sqlite3

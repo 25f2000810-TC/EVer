@@ -1,5 +1,8 @@
 from datetime import date, datetime, timezone
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import (
+    Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer,
+    JSON, String, Text, UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base
 
@@ -29,8 +32,15 @@ class Profile(Base):
 
 class Vehicle(Base):
     __tablename__ = "vehicles"
+    __table_args__ = (
+        UniqueConstraint("user_id", "registration_no", name="uq_vehicles_user_registration"),
+        CheckConstraint("battery_capacity_kwh > 0", name="ck_vehicles_battery_positive"),
+        CheckConstraint("payload_capacity_kg > 0", name="ck_vehicles_payload_positive"),
+        CheckConstraint("soc >= 0 AND soc <= 1", name="ck_vehicles_soc_range"),
+        CheckConstraint("soh IS NULL OR (soh >= 0 AND soh <= 1)", name="ck_vehicles_soh_range"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     display_name: Mapped[str] = mapped_column(String(120))
     registration_no: Mapped[str | None] = mapped_column(String(50), nullable=True)
     manufacturer: Mapped[str | None] = mapped_column(String(100), nullable=True)
@@ -56,8 +66,12 @@ class Vehicle(Base):
 
 class Delivery(Base):
     __tablename__ = "deliveries"
+    __table_args__ = (
+        CheckConstraint("payload_kg > 0", name="ck_deliveries_payload_positive"),
+        CheckConstraint("service_minutes >= 0", name="ck_deliveries_service_nonnegative"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     dest_lat: Mapped[float] = mapped_column(Float)
     dest_lon: Mapped[float] = mapped_column(Float)
     dest_label: Mapped[str | None] = mapped_column(String(200), nullable=True)
@@ -66,10 +80,14 @@ class Delivery(Base):
     deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     service_minutes: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String(20), default="pending")
-    assigned_vehicle_id: Mapped[int | None] = mapped_column(ForeignKey("vehicles.id"), nullable=True)
+    assigned_vehicle_id: Mapped[int | None] = mapped_column(ForeignKey("vehicles.id", ondelete="SET NULL"), nullable=True)
 
 class Station(Base):
     __tablename__ = "stations"
+    __table_args__ = (
+        Index("ix_stations_state_city", "state", "city"),
+        Index("ix_stations_operator", "operator"),
+    )
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
     latitude: Mapped[float] = mapped_column(Float)
@@ -103,6 +121,11 @@ class Station(Base):
 
 class VehicleCatalog(Base):
     __tablename__ = "vehicle_catalog"
+    __table_args__ = (
+        Index("ix_vehicle_catalog_manufacturer_category", "manufacturer", "category"),
+        Index("ix_vehicle_catalog_segment", "segment"),
+        CheckConstraint("battery_capacity_kwh > 0", name="ck_catalog_battery_positive"),
+    )
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
     manufacturer: Mapped[str] = mapped_column(String(100))
     model: Mapped[str] = mapped_column(String(100))
@@ -191,7 +214,7 @@ class GeocodeCache(Base):
 class OptimizationRun(Base):
     __tablename__ = "optimization_runs"
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     request_snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
     result_json: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
@@ -199,7 +222,7 @@ class OptimizationRun(Base):
 class ChargingSchedule(Base):
     __tablename__ = "charging_schedules"
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     input_snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
     result_json: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)

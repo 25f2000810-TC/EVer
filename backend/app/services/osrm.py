@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import os
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,6 +9,7 @@ from pathlib import Path
 import httpx
 
 from ..core.calc import haversine_km, line_geometry
+from ..config import settings
 
 CACHE_PATH = Path(__file__).resolve().parents[1] / "data" / "osrm_cache.json"
 _LOCK = threading.RLock()
@@ -44,11 +44,11 @@ def _write(cache):
 
 
 def _base_url():
-    return os.getenv("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
+    return settings.osrm_url.rstrip("/")
 
 
 def _headers():
-    return {"User-Agent": os.getenv("INGEST_USER_AGENT", "EVer-Hackathon/0.1 (contact: team@example.com)")}
+    return {"User-Agent": settings.ingest_user_agent}
 
 
 def cache_populated():

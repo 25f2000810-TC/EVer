@@ -119,10 +119,8 @@ def main():
     group.add_argument("--dry-run", action="store_true", help="validate and report without committing")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    from .db import Base, engine
-    Base.metadata.create_all(bind=engine)
-    from .main import _ensure_additive_columns
-    _ensure_additive_columns()
+    from .migrations import upgrade_schema
+    upgrade_schema()
     with SessionLocal() as db:
         report = import_records(db, load_files(), dry_run=args.dry_run)
     (REGIONAL_DIR / "regional_import_report.json").write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")

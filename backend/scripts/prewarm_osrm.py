@@ -15,86 +15,71 @@ def _points_from_stops(stops):
 
 def _prewarm_scenario_routes():
     """Run A–C against an isolated demo DB and cache each returned stop order."""
-    old_db_url = os.environ.get("EVER_DATABASE_URL")
-    with tempfile.TemporaryDirectory(prefix="ever-osrm-prewarm-") as temp_dir:
-        db_path = (Path(temp_dir) / "prewarm.sqlite3").resolve().as_posix()
-        os.environ["EVER_DATABASE_URL"] = f"sqlite:///{db_path}"
-        try:
-            from fastapi.testclient import TestClient
-            from app.main import app
-            from app.services.osrm import route_geometry
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.services.osrm import route_geometry
 
-            geometry_count = 0
-            geometry_sources = {"osrm": 0, "cache": 0, "straight_line": 0}
+    geometry_count = 0
+    geometry_sources = {"osrm": 0, "cache": 0, "straight_line": 0}
 
-            def remember(points):
-                nonlocal geometry_count
-                if len(points) < 2:
-                    return
-                _, source, _ = route_geometry(points)
-                geometry_sources[source] = geometry_sources.get(source, 0) + 1
-                geometry_count += source in ("osrm", "cache")
+    def remember(points):
+        nonlocal geometry_count
+        if len(points) < 2:
+            return
+        _, source, _ = route_geometry(points)
+        geometry_sources[source] = geometry_sources.get(source, 0) + 1
+        geometry_count += source in ("osrm", "cache")
 
-            with TestClient(app) as client:
-                login = client.post("/api/auth/login", json={"email": "demo@ever.app", "password": "demo1234"})
-                if login.status_code != 200:
-                    return 0, geometry_sources, "could not initialize isolated demo account"
-                headers = {"Authorization": "Bearer " + login.json()["access_token"]}
-                client.post("/api/admin/reset", headers=headers)
-                scenario_response = client.get("/api/scenarios", headers=headers)
-                if scenario_response.status_code != 200:
-                    return 0, geometry_sources, "scenario API unavailable"
-                scenarios = {row["id"]: row for row in scenario_response.json()["items"]}
+    with TestClient(app) as client:
+        login = client.post("/api/auth/login", json={"email": "demo@ever.app", "password": "demo1234"})
+        if login.status_code != 200:
+            return 0, geometry_sources, "could not initialize isolated demo account"
+        headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+        client.post("/api/admin/reset", headers=headers)
+        scenario_response = client.get("/api/scenarios", headers=headers)
+        if scenario_response.status_code != 200:
+            return 0, geometry_sources, "scenario API unavailable"
+        scenarios = {row["id"]: row for row in scenario_response.json()["items"]}
 
                 # A is the seeded Standard/EVer fleet run. B repeats the run
                 # after applying its documented station outage.
-                for scenario_id in ("A", "B"):
-                    scenario = scenarios.get(scenario_id)
-                    if not scenario:
-                        continue
-                    if scenario_id == "B":
-                        client.patch(f"/api/stations/{scenario['station_id']}", headers=headers,
-                                     json={"availability": "unavailable"})
-                    result = client.post("/api/optimize", headers=headers, json=scenario["optimize_request"])
-                    if result.status_code != 200:
-                        continue
-                    for fleet in result.json().get("results", {}).values():
-                        for route in fleet.get("routes", []):
-                            remember(_points_from_stops(route.get("stops", [])))
+        for scenario_id in ("A", "B"):
+            scenario = scenarios.get(scenario_id)
+            if not scenario:
+                continue
+            if scenario_id == "B":
+                client.patch(f"/api/stations/{scenario['station_id']}", headers=headers,
+                             json={"availability": "unavailable"})
+            result = client.post("/api/optimize", headers=headers, json=scenario["optimize_request"])
+            if result.status_code != 200:
+                continue
+            for fleet in result.json().get("results", {}).values():
+                for route in fleet.get("routes", []):
+                    remember(_points_from_stops(route.get("stops", [])))
 
                 # C is a single route; insert any returned charging/swap points
                 # between its origin and destination in the returned order.
-                scenario = scenarios.get("C")
-                if scenario:
-                    request = scenario.get("route_request", {})
-                    result = client.post("/api/route/recommend", headers=headers, json=request)
-                    if result.status_code == 200:
-                        body = result.json()
-                        origin = request.get("origin")
-                        destination = request.get("destination")
-                        stops = sorted(body.get("charging_stops", []), key=lambda row: (row.get("soc_arrival_percent") or 0))
-                        ordered = [origin] + stops + [destination]
-                        remember(_points_from_stops(ordered))
+        scenario = scenarios.get("C")
+        if scenario:
+            request = scenario.get("route_request", {})
+            result = client.post("/api/route/recommend", headers=headers, json=request)
+            if result.status_code == 200:
+                body = result.json()
+                origin = request.get("origin")
+                destination = request.get("destination")
+                stops = sorted(body.get("charging_stops", []), key=lambda row: (row.get("soc_arrival_percent") or 0))
+                ordered = [origin] + stops + [destination]
+                remember(_points_from_stops(ordered))
 
                 # D is a per-kilometer cost curve and produces no route stop
                 # list. Its seeded-depot round trips are useful demo geometry
                 # when users open the break-even preset.
-                depot = (23.1815, 79.9864)
-                seed_file = Path(__file__).resolve().parents[1] / "app" / "data" / "deliveries_seed.json"
-                for delivery in json.loads(seed_file.read_text(encoding="utf-8")):
-                    destination = (float(delivery["dest_lat"]), float(delivery["dest_lon"]))
-                    remember([depot, destination, depot])
-            return geometry_count, geometry_sources, None
-        finally:
-            try:
-                from app.db import engine
-                engine.dispose()
-            except ImportError:
-                pass
-            if old_db_url is None:
-                os.environ.pop("EVER_DATABASE_URL", None)
-            else:
-                os.environ["EVER_DATABASE_URL"] = old_db_url
+        depot = (23.1815, 79.9864)
+        seed_file = Path(__file__).resolve().parents[1] / "app" / "data" / "deliveries_seed.json"
+        for delivery in json.loads(seed_file.read_text(encoding="utf-8")):
+            destination = (float(delivery["dest_lat"]), float(delivery["dest_lon"]))
+            remember([depot, destination, depot])
+    return geometry_count, geometry_sources, None
 
 
 def _run():

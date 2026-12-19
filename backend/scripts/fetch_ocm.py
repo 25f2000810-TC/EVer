@@ -1,6 +1,5 @@
 import argparse
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 from .regional_fetch import bbox_for, cache_path, fetch_once
@@ -41,8 +40,9 @@ def main():
     parser.add_argument("--state", choices=("mp", "mh", "both"), required=True)
     parser.add_argument("--city")
     args = parser.parse_args()
-    key = os.getenv("OCM_API_KEY")
-    agent = os.getenv("INGEST_USER_AGENT")
+    from app.config import settings
+    key = settings.ocm_api_key.get_secret_value() if settings.ocm_api_key else None
+    agent = settings.ingest_user_agent
     if not key: raise SystemExit("Set OCM_API_KEY before fetching.")
     if not agent: raise SystemExit("Set INGEST_USER_AGENT to your named ingest client before fetching.")
     state_names = {"mp": ["Madhya Pradesh"], "mh": ["Maharashtra"], "both": ["Madhya Pradesh", "Maharashtra"]}[args.state]

@@ -1,5 +1,4 @@
 import json
-import os
 import time
 from threading import Lock
 from datetime import datetime, timedelta, timezone
@@ -9,6 +8,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from .models import Delivery, GeocodeCache, Profile, Station, User, Vehicle, VehicleCatalog
+from .config import settings
 from .security import hash_password
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -229,8 +229,8 @@ def geocode_search(db: Session, query: str) -> list[dict]:
         if delay > 0:
             time.sleep(delay)
         _LAST_NOMINATIM_CALL = time.monotonic()
-    url = os.getenv("NOMINATIM_URL", "https://nominatim.openstreetmap.org/search")
-    user_agent = os.getenv("INGEST_USER_AGENT", "EVer-Hackathon/0.1 (contact: team@example.com)")
+    url = settings.nominatim_url
+    user_agent = settings.ingest_user_agent
     try:
         response = httpx.get(
             url,
