@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  FlaskConical,
   Loader2,
   Plus,
   RefreshCw,
@@ -52,7 +51,6 @@ import {
 import { LocationPicker } from '@/components/route/LocationPicker';
 import { RouteMap, type MultiRouteLayer } from '@/components/route/RouteMap';
 import { DecisionCard } from '@/components/route/DecisionCard';
-import { WhatIfDrawer } from '@/components/route/WhatIfDrawer';
 
 const ROUTE_COLORS = ['#FFE600', '#FF6D00', '#76FF03', '#00E5FF', '#FF1744'];
 
@@ -92,7 +90,6 @@ export function FleetOptimizerPage() {
   const [error, setError] = useState<{ message: string; requestId?: string } | null>(null);
   const [isStale, setIsStale] = useState(false);
   const [activeMapSet, setActiveMapSet] = useState<'ever' | 'standard'>('ever');
-  const [whatIfOpen, setWhatIfOpen] = useState(false);
   const reqSeqRef = useRef(0);
 
   const loadDeliveries = async () => {
@@ -430,16 +427,6 @@ export function FleetOptimizerPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {lastOptimizeResult && (
-            <button
-              type="button"
-              onClick={() => setWhatIfOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0f172a] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/50"
-            >
-              <FlaskConical className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
-              What-if
-            </button>
-          )}
           <button
             type="button"
             disabled={running || selectedIds.length === 0}
@@ -873,15 +860,6 @@ export function FleetOptimizerPage() {
         )}
       </div>
 
-      {lastOptimizeResult && (
-        <WhatIfDrawer
-          open={whatIfOpen}
-          onClose={() => setWhatIfOpen(false)}
-          baseOptimizationId={lastOptimizeResult.optimization_id}
-          vehicles={vehicles}
-          stations={stations}
-        />
-      )}
     </AppShell>
   );
 }

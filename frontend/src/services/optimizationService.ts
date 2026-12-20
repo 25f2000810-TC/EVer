@@ -3,8 +3,6 @@ import type {
   OptimizeResponse,
   RouteRecommendRequest,
   RouteRecommendResponse,
-  WhatIfRequest,
-  WhatIfResponse,
 } from '@/types/api';
 import { apiRequest } from './apiClient';
 
@@ -27,12 +25,5 @@ export const optimizationService = {
 
   async getOptimization(id: number): Promise<OptimizeResponse> {
     return apiRequest<OptimizeResponse>(`/api/optimize/${id}`);
-  },
-
-  async runWhatIf(body: WhatIfRequest): Promise<WhatIfResponse> {
-    return apiRequest<WhatIfResponse>('/api/whatif', {
-      method: 'POST',
-      body,
-    });
   },
 };

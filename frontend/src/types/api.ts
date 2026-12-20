@@ -296,7 +296,6 @@ export type HealthResponse = {
     geocode: boolean;
     route_recommend: boolean;
     fleet_optimize: boolean;
-    whatif: boolean;
     breakeven: boolean;
     osrm: boolean;
     regional_data?: boolean;
@@ -489,39 +488,6 @@ export type BreakevenResponse = {
   crossover_km: number | null;
   crossover_reason?: string | null;
   assumptions_version: string;
-};
-
-export type WhatIfMutation =
-  | {
-      type: 'set_vehicle';
-      vehicle_id: number;
-      current_soc_percent?: number;
-      soh_percent?: number;
-    }
-  | { type: 'station_unavailable'; station_id: string }
-  | {
-      type: 'add_delivery';
-      destination: LatLng;
-      payload_kg: number;
-      priority: Priority;
-      deadline_at: string | null;
-    }
-  | { type: 'scale_payload'; factor: number };
-
-export type WhatIfRequest = {
-  base_optimization_id: number;
-  mutations: WhatIfMutation[];
-};
-
-export type WhatIfDiff = {
-  changed_vehicle_ids: number[];
-  delta_total_inr: number;
-  delta_minutes: number;
-  notes: string[];
-};
-
-export type WhatIfResponse = (OptimizeResponse | RouteRecommendResponse) & {
-  diff: WhatIfDiff;
 };
 
 export type FleetAnalytics = {

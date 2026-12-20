@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
-  FlaskConical,
   Loader2,
   Plus,
   RotateCcw,
@@ -63,7 +62,6 @@ import { VehicleFormModal } from '@/components/vehicles/VehicleFormModal';
 import { LocationPicker } from '@/components/route/LocationPicker';
 import { RouteMap } from '@/components/route/RouteMap';
 import { DecisionCard } from '@/components/route/DecisionCard';
-import { WhatIfDrawer } from '@/components/route/WhatIfDrawer';
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -119,7 +117,6 @@ export function DashboardPage() {
     retryable?: boolean;
   } | null>(null);
   const [isStale, setIsStale] = useState(false);
-  const [whatIfOpen, setWhatIfOpen] = useState(false);
   const reqSeqRef = useRef(0);
 
   useEffect(() => {
@@ -425,16 +422,6 @@ export function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {lastRouteResult && (
-            <button
-              type="button"
-              onClick={() => setWhatIfOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0f172a] px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-200"
-            >
-              <FlaskConical className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
-              What-if
-            </button>
-          )}
           <button
             type="button"
             onClick={() => {
@@ -1172,15 +1159,6 @@ export function DashboardPage() {
         onConfirm={() => void handleConfirmDelete()}
       />
 
-      {lastRouteResult && (
-        <WhatIfDrawer
-          open={whatIfOpen}
-          onClose={() => setWhatIfOpen(false)}
-          baseOptimizationId={lastRouteResult.optimization_id}
-          vehicles={vehicles}
-          stations={stations}
-        />
-      )}
     </AppShell>
   );
 }

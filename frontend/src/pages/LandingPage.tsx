@@ -195,8 +195,8 @@ export function LandingPage() {
                 },
                 {
                   step: '04',
-                  title: 'Stress-test with what-ifs',
-                  body: 'Override a station to unavailable or lower a vehicle SoC on a copy to check rerouting resilience before dispatch.',
+                  title: 'Plan depot charging',
+                  body: 'Compare uncoordinated and coordinated overnight charging against the site power limit and tariff bands.',
                 },
               ].map((s) => (
                 <div key={s.step} className="space-y-2 border-t border-slate-700 pt-4">
@@ -264,8 +264,8 @@ export function LandingPage() {
                   body: 'Inspect daily-km charge vs swap cost-per-km curves and crossover thresholds per vehicle.',
                 },
                 {
-                  title: 'What-if sandbox',
-                  body: 'Simulate lower SoC, scaled payloads, urgent drops, or station outages without mutating live fleet data.',
+                  title: 'Charging planner',
+                  body: 'Build an overnight charging schedule with tariff bands, site limits, and queue times per charger.',
                 },
               ].map((f) => (
                 <div
