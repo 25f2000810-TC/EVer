@@ -480,6 +480,15 @@ export type OptimizeResponse = {
   warnings: string[];
 };
 
+export type AppConfig = {
+  config_version: string;
+  depot_charger_count?: number | null;
+  depot_charger_kw?: number | null;
+  site_power_limit_kw?: number | null;
+  charge_target_soc?: number | null;
+  [key: string]: unknown;
+};
+
 export type BreakevenResponse = {
   vehicle_id: number;
   km: number[];

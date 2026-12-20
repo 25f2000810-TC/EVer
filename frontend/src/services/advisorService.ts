@@ -1,4 +1,5 @@
 import type {
+  AppConfig,
   BreakevenResponse,
   AnalyticsFleetResponse,
   ChargingScheduleRequest,
@@ -38,6 +39,10 @@ export const advisorService = {
 
   async analytics(): Promise<AnalyticsFleetResponse> {
     return apiRequest<AnalyticsFleetResponse>('/api/analytics/fleet');
+  },
+
+  async config(): Promise<AppConfig> {
+    return apiRequest<AppConfig>('/api/config');
   },
 
   async scenarios(): Promise<ScenariosResponse> {
