@@ -97,7 +97,7 @@ export function FleetOptimizerPage() {
     try {
       const res = await deliveryService.list();
       setDeliveries(res.items);
-      setSelectedIds(res.items.map((d) => d.id));
+      setSelectedIds(res.items.filter((d) => d.status === 'pending').map((d) => d.id));
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : 'Unable to load deliveries.',
@@ -131,6 +131,12 @@ export function FleetOptimizerPage() {
     vehicles.forEach((v) => m.set(v.id, v.display_name));
     return m;
   }, [vehicles]);
+
+  const availableVehicleCount = useMemo(
+    () => vehicles.filter((v) => v.availability === 'available').length,
+    [vehicles],
+  );
+  const tooFewInputs = selectedIds.length < 5 || availableVehicleCount < 2;
 
   const markStale = () => {
     if (lastOptimizeResult) setIsStale(true);
@@ -437,6 +443,17 @@ export function FleetOptimizerPage() {
             Optimize fleet
           </button>
         </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-3 text-xs">
+        <span className="text-slate-300">
+          {availableVehicleCount} vehicles available, {selectedIds.length} deliveries selected
+        </span>
+        {tooFewInputs && (
+          <span className="rounded-lg border border-amber-500/40 bg-amber-950/25 px-3 py-1.5 text-amber-200">
+            Too few inputs to show a difference
+          </span>
+        )}
       </div>
 
       {/* Controls & Deliveries */}
@@ -806,10 +823,12 @@ export function FleetOptimizerPage() {
                     return from !== undefined && to !== undefined && from !== to ? [{ id, from, to }] : [];
                   });
                   const changed = comparison.changed_vehicle_ids.length > 0 || moved.length > 0 || comparison.delta_total_inr !== 0 || comparison.delta_relative_wear !== 0 || comparison.delta_minutes !== 0;
+                  const standardTotal = lastOptimizeResult.results.standard?.summary.total_inr ?? null;
+                  const sameAssignment = comparison.changed_vehicle_ids.length === 0 && standardTotal !== null && Math.abs(comparison.delta_total_inr) < 0.005 * Math.abs(standardTotal);
                   const fmtCost = comparison.delta_total_inr < 0 ? `saves ${fmtInr(Math.abs(comparison.delta_total_inr), 2)}` : comparison.delta_total_inr > 0 ? `+${fmtInr(comparison.delta_total_inr, 2)}` : fmtInr(0, 2);
                   const fmtWear = comparison.delta_relative_wear < 0 ? `wear −${Math.abs(comparison.delta_relative_wear).toFixed(2)}` : comparison.delta_relative_wear > 0 ? `+${comparison.delta_relative_wear.toFixed(2)}` : '0.00';
                   const fmtTime = comparison.delta_minutes < 0 ? `faster by ${Math.abs(comparison.delta_minutes).toFixed(1)} min` : comparison.delta_minutes > 0 ? `+${comparison.delta_minutes.toFixed(1)} min` : '0 min';
-                  return !changed ? <p className="rounded-lg bg-white/5 p-3 text-xs text-slate-300">No difference for this input</p> : <>
+                  return sameAssignment ? <p className="rounded-lg bg-white/5 p-3 text-xs text-slate-300">Same assignment: no meaningful difference for this input</p> : !changed ? <p className="rounded-lg bg-white/5 p-3 text-xs text-slate-300">No difference for this input</p> : <>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-lg bg-[#0b1322] p-3">
                     <p className="text-[11px] text-slate-400">EVision − Standard total cost</p>
