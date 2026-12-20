@@ -54,7 +54,7 @@ import { RouteMap, type MultiRouteLayer } from '@/components/route/RouteMap';
 import { DecisionCard } from '@/components/route/DecisionCard';
 import { WhatIfDrawer } from '@/components/route/WhatIfDrawer';
 
-const ROUTE_COLORS = ['#ff3b30', '#00b7ff', '#ffe600', '#c77dff', '#ff8a00'];
+const ROUTE_COLORS = ['#FFE600', '#FF6D00', '#76FF03', '#00E5FF', '#FF1744'];
 
 export function FleetOptimizerPage() {
   const {
@@ -250,17 +250,19 @@ export function FleetOptimizerPage() {
     }
   };
 
-  const activeResult: FleetResult | undefined =
-    lastOptimizeResult?.results[activeMapSet] ??
-    lastOptimizeResult?.results.ever ??
-    lastOptimizeResult?.results.standard;
+  const activeResult: FleetResult | undefined = lastOptimizeResult?.results[activeMapSet];
 
   const multiRouteLayers: MultiRouteLayer[] = useMemo(() => {
     if (!activeResult) return [];
+    const bestRouteId = activeMapSet === 'ever'
+      ? activeResult.routes.reduce((best, route) => route.ledger.total_inr < best.ledger.total_inr ? route : best, activeResult.routes[0])?.vehicle_id
+      : undefined;
     return activeResult.routes.map((r, i) => ({
       id: `${activeMapSet}-${r.vehicle_id}-${i}`,
       label: vehicleMap.get(r.vehicle_id) ?? `Vehicle #${r.vehicle_id}`,
-      color: ROUTE_COLORS[i % ROUTE_COLORS.length],
+      color: ROUTE_COLORS[(r.vehicle_id - 1) % ROUTE_COLORS.length],
+      best: activeMapSet === 'ever' && r.vehicle_id === bestRouteId,
+      dashed: activeMapSet === 'standard',
       route: r.route,
       stops: r.stops,
     }));

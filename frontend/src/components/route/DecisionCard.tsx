@@ -16,6 +16,8 @@ export function DecisionCard({
   title?: string;
 }) {
   if (!advisor || advisor.options.length === 0) return null;
+  const chosen = advisor.options.filter((option) => option.feasible && option.type === advisor.chosen)
+    .sort((a, b) => a.total_inr - b.total_inr)[0];
 
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0f172a] p-4">
@@ -38,6 +40,7 @@ export function DecisionCard({
               <th className="py-2 pr-3">Option</th>
               <th className="py-2 pr-3">Status</th>
               <th className="py-2 pr-3 text-right">Total ₹</th>
+              <th className="py-2 pr-3 text-right">vs chosen</th>
               <th className="py-2 pr-3 text-right">Added time</th>
               <th className="py-2 pr-3 text-right">CO₂</th>
               <th className="py-2 pr-3 text-right">Stranding risk</th>
@@ -89,6 +92,9 @@ export function DecisionCard({
                   </td>
                   <td className="whitespace-nowrap py-2.5 pr-3 text-right font-mono tabular-nums font-medium">
                     {fmtInr(opt.total_inr, 2)}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 pr-3 text-right font-mono tabular-nums">
+                    {chosen && opt.feasible ? `${fmtInr(opt.total_inr - chosen.total_inr, 2)} / ${opt.added_time_minutes - chosen.added_time_minutes >= 0 ? '+' : '−'}${fmtNumber(Math.abs(opt.added_time_minutes - chosen.added_time_minutes), 1, ' min')}` : '—'}
                   </td>
                   <td className="whitespace-nowrap py-2.5 pr-3 text-right font-mono tabular-nums">
                     {opt.added_time_minutes > 0

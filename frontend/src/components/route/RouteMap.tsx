@@ -42,6 +42,8 @@ export type MultiRouteLayer = {
   color: string;
   route: RouteBlock;
   stops?: RouteStop[];
+  best?: boolean;
+  dashed?: boolean;
 };
 
 export type AlternativeRouteLayer = {
@@ -283,7 +285,7 @@ export function RouteMap({
               <Polyline
                 positions={primaryLine.length >= 2 ? primaryLine : [[origin!.latitude, origin!.longitude], [destination!.latitude, destination!.longitude]]}
                 pathOptions={{
-                  color: '#ffffff', weight: 9, opacity: 0.82,
+                  color: '#ffffff', weight: 11, opacity: 0.9,
                   ...(route.geometry_source === 'straight_line' || route.geometry_source === 'none' ? { dashArray: '8 8' } : {}),
                 }}
               />
@@ -292,13 +294,13 @@ export function RouteMap({
                 pathOptions={
                   route.geometry_source === 'straight_line' || route.geometry_source === 'none'
                     ? {
-                        color: '#f59e0b',
+                        color: '#FF2BD6',
                         weight: 5,
                         dashArray: '8 8',
                         opacity: 0.95,
                       }
                     : {
-                        color: '#38c987',
+                        color: '#FF2BD6',
                         weight: 5,
                         opacity: 0.95,
                       }
@@ -334,17 +336,17 @@ export function RouteMap({
                 <Polyline
                   positions={line}
                   pathOptions={{
-                    color: '#ffffff', weight: 9, opacity: 0.82,
-                    ...(isStraight ? { dashArray: '8 8' } : {}),
+                    color: '#ffffff', weight: 11, opacity: 0.9,
+                    ...(isStraight || layer.dashed ? { dashArray: '8 8' } : {}),
                   }}
                 />
                 <Polyline
                   positions={line}
                   pathOptions={{
-                    color: layer.color,
-                    weight: 5,
+                    color: layer.best ? '#FF2BD6' : layer.color,
+                    weight: layer.best ? 7 : 5,
                     opacity: 0.95,
-                    ...(isStraight ? { dashArray: '7 7' } : {}),
+                    ...(isStraight || layer.dashed ? { dashArray: '7 7' } : {}),
                   }}
                 >
                   <Popup>
@@ -632,6 +634,7 @@ export function RouteMap({
       {/* Legend and active basemap attribution */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-[#091120] px-3 py-2 text-[11px] text-slate-400">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {(route || (multiRoutes && multiRoutes.length > 0)) && <span className="inline-flex items-center gap-1.5"><span className="h-1 w-4 rounded-full border border-white bg-[#FF2BD6]"/>Best route</span>}
           {multiRoutes?.map((layer) => <span key={`legend-${layer.id}`} className="inline-flex items-center gap-1.5"><span className="h-1 w-4 rounded-full border border-white" style={{ backgroundColor:layer.color }}/>{layer.label}</span>)}
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full border border-white bg-emerald-500" />Origin

@@ -465,6 +465,7 @@ export type FleetComparison = {
   delta_minutes: number;
   changed_vehicle_ids: number[];
   explanations: string[];
+  totals?: Record<string, {standard:number;evision:number;delta:number}>;
 };
 
 export type OptimizeResponse = {

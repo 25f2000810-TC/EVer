@@ -99,7 +99,6 @@ export function BatteryAdvisorPage() {
   }, [chartData, dailyKm]);
 
   const activeVehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? null;
-
   const activeRouteSource = useMemo(() => {
     const everRoutes = lastOptimizeResult?.results.ever?.routes ?? [];
     const selectedRoute = lastRouteResult?.vehicle_rankings.find((r) => r.vehicle_id === selectedVehicleId);
@@ -140,6 +139,12 @@ export function BatteryAdvisorPage() {
       advisor: null, ledger: null, wear: null, label: activeVehicle?.display_name ?? `Vehicle #${selectedVehicleId}`,
     };
   }, [lastRouteResult, lastOptimizeResult, selectedVehicleId, vehicles, activeVehicle]);
+
+  const advisorOptions = activeRouteSource.advisor?.options ?? [];
+  const feasibleOptions = advisorOptions.filter((option) => option.feasible).sort((a,b)=>a.total_inr-b.total_inr);
+  const verdictChosen = feasibleOptions.find(option=>option.type===activeRouteSource.advisor?.chosen) ?? feasibleOptions[0];
+  const verdictRunnerUp = feasibleOptions.find(option=>option!==verdictChosen);
+  const stationLabel = (stationId: string | null) => stationId ? ` at ${stationId}` : '';
 
   const runScenarioC = async () => {
     setRunningScenario(true);
@@ -226,6 +231,17 @@ export function BatteryAdvisorPage() {
           </div>
         </div>
       </div>
+
+      <section className="mb-5 rounded-xl border border-cyan-300/30 bg-cyan-950/25 p-4" aria-label="Battery advisor verdict">
+        <p className="text-xs font-semibold uppercase tracking-wide text-cyan-200">Verdict</p>
+        {verdictChosen ? <>
+          <h2 className="mt-1 text-lg font-semibold text-white">{verdictChosen.type === 'continue' ? 'Continue without a stop' : `${verdictChosen.type === 'swap' ? 'Swap' : 'Charge'}${stationLabel(verdictChosen.station_id)}`}</h2>
+          <p className="mt-1 text-sm text-slate-200">Total {fmtInr(verdictChosen.total_inr,2)} · +{fmtNumber(verdictChosen.added_time_minutes,1,' min')} · {fmtCo2(verdictChosen.co2_g)} · stranding risk {verdictChosen.stranding_risk == null ? 'Unknown' : fmtPercent(verdictChosen.stranding_risk*100,1)}</p>
+          {verdictRunnerUp && <p className="mt-1 text-xs text-cyan-100">vs runner-up ({verdictRunnerUp.type}{stationLabel(verdictRunnerUp.station_id)}): {fmtInr(verdictChosen.total_inr-verdictRunnerUp.total_inr,2)} and {fmtNumber(verdictChosen.added_time_minutes-verdictRunnerUp.added_time_minutes,1,' min')}.</p>}
+          <p className="mt-1 text-sm text-white">{verdictRunnerUp ? `${verdictChosen.type}${stationLabel(verdictChosen.station_id)} is ${fmtInr(Math.abs(verdictChosen.total_inr-verdictRunnerUp.total_inr),2)} ${verdictChosen.total_inr<=verdictRunnerUp.total_inr?'cheaper':'more expensive'} and ${Math.abs(verdictChosen.added_time_minutes-verdictRunnerUp.added_time_minutes).toFixed(1)} min ${verdictChosen.added_time_minutes<=verdictRunnerUp.added_time_minutes?'faster':'slower'} than ${verdictRunnerUp.type}${stationLabel(verdictRunnerUp.station_id)}.` : 'No feasible runner-up option was returned.'}</p>
+          {advisorOptions.filter(option=>!option.feasible).map((option,i)=><p key={`${option.type}-${i}`} className="mt-1 text-xs text-rose-200">Rejected {option.type}{stationLabel(option.station_id)}: {option.reject_reason || 'No rejection detail returned.'}</p>)}
+        </> : <><p className="mt-1 text-sm text-slate-200">No route advisor result is available yet.</p><button type="button" disabled={runningScenario} onClick={()=>void runScenarioC()} className="mt-2 rounded-lg bg-cyan-400 px-3 py-2 text-xs font-semibold text-slate-950">{runningScenario?'Running Scenario C…':'Run Scenario C'}</button></>}
+      </section>
 
       {/* Break-even Chart */}
       <div className="mb-6 rounded-xl border border-slate-800 bg-[#0f172a] p-5">
@@ -339,7 +355,9 @@ export function BatteryAdvisorPage() {
 
             <p className="mt-2 text-xs text-slate-300">
               {data?.crossover_km !== null && data?.crossover_km !== undefined
-                ? `Below ${data.crossover_km} km/day charging is cheaper; above it swapping wins.`
+                ? nearestPoint?.charge != null && nearestPoint?.swap != null
+                  ? `At ${nearestPoint.km} km/day, ${nearestPoint.charge <= nearestPoint.swap ? 'charge' : 'swap'} is cheaper by ₹${Math.abs(nearestPoint.charge-nearestPoint.swap).toFixed(3)}/km under the returned cost curve.`
+                  : `Modeled break-even is ${data.crossover_km} km/day; one or both cost values are unavailable at the selected distance.`
                 : data?.crossover_reason ?? 'No break-even crossover was returned for this range.'}
             </p>
 
