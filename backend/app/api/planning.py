@@ -609,23 +609,17 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
         delta_total=shared_comparison["delta_total_inr"]
         delta_wear=shared_comparison["delta_relative_wear"]
         delta_minutes=shared_comparison["delta_minutes"]
-        explanations=["Each mode reports the same energy, wear, time, and late-penalty ledger components; EVer weights battery wear more heavily during assignment."]
-        if delta_total < 0:
-            explanations.append(f"EVer saves ₹{abs(delta_total):.2f} in total route cost.")
-        elif delta_total > 0:
-            explanations.append(f"EVer costs ₹{delta_total:.2f} more in total route cost.")
+        std_totals=shared_comparison["totals"]
+        cost_pct=(std_totals["total_inr"]["delta"]/std_totals["total_inr"]["standard"]*100) if std_totals["total_inr"]["standard"] else None
+        wear_pct=(std_totals["relative_wear_score"]["delta"]/std_totals["relative_wear_score"]["standard"]*100) if std_totals["relative_wear_score"]["standard"] else None
+        explanations=["EVer and Standard use the same cost ledger; EVer changes assignments using a wear-aware objective."]
+        if not changed:
+            explanations.append("same assignment: no difference for this input")
         else:
-            explanations.append("EVer and Standard have the same total route cost.")
-        if delta_wear < 0:
-            explanations.append(f"EVer reduces relative wear by {abs(delta_wear):.2f} points.")
-        elif delta_wear > 0:
-            explanations.append(f"EVer increases relative wear by {delta_wear:.2f} points.")
-        else:
-            explanations.append("EVer and Standard have the same relative wear score.")
-        if delta_minutes > 0:
-            explanations.append(f"EVer takes {delta_minutes:.2f} minutes longer.")
-        elif delta_minutes < 0:
-            explanations.append(f"EVer saves {abs(delta_minutes):.2f} minutes.")
+            cost_text=(f"+₹{delta_total:.2f} (+{cost_pct:.1f}%)" if delta_total>0 else f"−₹{abs(delta_total):.2f} ({cost_pct:.1f}%)" if delta_total<0 and cost_pct is not None else "₹0.00")
+            wear_text=(f"+{delta_wear:.2f} (+{wear_pct:.1f}%) wear" if delta_wear>0 else f"−{abs(delta_wear):.2f} ({wear_pct:.1f}%) wear" if delta_wear<0 and wear_pct is not None else "0.00 wear")
+            time_text=(f"+{delta_minutes:.1f} min" if delta_minutes>0 else f"−{abs(delta_minutes):.1f} min" if delta_minutes<0 else "0 min")
+            explanations.append(f"EVision trades {cost_text} and {time_text} for {wear_text} versus Standard.")
         for vehicle_id in changed:
             vehicle=vehicle_by_id.get(vehicle_id)
             if vehicle is None or vehicle.soh is None: continue

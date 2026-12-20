@@ -2242,7 +2242,39 @@
       "Each mode reports the same energy, wear, time, and late-penalty ledger components; EVer weights battery wear more heavily during assignment.",
       "EVer and Standard have the same total route cost.",
       "EVer and Standard have the same relative wear score."
-    ]
+    ],
+    "totals": {
+      "total_inr": {
+        "standard": 654.01,
+        "evision": 654.01,
+        "delta": 0.0
+      },
+      "relative_wear_score": {
+        "standard": 56.86,
+        "evision": 56.86,
+        "delta": 0.0
+      },
+      "duration_minutes": {
+        "standard": 248.45,
+        "evision": 248.45,
+        "delta": 0.0
+      },
+      "energy_kwh": {
+        "standard": 21.37,
+        "evision": 21.37,
+        "delta": 0.0
+      },
+      "distance_km": {
+        "standard": 101.01,
+        "evision": 101.01,
+        "delta": 0.0
+      },
+      "co2_g": {
+        "standard": 14959.73,
+        "evision": 14959.73,
+        "delta": 0.0
+      }
+    }
   },
   "warnings": [
     "OSRM routing unavailable; estimated distances and straight-line geometry are used."

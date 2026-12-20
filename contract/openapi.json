@@ -6269,6 +6269,16 @@
             },
             "type": "array",
             "title": "Explanations"
+          },
+          "totals": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Totals"
           }
         },
         "type": "object",
@@ -6277,7 +6287,8 @@
           "delta_relative_wear",
           "delta_minutes",
           "changed_vehicle_ids",
-          "explanations"
+          "explanations",
+          "totals"
         ],
         "title": "OptimizeComparison"
       },

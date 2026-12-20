@@ -594,6 +594,7 @@ class OptimizeComparison(BaseModel):
     delta_minutes: float
     changed_vehicle_ids: list[int]
     explanations: list[str]
+    totals: dict[str, dict[str, float]]
 
 
 class OptimizeResponse(BaseModel):

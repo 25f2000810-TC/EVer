@@ -1,7 +1,8 @@
 """One-stop SoC post-pass for routes returned by RoutingModel."""
 from datetime import datetime, timezone
 from ..core.advisor import advise
-from ..core.calc import energy_kwh, haversine_km, ledger_values, relative_wear_score, speed_kmph
+from ..core.calc import (energy_kwh, haversine_km, ledger_values, relative_wear_score, speed_kmph,
+                         time_of_day_tariff, wear_cost_inr, carbon_g_per_kwh)
 from ..services.osrm import cached_distance_km
 
 
@@ -257,6 +258,13 @@ def postprocess_route(route, vehicle, delivery_map, depot, stations, cfg, reserv
     vd["current_soc_percent"] = route["energy"]["start_soc_percent"]
     wear = relative_wear_score(total_energy, vd, cfg)
     route["ledger"] = ledger_values(total_energy, wear, total_minutes, 0, cfg)
+    tariff=time_of_day_tariff(cfg)
+    raw_wear_cost=wear_cost_inr(wear,cfg)
+    route["_comparison_unrounded"]={
+        "total_inr":total_energy*tariff+raw_wear_cost+total_minutes*float(cfg.get("c_time_inr_per_min",2.0)),
+        "relative_wear_score":wear,"duration_minutes":total_minutes,"energy_kwh":total_energy,
+        "distance_km":total_dist,"co2_g":total_energy*carbon_g_per_kwh(cfg),
+    }
     route["battery_life"]["relative_wear_score"] = round(wear, 3)
     route["battery_life"]["wear_cost_inr"] = route["ledger"]["wear_inr"]
     return None

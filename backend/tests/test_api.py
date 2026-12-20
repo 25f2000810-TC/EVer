@@ -95,6 +95,9 @@ def test_compare_optimizer_changes_seeded_assignments():
         })
         assert result.status_code==200, result.text
         assert result.json()["comparison"]["changed_vehicle_ids"]
+        assert result.json()["comparison"]["delta_total_inr"] <= 0
+        assert result.json()["comparison"]["delta_relative_wear"] < 0
+        assert result.json()["results"]["standard"]["routes"] != result.json()["results"]["ever"]["routes"]
         assert not any("fallback" in warning.lower() for warning in result.json()["warnings"])
 
 def test_routing_model_leaves_overweight_seed_unassigned():
@@ -164,10 +167,10 @@ def test_seeded_compare_inserts_energy_stop_and_advisor_options():
         body=response.json(); standard=body["results"]["standard"]; ever=body["results"]["ever"]
         assert {r["vehicle_id"]:r["delivery_ids"] for r in standard["routes"]} != {r["vehicle_id"]:r["delivery_ids"] for r in ever["routes"]}
         comparison=body["comparison"]
-        assert comparison["delta_total_inr"]==round(ever["summary"]["total_inr"]-standard["summary"]["total_inr"],2)
+        assert comparison["delta_total_inr"]==round(comparison["totals"]["total_inr"]["delta"],2)
         assert comparison["delta_relative_wear"] < 0
         assert ever["summary"]["energy_kwh"] < standard["summary"]["energy_kwh"]
-        assert any("reduces relative wear" in message for message in comparison["explanations"])
+        assert any("trades" in message and "wear" in message for message in comparison["explanations"])
         assert all(r["energy"]["arrival_soc_percent"]==r["stops"][-1]["soc_arrival_percent"] for r in ever["routes"])
         assert all(r["energy"]["arrival_soc_percent"]>5.0 for r in ever["routes"])
         assert any(r["charging_stops"] and r["energy_advisor"] for r in ever["routes"])

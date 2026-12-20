@@ -13,6 +13,7 @@ os.environ.setdefault("JWT_SECRET", "number-audit-local-secret")
 
 from fastapi.testclient import TestClient
 from app.main import app
+from app.config import load_config
 
 
 def check(name, condition, detail):
@@ -54,11 +55,13 @@ def main():
                 failures += not check(f"{name} vehicle {route['vehicle_id']} ledger balances", math.isclose(actual, expected, abs_tol=1e-9), f"total={actual} components={expected}")
                 soc = (route.get("energy") or {}).get("arrival_soc_percent")
                 failures += not check(f"{name} vehicle {route['vehicle_id']} arrival SoC bounds", soc is None or 0 <= float(soc) <= 100, f"arrival_soc={soc}")
+                finite_values=[value for block in (route.get("ledger"),route.get("energy"),route.get("route"),route.get("battery_life")) if block for value in block.values() if isinstance(value,(int,float))]
+                failures += not check(f"{name} vehicle {route['vehicle_id']} finite nonnegative metrics", all(math.isfinite(float(v)) and float(v)>=0 for v in finite_values), f"numeric_values={len(finite_values)}")
         comparison = result["comparison"]
         for field, sum_key in (("delta_total_inr", "total_inr"), ("delta_relative_wear", "relative_wear_score"), ("delta_minutes", "duration_minutes")):
-            a, b = standard["summary"][sum_key], evision["summary"][sum_key]
-            expected = round(float(b) - float(a), 2)
-            failures += not check(f"comparison {field}=EVer−Standard", math.isclose(float(comparison[field]), expected, abs_tol=.01), f"actual={comparison[field]} expected={expected}")
+            exact=comparison["totals"][sum_key]
+            expected = round(float(exact["evision"])-float(exact["standard"]), 2)
+            failures += not check(f"comparison {field}=EVer−Standard", math.isclose(float(comparison[field]), expected, abs_tol=.001), f"actual={comparison[field]} expected={expected}")
         schedule_body = {"optimization_id": None, "window_start_at": "2026-12-20T18:00:00+05:30", "window_end_at": "2026-12-21T06:00:00+05:30", "charger_count": 2, "charger_kw": 7.4, "site_power_limit_kw": 20, "target_soc_percent": 85, "slot_minutes": 15, "mode": "compare"}
         schedule = client.post("/api/charging/schedule", headers=headers, json=schedule_body)
         failures += not check("default charging schedule accepted", schedule.status_code == 200, f"HTTP={schedule.status_code} fields={schedule.json().get('error', {}).get('fields')}")
@@ -68,7 +71,15 @@ def main():
             sessions = body["results"]["coordinated"]["sessions"]
             scheduled_kwh = sum(float(x["energy_kwh"]) for x in sessions)
             need_kwh = sum(float(x.get("energy_needed_kwh") or 0) for x in body.get("vehicle_plans", [])) if body.get("vehicle_plans") else scheduled_kwh
-            failures += not check("schedule delivered energy is positive and bounded", scheduled_kwh >= 0 and math.isfinite(scheduled_kwh), f"sessions_kwh={scheduled_kwh}; plan need={need_kwh}")
+            depot_kwh=analytics["charging_efficiency"]["energy_by_method"]["depot_kwh"]
+            failures += not check("schedule energy equals analytics depot energy", math.isclose(scheduled_kwh,float(depot_kwh),abs_tol=.01), f"sessions_kwh={scheduled_kwh}; analytics_depot_kwh={depot_kwh}; plan need={need_kwh}")
+            cfg=load_config()
+            tariff_checks=[]
+            for session in sessions:
+                hour=__import__("datetime").datetime.fromisoformat(session["start_at"].replace("Z","+00:00")).hour
+                hours=cfg.get("tariff_hours",{}); tariff=cfg.get("tariff_inr_per_kwh",{}).get("offpeak",6.0) if (hour>=hours.get("offpeak",[22,6])[0] or hour<hours.get("offpeak",[22,6])[1]) else cfg.get("tariff_inr_per_kwh",{}).get("standard",8.0)
+                tariff_checks.append(math.isclose(float(session["cost_inr"]),float(session["energy_kwh"])*float(tariff),abs_tol=.02))
+            failures += not check("charging session cost matches time-of-use tariff", all(tariff_checks), f"sessions_checked={len(tariff_checks)}")
             rows_sum = sum(float(x["kwh"]) for x in analytics["energy"]["by_vehicle"])
             failures += not check("analytics energy equals row sum", math.isclose(rows_sum, analytics["energy"]["total_kwh"], abs_tol=.02), f"total={analytics['energy']['total_kwh']} rows={rows_sum}")
     print(f"AUDIT RESULT | {'FAIL' if failures else 'PASS'} | failed_checks={failures}")

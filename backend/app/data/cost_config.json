@@ -29,8 +29,8 @@
   "idle_cost_inr_per_min": 2.0,
   "late_penalty_inr_per_min": 10.0,
   "wear": {
-    "a": 2.0,
-    "b": 3.0
+    "a": 6.0,
+    "b": 9.0
   },
   "load_factor_k": 0.2,
   "consumption_sigma": 0.15,

@@ -10,6 +10,10 @@ def fleet_totals(result: dict) -> dict[str, float]:
                            ("distance_km", "distance_km"), ("co2_g", "co2_g")):
         values = []
         for route in routes:
+            exact=(route.get("_comparison_unrounded") or {}).get(key)
+            if exact is not None:
+                values.append(float(exact))
+                continue
             if key in ("total_inr", "co2_g"):
                 value = (route.get("ledger") or {}).get(route_key)
             elif key == "relative_wear_score":
