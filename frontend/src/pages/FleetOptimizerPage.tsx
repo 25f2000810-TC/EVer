@@ -831,19 +831,19 @@ export function FleetOptimizerPage() {
                   return sameAssignment ? <p className="rounded-lg bg-white/5 p-3 text-xs text-slate-300">Same assignment: no meaningful difference for this input</p> : !changed ? <p className="rounded-lg bg-white/5 p-3 text-xs text-slate-300">No difference for this input</p> : <>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-lg bg-[#0b1322] p-3">
-                    <p className="text-[11px] text-slate-400">EVision − Standard total cost</p>
+                    <p className="text-[11px] text-slate-400">EVer − Standard total cost</p>
                     <p className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${comparison.delta_total_inr < 0 ? 'text-emerald-300' : comparison.delta_total_inr > 0 ? 'text-amber-200' : 'text-white'}`}>
                       {fmtCost}
                     </p>
                   </div>
                   <div className="rounded-lg bg-[#0b1322] p-3">
-                    <p className="text-[11px] text-slate-400">EVision − Standard relative wear</p>
+                    <p className="text-[11px] text-slate-400">EVer − Standard relative wear</p>
                     <p className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${comparison.delta_relative_wear < 0 ? 'text-emerald-300' : comparison.delta_relative_wear > 0 ? 'text-amber-200' : 'text-white'}`}>
                       {fmtWear}
                     </p>
                   </div>
                   <div className="rounded-lg bg-[#0b1322] p-3">
-                    <p className="text-[11px] text-slate-400">EVision − Standard duration</p>
+                    <p className="text-[11px] text-slate-400">EVer − Standard duration</p>
                     <p className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${comparison.delta_minutes < 0 ? 'text-emerald-300' : comparison.delta_minutes > 0 ? 'text-amber-200' : 'text-white'}`}>
                       {fmtTime}
                     </p>
