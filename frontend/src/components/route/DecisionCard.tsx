@@ -4,6 +4,8 @@ import {
   fmtCo2,
   fmtInr,
   fmtNumber,
+  fmtSigned,
+  fmtSignedInr,
   humanizeEnum,
 } from '@/utils/format';
 import { LedgerAssumptionsTooltip } from '@/components/common/Badges';
@@ -56,7 +58,7 @@ export function DecisionCard({
                   key={`${opt.type}-${opt.station_id ?? idx}`}
                   className={
                     isChosen
-                      ? 'bg-cyan-500/10 text-white'
+                      ? 'bg-cyan-500/15 font-semibold text-white ring-1 ring-inset ring-cyan-400/50'
                       : opt.feasible
                         ? 'text-slate-200'
                         : 'text-slate-400'
@@ -94,7 +96,7 @@ export function DecisionCard({
                     {fmtInr(opt.total_inr, 2)}
                   </td>
                   <td className="whitespace-nowrap py-2.5 pr-3 text-right font-mono tabular-nums">
-                    {chosen && opt.feasible ? `${fmtInr(opt.total_inr - chosen.total_inr, 2)} / ${opt.added_time_minutes - chosen.added_time_minutes >= 0 ? '+' : '−'}${fmtNumber(Math.abs(opt.added_time_minutes - chosen.added_time_minutes), 1, ' min')}` : '—'}
+                    {chosen && opt.feasible ? `${fmtSignedInr(opt.total_inr - chosen.total_inr, 2)} / ${fmtSigned(opt.added_time_minutes - chosen.added_time_minutes, 1, 'min')}` : '—'}
                   </td>
                   <td className="whitespace-nowrap py-2.5 pr-3 text-right font-mono tabular-nums">
                     {opt.added_time_minutes > 0
