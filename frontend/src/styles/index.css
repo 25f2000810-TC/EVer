@@ -426,13 +426,12 @@
   transform: scaleX(0.08);
 }
 .intro-wordmark {
-  animation: introWordmarkIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 2.85s forwards;
+  animation: introWordmarkIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 3.22s forwards;
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .intro-station,
-  .intro-car,
   .intro-cable,
   .intro-pulse,
   .intro-battery-bar,
@@ -441,6 +440,11 @@
     opacity: 1 !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
+  }
+  .intro-car {
+    animation: none !important;
+    opacity: 0 !important;
+    transform: translateX(520px) !important;
   }
   .intro-cable,
   .intro-pulse {

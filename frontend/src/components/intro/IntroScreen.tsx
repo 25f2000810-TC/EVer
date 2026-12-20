@@ -5,7 +5,7 @@ export function IntroScreen({ onComplete }: { onComplete: () => void }) {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const delay = prefersReduced ? 650 : 3550;
+    const delay = prefersReduced ? 650 : 3750;
     const timer = window.setTimeout(() => {
       onComplete();
     }, delay);
@@ -80,6 +80,30 @@ export function IntroScreen({ onComplete }: { onComplete: () => void }) {
             className="intro-pulse"
           />
 
+          {/* Wordmark and tagline above the ground line, right of the charging point */}
+          <g className="intro-wordmark">
+            <text
+              x="150"
+              y="112"
+              fill="#ffffff"
+              fontSize="40"
+              fontWeight="700"
+              letterSpacing="-1"
+              fontFamily="Plus Jakarta Sans, system-ui, sans-serif"
+            >
+              EVer
+            </text>
+            <text
+              x="152"
+              y="136"
+              fill="#94a3b8"
+              fontSize="11"
+              fontFamily="Plus Jakarta Sans, system-ui, sans-serif"
+            >
+              BatteryLife-aware EV fleet and route optimization
+            </text>
+          </g>
+
           {/* EV car + battery bar */}
           <g className="intro-car">
             {/* Body */}
@@ -128,15 +152,6 @@ export function IntroScreen({ onComplete }: { onComplete: () => void }) {
             <circle cx="364" cy="136" r="5" fill="#38c987" />
           </g>
         </svg>
-
-        <div className="intro-wordmark -mt-4 text-center">
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            EVer
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            BatteryLife-aware EV fleet and route optimization
-          </p>
-        </div>
       </div>
     </div>
   );
