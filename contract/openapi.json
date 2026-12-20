@@ -2568,6 +2568,39 @@
             "type": "number",
             "title": "Trust Penalty Inr",
             "default": 0
+          },
+          "objective_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective Inr"
+          },
+          "relative_wear_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Wear Score"
+          },
+          "tariff_inr_per_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tariff Inr Per Kwh"
           }
         },
         "type": "object",

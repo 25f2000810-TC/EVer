@@ -423,6 +423,9 @@ class AdvisorOption(BaseModel):
     trust_score: float | None = None
     trust_status: str | None = None
     trust_penalty_inr: float = 0
+    objective_inr: float | None = None
+    relative_wear_score: float | None = None
+    tariff_inr_per_kwh: float | None = None
 
 
 class EnergyAdvisor(BaseModel):

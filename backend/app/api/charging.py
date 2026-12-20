@@ -24,14 +24,20 @@ def _local_time(value):
 @router.post("/charging/schedule",response_model=ChargingScheduleResponse)
 def create_charging_schedule(payload:ChargingScheduleRequest,user:User=Depends(current_user),db:Session=Depends(get_db)):
     cfg=load_config(); now=datetime.now(IST)
-    start=_local_time(payload.window_start_at) if payload.window_start_at else now.replace(hour=18,minute=0,second=0,microsecond=0)
-    end=_local_time(payload.window_end_at) if payload.window_end_at else (start+timedelta(days=1)).replace(hour=6,minute=0,second=0,microsecond=0)
+    if payload.window_start_at is None:
+        start=now.replace(hour=18,minute=0,second=0,microsecond=0)
+        if now>=start:start+=timedelta(days=1)
+    else:start=_local_time(payload.window_start_at)
+    end=_local_time(payload.window_end_at) if payload.window_end_at else start+timedelta(hours=12)
     if end<=start:raise ApiError(422,"VALIDATION_ERROR","Check the highlighted fields.",{"window_end_at":"must be after window_start_at"})
+    if end-start<timedelta(hours=4):raise ApiError(422,"VALIDATION_ERROR","Check the highlighted fields.",{"window_end_at":"window must be at least 4 hours"})
     run=None
     if payload.optimization_id is not None:
         run=db.get(OptimizationRun,payload.optimization_id)
         if run is None:raise ApiError(404,"NOT_FOUND","Optimization run was not found.")
         if run.user_id!=user.id:raise ApiError(403,"FORBIDDEN","This optimization belongs to another user.")
+    else:
+        run=db.query(OptimizationRun).filter(OptimizationRun.user_id==user.id).order_by(OptimizationRun.created_at.desc(),OptimizationRun.id.desc()).first()
     result_fleet=((run.result_json or {}).get("results",{}).get("ever") if run else None) or {}
     route_by_vehicle={int(r["vehicle_id"]):r for r in result_fleet.get("routes",[])}
     run_start=start
@@ -41,14 +47,20 @@ def create_charging_schedule(payload:ChargingScheduleRequest,user:User=Depends(c
             try:run_start=_local_time(datetime.fromisoformat(saved_start.replace("Z","+00:00")))
             except (ValueError,TypeError):run_start=start
     charger_count=payload.charger_count or int(cfg.get("depot_charger_count",3))
-    charger_kw=payload.charger_kw or float(cfg.get("depot_charger_kw",7.4))
-    site_limit=payload.site_power_limit_kw or float(cfg.get("site_power_limit_kw",9.0))
+    # The form has historically sent charger/site power in watts despite the
+    # API fields being named in kW. Large values are unambiguously W in this
+    # depot planner; normalize them once at the API boundary.
+    charger_kw_in_watts=payload.charger_kw is not None and payload.charger_kw>=1000
+    site_limit_in_watts=payload.site_power_limit_kw is not None and payload.site_power_limit_kw>=1000
+    charger_kw=(payload.charger_kw/1000 if charger_kw_in_watts else payload.charger_kw) or float(cfg.get("depot_charger_kw",7.4))
+    site_limit=(payload.site_power_limit_kw/1000 if site_limit_in_watts else payload.site_power_limit_kw) or round(.60*charger_count*charger_kw,1)
     reserve=float(cfg.get("reserve_soc",.15)); efficiency=float(cfg.get("charge_effective_power_factor",.8))
     plans=[]; skipped=[]
     for vehicle in db.query(Vehicle).filter(Vehicle.user_id==user.id).order_by(Vehicle.id).all():
         usable=float(vehicle.battery_capacity_kwh)*(float(vehicle.soh) if vehicle.soh is not None else 1.0)
         route=route_by_vehicle.get(vehicle.id)
-        start_soc=float((route or {}).get("energy",{}).get("arrival_soc_percent") if route else vehicle.soc*100)
+        route_arrival_soc=(route or {}).get("energy",{}).get("arrival_soc_percent")
+        start_soc=float(route_arrival_soc if route_arrival_soc is not None else vehicle.soc*100)
         next_energy=float((route or {}).get("energy",{}).get("estimated_kwh",0)) if run else usable*.60
         route_minutes=float((route or {}).get("route",{}).get("duration_minutes",0)) if route else 0.0
         arrival=max(start,run_start+timedelta(minutes=route_minutes)) if route else start
@@ -73,6 +85,9 @@ def create_charging_schedule(payload:ChargingScheduleRequest,user:User=Depends(c
       "assumptions_version":str(cfg.get("config_version","demo-0.1")),"results":computed["results"],
       "comparison":computed["comparison"],"warnings":computed["warnings"]}
     if skipped:body["warnings"].append(f"{len(skipped)} swap-only or maintenance vehicle(s) were skipped with a reason.")
+    if charger_kw_in_watts:body["warnings"].append("charger_kw was supplied in watts and converted to kW.")
+    if site_limit_in_watts:body["warnings"].append("site_power_limit_kw was supplied in watts and converted to kW.")
+    if site_limit>charger_count*charger_kw+1e-8:body["warnings"].append("site limit exceeds installed charger capacity")
     stored_plans=[{k:(v.isoformat() if isinstance(v,datetime) else v) for k,v in plan.items()} for plan in plans]
     snapshot={"request":payload.model_dump(mode="json"),"window_start_at":start.isoformat(),"window_end_at":end.isoformat(),
       "charger_count":charger_count,"charger_kw":charger_kw,"site_power_limit_kw":site_limit,"vehicle_plans":stored_plans,

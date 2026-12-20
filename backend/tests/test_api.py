@@ -292,6 +292,83 @@ def test_depot_charging_schedule_limits_energy_and_persistence():
         assert c.post("/api/admin/reset",headers=headers).status_code==200
         assert c.get(f"/api/charging/schedule/{body['schedule_id']}",headers=headers).status_code==404
 
+
+def test_charging_default_window_capacity_and_coordinated_schedule():
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    from app.db import SessionLocal
+    from app.models import ChargingSchedule, Delivery, Station, User, Vehicle
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        c.post("/api/admin/reset",headers=headers).raise_for_status()
+        with SessionLocal() as db:
+            demo=db.query(User).filter(User.email=="demo@ever.app").one()
+            vehicles=db.query(Vehicle).filter(Vehicle.user_id==demo.id).all()
+            assert len(vehicles)==5
+            assert sum(v.subtype=="scooter" for v in vehicles)==2
+            assert sum(v.subtype=="cargo_two_wheeler" for v in vehicles)==1
+            assert sum(v.subtype=="van" for v in vehicles)==2
+            deliveries=db.query(Delivery).filter(Delivery.user_id==demo.id).all()
+            assert len(deliveries)>=8
+            assert sum(d.payload_kg>700 for d in deliveries)>=1
+            assert db.query(Station).count()>=1
+        response=c.post("/api/charging/schedule",headers=headers,json={"charger_count":2,"charger_kw":7.4,"target_soc_percent":90,"mode":"compare","slot_minutes":15})
+        assert response.status_code==200,response.text
+        body=response.json(); compare=body["comparison"]
+        with SessionLocal() as db:
+            saved=db.get(ChargingSchedule,body["schedule_id"]).input_snapshot
+        zone=ZoneInfo("Asia/Kolkata");now=datetime.now(zone);expected=now.replace(hour=18,minute=0,second=0,microsecond=0)
+        if now>=expected:expected+=timedelta(days=1)
+        assert saved["window_start_at"]==expected.isoformat()
+        assert saved["window_end_at"]==(expected+timedelta(hours=12)).isoformat()
+        uncoordinated=body["results"]["uncoordinated"];coordinated=body["results"]["coordinated"]
+        assert abs(coordinated["summary"]["peak_limit_kw"]-8.9)<=.2
+        assert len(uncoordinated["sessions"])>=3 and len(coordinated["sessions"])>=3
+        assert uncoordinated["summary"]["total_kwh"]>=20 and coordinated["summary"]["total_kwh"]>=20
+        assert uncoordinated["summary"]["peak_kw"]>uncoordinated["summary"]["peak_limit_kw"]
+        assert coordinated["summary"]["peak_kw"]<=coordinated["summary"]["peak_limit_kw"]
+        assert coordinated["summary"]["total_cost_inr"]<uncoordinated["summary"]["total_cost_inr"]
+        assert all(x["met_deadline"] for x in uncoordinated["sessions"]+coordinated["sessions"])
+        assert len(uncoordinated["load_profile"])==len(coordinated["load_profile"])==48
+        assert [x["slot_start_at"] for x in uncoordinated["load_profile"]]==[x["slot_start_at"] for x in coordinated["load_profile"]]
+        assert all({"total_kw","band","limit_kw"}<=x.keys() for x in coordinated["load_profile"])
+        too_large=c.post("/api/charging/schedule",headers=headers,json={"charger_count":2,"charger_kw":7.4,"site_power_limit_kw":20,"slot_minutes":15,"mode":"compare"})
+        assert too_large.status_code==200 and "site limit exceeds installed charger capacity" in too_large.json()["warnings"]
+        watts=c.post("/api/charging/schedule",headers=headers,json={"charger_count":2,"charger_kw":20000,"site_power_limit_kw":15000,"slot_minutes":15,"mode":"compare"})
+        assert watts.status_code==200
+        assert watts.json()["results"]["coordinated"]["summary"]["peak_limit_kw"]==15
+        assert "charger_kw was supplied in watts and converted to kW." in watts.json()["warnings"]
+        assert "site_power_limit_kw was supplied in watts and converted to kW." in watts.json()["warnings"]
+
+
+def test_charging_window_minimum_four_hours_returns_field_error():
+    from datetime import datetime, timedelta, timezone
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        start=datetime.now(timezone.utc)+timedelta(days=1)
+        result=c.post("/api/charging/schedule",headers=headers,json={"window_start_at":start.isoformat(),"window_end_at":(start+timedelta(minutes=50)).isoformat(),"slot_minutes":15,"mode":"compare"})
+        assert result.status_code==422
+        assert result.json()["error"]["fields"]["window_end_at"]=="window must be at least 4 hours"
+
+
+def test_route_and_advisor_ledgers_are_complete_and_consistent():
+    with TestClient(app) as c:
+        login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
+        headers={"Authorization":"Bearer "+login["access_token"]}
+        result=c.post("/api/route/recommend",headers=headers,json={"origin":{"latitude":23.1815,"longitude":79.9864,"label":"Depot"},
+            "destination":{"latitude":23.66762,"longitude":80.06462,"label":"Bahoriband"},"payload_kg":150,"priority":"normal",
+            "vehicle_ids":[1,3,4,5],"mode":"ever","allow_charging_stops":True})
+        assert result.status_code==200,result.text
+        body=result.json()
+        for ranking in body["vehicle_rankings"]:
+            assert ranking["total_inr"] is not None
+            assert abs(ranking["total_inr"]-sum(ranking[k] for k in ("energy_inr","wear_cost_inr","time_inr","late_penalty_inr")))<=.01
+        for option in (body.get("energy_advisor") or {}).get("options",[]):
+            assert option["total_inr"] is not None
+            assert abs(option["total_inr"]-sum(option[k] for k in ("energy_inr","wear_inr","time_inr","late_penalty_inr")))<=.01
+
 def test_fleet_analytics_combines_latest_run_and_saved_schedule():
     with TestClient(app) as c:
         login=c.post("/api/auth/login",json={"email":"demo@ever.app","password":"demo1234"}).json()
@@ -301,8 +378,15 @@ def test_fleet_analytics_combines_latest_run_and_saved_schedule():
         optimized=c.post("/api/optimize",headers=headers,json={"depot":{"latitude":23.1815,"longitude":79.9864},
           "delivery_ids":ids,"mode":"ever","objective":"balanced","allow_charging_stops":True,"max_solve_seconds":2})
         assert optimized.status_code==200,optimized.text
-        schedule=c.post("/api/charging/schedule",headers=headers,json={"mode":"compare","slot_minutes":15})
+        schedule=c.post("/api/charging/schedule",headers=headers,json={"mode":"compare","slot_minutes":15,"target_soc_percent":90})
         assert schedule.status_code==200,schedule.text
+        from app.db import SessionLocal
+        from app.models import ChargingSchedule
+        with SessionLocal() as db:
+            snapshot=db.get(ChargingSchedule,schedule.json()["schedule_id"]).input_snapshot
+        assert snapshot["optimization_id"]==optimized.json()["optimization_id"]
+        assert len(schedule.json()["results"]["coordinated"]["sessions"])>=3
+        assert schedule.json()["results"]["coordinated"]["summary"]["total_kwh"]>=20
         response=c.get("/api/analytics/fleet",headers=headers)
         assert response.status_code==200,response.text
         data=response.json()

@@ -58,9 +58,9 @@
     "depot_charger_kw": true,
     "site_power_limit_kw": true
   },
-  "depot_charger_count": 3,
+  "depot_charger_count": 2,
   "depot_charger_kw": 7.4,
-  "site_power_limit_kw": 9.0,
+  "site_power_limit_kw": 8.9,
   "station_trust": {
     "weights": {
       "verification_recency": 0.3,

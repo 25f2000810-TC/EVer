@@ -269,7 +269,7 @@ def _compute_single_route(origin, dest, load, reserve, deadline_at, objective, m
             "feasible": feasible,
             "reason_codes": codes,
             "reasons": reasons,
-            "total_inr": ledger["total_inr"] if feasible else None,
+            "total_inr": ledger["total_inr"],
             "relative_wear_score": round(wear, 3) if feasible else None,
             "energy_kwh": round(route_energy, 3),
             "energy_inr": ledger["energy_inr"],
@@ -619,7 +619,7 @@ def _calculate_optimize(payload, deliveries, vehicles, depot, cfg, stations):
             cost_text=(f"+₹{delta_total:.2f} (+{cost_pct:.1f}%)" if delta_total>0 else f"−₹{abs(delta_total):.2f} ({cost_pct:.1f}%)" if delta_total<0 and cost_pct is not None else "₹0.00")
             wear_text=(f"+{delta_wear:.2f} (+{wear_pct:.1f}%) wear" if delta_wear>0 else f"−{abs(delta_wear):.2f} ({wear_pct:.1f}%) wear" if delta_wear<0 and wear_pct is not None else "0.00 wear")
             time_text=(f"+{delta_minutes:.1f} min" if delta_minutes>0 else f"−{abs(delta_minutes):.1f} min" if delta_minutes<0 else "0 min")
-            explanations.append(f"EVision trades {cost_text} and {time_text} for {wear_text} versus Standard.")
+            explanations.append(f"EVer trades {cost_text} and {time_text} for {wear_text} versus Standard.")
         for vehicle_id in changed:
             vehicle=vehicle_by_id.get(vehicle_id)
             if vehicle is None or vehicle.soh is None: continue

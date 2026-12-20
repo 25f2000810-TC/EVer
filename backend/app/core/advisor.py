@@ -42,12 +42,15 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
     cont_late = max(0.0, cont_minutes - float(deadline_slack)) if deadline_slack is not None else 0.0
     cont_ledger_energy = energy * time_of_day_tariff(cfg, leg_ctx.get("hour"))
     cont_wear_score = relative_wear_score(energy, vehicle, cfg)
+    cont_energy_inr=round(cont_ledger_energy,2);cont_wear_inr=round(wear_cost_inr(cont_wear_score,cfg),2)
+    cont_time_inr=round(cont_minutes*cost_time,2);cont_late_inr=round(cont_late*float(cfg.get("late_penalty_inr_per_min",10)),2)
+    cont_total=round(cont_energy_inr+cont_wear_inr+cont_time_inr+cont_late_inr,2)
     options = [{"type":"continue", "station_id":None, "feasible":continue_ok,
       "reject_reason_code":continue_code,"reject_reason":None if continue_ok else ("Estimated stranding risk exceeds the threshold." if continue_code=="STRANDING_RISK_TOO_HIGH" else "Continuing would breach the reserve."),
-      "detour_km":0.0,"added_time_minutes":0.0,"energy_kwh":round(energy,3),"energy_inr":round(cont_ledger_energy,2),
-      "wear_inr":round(wear_cost_inr(cont_wear_score,cfg),2),"time_inr":round(cont_minutes*cost_time,2),
-      "late_penalty_inr":round(cont_late*float(cfg.get("late_penalty_inr_per_min",10)),2),
-      "total_inr":round(cont_ledger_energy+wear_cost_inr(cont_wear_score,cfg)+cont_minutes*cost_time+cont_late*float(cfg.get("late_penalty_inr_per_min",10)),2),
+      "detour_km":0.0,"added_time_minutes":0.0,"energy_kwh":round(energy,3),"energy_inr":cont_energy_inr,
+      "wear_inr":cont_wear_inr,"time_inr":cont_time_inr,"late_penalty_inr":cont_late_inr,
+      "total_inr":cont_total,"objective_inr":cont_total,"relative_wear_score":round(cont_wear_score,4),
+      "tariff_inr_per_kwh":time_of_day_tariff(cfg,leg_ctx.get("hour")),
       "co2_g":round(energy*carbon_g_per_kwh(cfg,leg_ctx.get("hour")),2),"stranding_risk":round(continue_risk,4)}]
     known_compatible_reachable = False
     if vehicle.get("connector_type"):
@@ -108,10 +111,13 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
             reject_code="STRANDING_RISK_TOO_HIGH"; reject_reason="Estimated stranding risk after this stop exceeds the threshold."
         if reject_code is None and deadline_slack is not None and total_minutes>float(deadline_slack):
             reject_code="DEADLINE_MISSED"; reject_reason="Detour and stop time exceed deadline slack."
-        wear=wear_cost_inr(relative_wear_score(energy_added,vehicle,cfg),cfg)
+        option_wear_score=relative_wear_score(energy_added,vehicle,cfg)
+        wear=wear_cost_inr(option_wear_score,cfg)
         energy_cost=energy_added*tariff
         time_cost=minutes*(cost_time if kind=="swap" else idle_rate)
         late_cost=late*float(cfg.get("late_penalty_inr_per_min",10))
+        energy_cost=round(energy_cost,2);wear=round(wear,2);time_cost=round(time_cost,2);late_cost=round(late_cost,2)
+        ledger_total=round(energy_cost+wear+time_cost+late_cost,2)
         warnings = []
         if reject_code is None and (trust_status != "VERIFIED_OPERATIONAL" or station.get("availability", "unknown") == "unknown"):
             warnings.append("Listed station is unverified; live availability is unknown. Confirm before travel.")
@@ -121,8 +127,9 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
         options.append({"type":kind,"station_id":str(station["id"]),"feasible":reject_code is None,
           "reject_reason_code":reject_code,"reject_reason":reject_reason,"detour_km":round(detour,3),
           "added_time_minutes":round(into/speed*60+minutes+out/speed*60-direct_km/speed*60,2),"energy_kwh":round(energy_added,3),
-          "energy_inr":round(energy_cost,2),"wear_inr":round(wear,2),"time_inr":round(time_cost,2),"late_penalty_inr":round(late_cost,2),
-          "total_inr":round(energy_cost+wear+time_cost+late_cost+trust_penalty,2),"co2_g":round(energy_added*carbon_g_per_kwh(cfg,leg_ctx.get("hour")),2),
+          "energy_inr":energy_cost,"wear_inr":wear,"time_inr":time_cost,"late_penalty_inr":late_cost,
+          "total_inr":ledger_total,"objective_inr":round(ledger_total+trust_penalty,2),"relative_wear_score":round(option_wear_score,4),
+          "tariff_inr_per_kwh":tariff,"co2_g":round(energy_added*carbon_g_per_kwh(cfg,leg_ctx.get("hour")),2),
           "stranding_risk":round(option_risk,4),
           "trust_score":round(trust_score,1),"trust_status":trust_status,"trust_penalty_inr":round(trust_penalty,2),"warning":warning})
     if candidate_count==0 and not continue_ok:
@@ -130,5 +137,5 @@ def advise(vehicle: dict, leg_ctx: dict, stations: list[dict], cfg: dict) -> dic
     confidence={"high":0,"medium":1,"low":2}
     station_rank={str(s["id"]):confidence.get(s.get("data_confidence"),3) for s in stations}
     feasible=[o for o in options if o["feasible"]]
-    winner=min(feasible,key=lambda o:(o["total_inr"],o["stranding_risk"] or 0,station_rank.get(o["station_id"],0))) if feasible else None
+    winner=min(feasible,key=lambda o:(o.get("objective_inr",o["total_inr"]),o["stranding_risk"] or 0,station_rank.get(o["station_id"],0))) if feasible else None
     return {"required":not continue_ok,"chosen":winner["type"] if winner else None,"options":options,"assumptions_version":str(cfg.get("config_version","demo-0.1"))}

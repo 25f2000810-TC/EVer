@@ -129,6 +129,12 @@ type AdvisorOption = {
   total_inr: number;
   co2_g: number;
   stranding_risk: number | null;          // probability 0–1
+  trust_score: number | null;
+  trust_status: string | null;
+  trust_penalty_inr: number;
+  objective_inr: number | null;           // includes station trust penalty used for selection
+  relative_wear_score: number | null;     // heuristic proxy, not measured degradation
+  tariff_inr_per_kwh: number | null;
 };
 
 type EnergyAdvisor = {
