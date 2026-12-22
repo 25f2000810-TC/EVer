@@ -40,3 +40,23 @@
 ## Audit discipline
 
 No test suite, typecheck, build, penetration test, model training or production deployment was executed as part of this initial static pass. Do not interpret this document as a pass/fail certification. Update each finding with file/line evidence and reproducible test results during the full audit.
+
+
+## Follow-up inspection: concrete code paths
+
+- `backend/app/core/calc.py` currently computes trip energy as distance × vehicle consumption × a bounded linear payload factor. Elevation, temperature, traffic, speed profile, auxiliary loads and regenerative braking are not represented in this function. Treat the result as a simplified estimate, not a measured or ML-calibrated prediction.
+- The inspected wear calculation is a heuristic using energy, SoH and depth-of-discharge terms. Its conversion to INR depends on configurable pack-cost and equivalent-cycle assumptions. Label it as an estimate and validate against battery data before presenting it as measured degradation.
+- `backend/app/security.py` uses bcrypt and expiring JWTs. Login failure counters are process-local, and the inspected token payload has no session identifier or revocation lookup.
+- `backend/app/api/admin.py` gates some admin actions only when `APP_ENV=production`; the inspected `PUT /config` endpoint is authenticated but does not call the same admin-role guard. Treat shared configuration authorization as a P1 review item and add explicit role checks before enterprise deployment.
+- The current `User` and `Profile` models store a simple user role and organization-name/profile fields; they do not establish organization membership, invitation lifecycle or per-organization roles.
+- The current `Station` model distinguishes availability, source, confidence, last verification and verification status, with related community reports and verification records. This is a useful base, but connector-level real-time availability and source freshness still need explicit contracts.
+- API startup executes schema upgrades and regional import/resume logic in the application lifespan. Validate multi-replica startup coordination before deploying multiple API workers/replicas.
+
+## UI shell changes made in this branch
+
+- Replaced the single horizontal feature navigation with a desktop workspace sidebar for Command Center, Route Intelligence, Fleet Optimizer, Energy Hub, Battery Intelligence and Infrastructure Radar.
+- Preserved existing route destinations and retained the existing top navigation for account and mobile controls.
+- Added a restrained graphite/emerald/cyan theme layer and reduced-motion support.
+- Added an explicit Intelligence Layer note stating that predictive models are planned, not active. No model-generated values are displayed.
+
+These changes are a first UI foundation, not a complete redesign of each page. The old stylesheet still contains legacy selectors and needs gradual semantic-token migration.
