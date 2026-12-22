@@ -451,3 +451,88 @@
     display: none;
   }
 }
+
+
+/* Hybrid Future-Tech foundation — premium enterprise clarity with restrained signal color. */
+@layer base {
+  html, body {
+    background-color: #080d16;
+    background-image:
+      radial-gradient(ellipse at 12% -8%, rgba(16, 185, 129, 0.11), transparent 34rem),
+      radial-gradient(ellipse at 92% 4%, rgba(34, 211, 238, 0.07), transparent 30rem),
+      linear-gradient(145deg, #080d16 0%, #0b1220 55%, #080d16 100%);
+    color: #e7edf5;
+    color-scheme: dark;
+  }
+  button, a, input, select, textarea {
+    &:focus-visible { outline-color: #34d399; }
+  }
+}
+@layer components {
+  .app-shell { background: transparent !important; }
+  .app-sidebar {
+    min-height: calc(100vh - 4.5rem);
+    background: linear-gradient(180deg, rgba(12, 20, 33, .88), rgba(8, 14, 24, .76));
+    border-color: rgba(148, 163, 184, .12);
+  }
+  .app-nav-item.is-active {
+    border: 1px solid rgba(52, 211, 153, .18);
+    box-shadow: inset 3px 0 0 #34d399, 0 8px 22px rgba(16, 185, 129, .06);
+  }
+  .app-sidebar-note { backdrop-filter: blur(14px); }
+  .app-main {
+    width: 100%;
+    max-width: none;
+    padding-top: clamp(1.5rem, 3vw, 2.7rem);
+    padding-bottom: clamp(2.5rem, 4vw, 4rem);
+  }
+  .app-main::before {
+    background: linear-gradient(90deg, rgba(52, 211, 153, .65), rgba(34, 211, 238, .28), transparent);
+    box-shadow: 0 0 16px rgba(52, 211, 153, .12);
+  }
+  .app-main h1 { text-shadow: 0 2px 24px rgba(16, 185, 129, .09); }
+  [class*="bg-[#0f172a]"], [class*="bg-[#0f1c2e]"], [class*="bg-[#102036]"],
+  [class*="bg-[#0b1322]"], [class*="bg-[#0b1220]"], [class*="bg-[#0d1526]"],
+  [class*="bg-[#131e33]"], [class*="bg-[#0b1323]"], [class*="bg-[#122038]"],
+  [class*="bg-[#091120]"], [class*="bg-[#0b1426]"], [class*="bg-[#0d1f1d]"] {
+    background-color: #111c2c !important;
+    background-image: linear-gradient(145deg, rgba(255,255,255,.045), transparent 42%), linear-gradient(155deg, #142235, #0e1928 76%) !important;
+    border-color: rgba(148, 163, 184, .16) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 12px 28px rgba(0,0,0,.18) !important;
+    backdrop-filter: blur(12px);
+  }
+  [class*="bg-[#080e1a]"] { background: transparent !important; box-shadow: none !important; }
+  [class*="border-slate-800"], [class*="border-slate-700"] { border-color: rgba(148,163,184,.15); }
+  header.sticky {
+    background: rgba(8, 13, 22, .88) !important;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.035), transparent) !important;
+    border-color: rgba(148,163,184,.14) !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22) !important;
+  }
+  [class~="bg-cyan-500"] {
+    background: linear-gradient(135deg, #34d399, #22d3ee) !important;
+    color: #06131a !important;
+    box-shadow: 0 6px 18px rgba(34,211,238,.12) !important;
+  }
+  [class~="bg-cyan-400"] { background: #6ee7b7 !important; color: #071711 !important; }
+  [class*="bg-cyan-500/"] { background-color: rgba(34,211,238,.09) !important; }
+  [class*="text-cyan-300"], [class*="text-cyan-200"], [class*="text-cyan-400"] { color: #67e8f9 !important; }
+  [class*="border-cyan-"], [class*="ring-cyan-"] {
+    border-color: rgba(34,211,238,.35) !important;
+    --tw-ring-color: rgba(34,211,238,.35) !important;
+  }
+  input:not([type="checkbox"]), select, textarea {
+    background-color: #0a1422 !important;
+    color: #e7edf5 !important;
+    border-color: rgba(148,163,184,.24) !important;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.22) !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(52,211,153,.7) !important;
+    box-shadow: 0 0 0 3px rgba(52,211,153,.1) !important;
+  }
+  .rounded-xl.border { border-radius: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
