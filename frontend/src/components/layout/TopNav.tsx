@@ -93,7 +93,7 @@ export function TopNav({ variant = 'app' }: { variant?: 'app' | 'public' }) {
           </>
         ) : (
           <>
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+            <nav className="hidden" aria-label="Primary">
               <NavLink
                 to="/overview"
                 className={({ isActive }) => `whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-cyan-500/12 text-cyan-300' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'}`}
